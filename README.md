@@ -62,6 +62,17 @@ The app is a persistent Node server plus a SQLite file, so it needs a disk. It w
 
 Redeploy: `rsync` the source (excluding node_modules/.next/data/.env*), then `npm ci && npm run build && systemctl restart clipzay`.
 
+## Fake-view experiments
+
+`tools/watch.mjs` records public TikTok stats every 15 min on the VPS (`clipzay-watch.timer`) for the links in
+`data/watch.txt`. Score the recordings with the real rules:
+
+```bash
+ssh root@161.97.124.27 cat /root/clipzay/data/watch.csv | node tools/report.mts
+```
+
+Stop it: `systemctl disable --now clipzay-watch.timer`.
+
 ## Env
 
 | Var | Default | |
