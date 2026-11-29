@@ -3,11 +3,11 @@ import { Geist, Geist_Mono, Instrument_Serif, Noto_Sans_Myanmar } from "next/fon
 import Link from "next/link";
 import "./globals.css";
 import { currentUser } from "@/lib/session";
-import { getT } from "@/lib/i18n";
-import { balance } from "@/lib/db";
+import { getT, type Key } from "@/lib/i18n";
+import { balance, listSocialAccounts } from "@/lib/db";
 import { mmk } from "@/lib/config";
 import { setLangAction, signOutAction } from "./actions";
-import { HeaderFrame, LangToggle } from "./components/client";
+import { AccountMenu, HeaderFrame, LangToggle } from "./components/client";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -57,7 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Link
                   key={href}
                   href={href}
-                  className="rounded-full px-3.5 py-1.5 text-[var(--hdr-muted)] transition hover:bg-[var(--hdr-hover)] hover:text-[var(--hdr-fg)]"
+                  className="whitespace-nowrap rounded-full px-3 py-1.5 text-[var(--hdr-muted)] transition hover:bg-[var(--hdr-hover)] hover:text-[var(--hdr-fg)]"
                 >
                   {label}
                 </Link>
@@ -70,16 +70,30 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   {user.role === "clipper" && (
                     <Link
                       href="/dashboard/wallet"
-                      className="hidden rounded-full border border-[var(--hdr-line)] px-3 py-1 font-mono text-xs sm:inline-flex"
+                      className="hidden whitespace-nowrap rounded-full border border-[var(--hdr-line)] px-3 py-1 font-mono text-xs lg:inline-flex"
                     >
                       {mmk(balance(user.id))}
                     </Link>
                   )}
-                  <form action={signOutAction}>
-                    <button className="rounded-full border border-[var(--hdr-line)] px-3.5 py-1.5 text-xs transition hover:bg-[var(--hdr-hover)]">
-                      {t("logout")}
-                    </button>
-                  </form>
+                  <AccountMenu
+                    name={user.display_name}
+                    username={user.username}
+                    roleLabel={t(`pf_role_${user.role}` as Key)}
+                    avatarUrl={listSocialAccounts(user.id).find((a) => a.avatar_url)?.avatar_url ?? null}
+                    links={[
+                      { href: "/dashboard/profile", label: t("pf_title") },
+                      ...(user.role === "clipper"
+                        ? [
+                            { href: "/dashboard/accounts", label: t("pf_tiktok_menu") },
+                            { href: "/dashboard/wallet", label: t("wallet") },
+                          ]
+                        : []),
+                      { href: "/dashboard", label: t("dashboard") },
+                      ...(user.role === "admin" ? [{ href: "/admin", label: t("admin") }] : []),
+                    ]}
+                    logoutLabel={t("logout")}
+                    onSignOut={signOutAction}
+                  />
                 </>
               ) : (
                 <Link

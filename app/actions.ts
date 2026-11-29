@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import * as db from "@/lib/db";
-import { currentUser, requireUser, signIn, signOut, signUp } from "@/lib/session";
+import { changePassword, currentUser, requireUser, signIn, signOut, signUp } from "@/lib/session";
 import { errText, getLang } from "@/lib/i18n";
 import { normalizeUrl, platformFromUrl, profileUrl, PAY_METHODS, PLATFORMS, type PayMethod, type Platform } from "@/lib/config";
 import { saveProof } from "@/lib/uploads";
@@ -185,6 +185,24 @@ export async function savePayoutAction(_: FormState, f: FormData): Promise<FormS
     if (!PAY_METHODS.includes(method) || account.length < 6 || name.length < 2) throw new Error("bad_input");
     db.updatePayout(u.id, method, account.slice(0, 40), name.slice(0, 60));
   });
+}
+
+export async function updateProfileAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser();
+  return guard(() => {
+    const name = s(f, "display_name");
+    if (name.length < 2) throw new Error("bad_display");
+    db.updateProfile(u.id, name.slice(0, 40), s(f, "phone").slice(0, 20));
+  });
+}
+
+export async function changePasswordAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser();
+  const lang = await getLang();
+  if (await limited("pw", 6, 60_000)) return { error: errText("too_many", lang) };
+  const err = await changePassword(u, String(f.get("current") ?? ""), String(f.get("next") ?? ""));
+  if (err) return { error: errText(err, lang) };
+  return { ok: lang === "en" ? "Password changed" : "စကားဝှက် ပြောင်းပြီးပါပြီ" };
 }
 
 export async function withdrawAction(_: FormState, f: FormData): Promise<FormState> {

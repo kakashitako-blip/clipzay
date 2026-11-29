@@ -410,6 +410,12 @@ export function getAuthByUsername(username: string) {
     username,
   );
 }
+export function updateProfile(userId: number, displayName: string, phone: string) {
+  run("UPDATE users SET display_name = ?, phone = ? WHERE id = ?", displayName, phone || null, userId);
+}
+export function setPasswordHash(userId: number, hash: string) {
+  run("UPDATE users SET password_hash = ? WHERE id = ?", hash, userId);
+}
 export function setRole(userId: number, role: Role) {
   run("UPDATE users SET role = ? WHERE id = ?", role, userId);
 }
@@ -452,6 +458,9 @@ export function userBySession(token: string): User | undefined {
 }
 export function deleteSession(token: string) {
   run("DELETE FROM sessions WHERE token = ?", token);
+}
+export function deleteOtherSessions(userId: number, keepToken: string) {
+  run("DELETE FROM sessions WHERE user_id = ? AND token != ?", userId, keepToken);
 }
 
 // ---------- social accounts ----------

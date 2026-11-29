@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { usePathname } from "next/navigation";
 import type { FormState } from "../actions";
@@ -105,5 +105,96 @@ export function HeaderFrame({ children }: { children: React.ReactNode }) {
     >
       {children}
     </header>
+  );
+}
+
+// Avatar + name button in the header. Opens a small menu showing who is logged in, with profile/account links and log out.
+export function AccountMenu({
+  name,
+  username,
+  roleLabel,
+  avatarUrl,
+  links,
+  logoutLabel,
+  onSignOut,
+}: {
+  name: string;
+  username: string;
+  roleLabel: string;
+  avatarUrl: string | null;
+  links: { href: string; label: string }[];
+  logoutLabel: string;
+  onSignOut: () => Promise<void>;
+}) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const path = usePathname();
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+
+  const avatar = (size: string) =>
+    avatarUrl ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={avatarUrl} alt="" referrerPolicy="no-referrer" className={`${size} rounded-full object-cover`} />
+    ) : (
+      <span className={`${size} flex items-center justify-center rounded-full bg-lime text-sm font-semibold text-white`}>
+        {name.trim().charAt(0).toUpperCase() || "?"}
+      </span>
+    );
+
+  return (
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="flex items-center gap-2 rounded-full border border-[var(--hdr-line)] py-1 pl-1 pr-2.5 text-xs transition hover:bg-[var(--hdr-hover)]"
+      >
+        {avatar("h-7 w-7")}
+        <span className="hidden max-w-[9rem] truncate font-medium sm:inline">{name}</span>
+        <svg viewBox="0 0 12 12" className={`h-3 w-3 transition ${open ? "rotate-180" : ""}`} aria-hidden>
+          <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      </button>
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 top-full z-40 mt-2 w-64 overflow-hidden rounded-2xl border border-line bg-white text-fg shadow-xl"
+        >
+          <div className="flex items-center gap-3 border-b border-line p-4">
+            {avatar("h-10 w-10")}
+            <div className="min-w-0">
+              <div className="truncate text-sm font-semibold">{name}</div>
+              <div className="truncate text-xs text-muted">@{username}</div>
+              <span className="mt-1 inline-block rounded-full bg-panel-2 px-2 py-0.5 text-[11px] text-muted">{roleLabel}</span>
+            </div>
+          </div>
+          <nav className="py-1 text-sm">
+            {links.map((l) => (
+              <a key={l.href} href={l.href} role="menuitem" className="block px-4 py-2.5 hover:bg-panel-2">
+                {l.label}
+              </a>
+            ))}
+          </nav>
+          <form action={onSignOut} className="border-t border-line">
+            <button role="menuitem" className="w-full px-4 py-2.5 text-left text-sm text-rose hover:bg-rose/5">
+              {logoutLabel}
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
   );
 }

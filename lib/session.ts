@@ -4,9 +4,11 @@ import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import {
   createSession,
   createUser,
+  deleteOtherSessions,
   deleteSession,
   getAuthByUsername,
   getUser,
+  setPasswordHash,
   setRole,
   userBySession,
   type Role,
@@ -99,4 +101,15 @@ export async function signOut() {
   const t = store.get(COOKIE)?.value;
   if (t) deleteSession(t);
   store.delete(COOKIE);
+}
+
+/** Change password after checking the current one; logs out every other device. */
+export async function changePassword(user: User, current: string, next: string): Promise<string | null> {
+  const a = getAuthByUsername(user.username);
+  if (!a || !verifyPassword(current, a.password_hash)) return "wrong_password";
+  if (next.length < 8) return "bad_password";
+  setPasswordHash(user.id, hashPassword(next));
+  const keep = (await cookies()).get(COOKIE)?.value;
+  deleteOtherSessions(user.id, keep ?? "");
+  return null;
 }
