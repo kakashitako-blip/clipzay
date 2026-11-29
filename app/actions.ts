@@ -95,8 +95,9 @@ export async function checkAccountAction(_: FormState, f: FormData): Promise<For
     const a = db.getSocialAccount(n(f, "id"));
     if (!a || a.user_id !== u.id) throw new Error("not_found");
     if (a.status === "verified") return;
-    if (await profileHasCode(a.profile_url, a.verify_code)) db.setSocialStatus(a.id, "verified");
-    else throw new Error("code_not_found");
+    const r = await profileHasCode(a.profile_url, a.verify_code);
+    if (r === "yes") db.setSocialStatus(a.id, "verified");
+    else throw new Error(r === "unreadable" ? "profile_unreadable" : "code_not_found");
   });
 }
 

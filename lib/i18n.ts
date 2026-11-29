@@ -387,6 +387,10 @@ const errors: Record<string, { en: string; my: string }> = {
   min_withdraw: { en: "Minimum withdrawal is 5,000 Ks", my: "အနည်းဆုံး ငွေထုတ် ၅,၀၀၀ ကျပ်" },
   insufficient: { en: "Not enough balance", my: "လက်ကျန်ငွေ မလောက်ပါ" },
   withdraw_pending: { en: "You already have a withdrawal in progress", my: "ဆောင်ရွက်ဆဲ ငွေထုတ်မှု ရှိနေပါတယ်" },
+  profile_unreadable: {
+    en: "TikTok doesn't show new or small profiles to our server automatically. Keep the code in your bio — an admin will verify your account by hand shortly.",
+    my: "TikTok က အကောင့်အသစ် / follower နည်းတဲ့ profile တွေကို ကျွန်တော်တို့ server ကို အလိုအလျောက် မပြပါဘူး။ ကုဒ်ကို bio ထဲမှာ ထားထားပါ — Admin က မကြာခင် ကိုယ်တိုင် အတည်ပြုပေးပါမယ်။",
+  },
   code_not_found: { en: "Code not found in your bio yet — an admin will check it manually", my: "Bio ထဲမှာ ကုဒ်မတွေ့သေးပါ — Admin က ကိုယ်တိုင် စစ်ပေးပါမယ်" },
   banned: { en: "This account is banned for fake views", my: "View အတုကြောင့် ဒီအကောင့် ban ခံထားရပါတယ်" },
   payout_in_use: { en: "That payout number is already used by another account", my: "ဒီငွေလက်ခံနံပါတ်ကို တခြားအကောင့်က သုံးပြီးသားပါ" },
