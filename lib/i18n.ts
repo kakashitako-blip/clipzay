@@ -183,6 +183,9 @@ const en = {
   tt_handle_taken: "This TikTok username is already verified on another ClipZay account. Contact the admin.",
   terms: "Terms",
   privacy: "Privacy",
+  new_clipper_note:
+    "New clipper limit: each clip can earn up to {cap} until {need} of your clips pass the 7-day check ({passed}/{need} done). After that, the campaign's full per-clip max applies.",
+  sticky_views_note: "You're paid for views that stay. If TikTok removes views later, earnings follow them down.",
   footer: "ClipZay · Myanmar's clipping marketplace · Only clip content from campaigns you joined",
 } as const;
 
@@ -368,6 +371,9 @@ const my: Record<Key, string> = {
   tt_handle_taken: "ဒီ TikTok username ကို တခြား ClipZay အကောင့်မှာ အတည်ပြုပြီးသားပါ။ Admin ကို ဆက်သွယ်ပါ။",
   terms: "စည်းမျဉ်းများ",
   privacy: "ကိုယ်ရေးအချက်အလက်",
+  new_clipper_note:
+    "Clipper အသစ် ကန့်သတ်ချက်: သင့်ကလစ် {need} ခု ၇ ရက် စစ်ဆေးမှု မပြီးမချင်း ကလစ်တစ်ခုကို အများဆုံး {cap} ပဲ ရပါမယ် ({passed}/{need} ပြီး)။ ပြီးရင် campaign ရဲ့ ကလစ်တစ်ခု အများဆုံး ပမာဏ အပြည့် ရပါမယ်။",
+  sticky_views_note: "ကျန်နေတဲ့ view အတွက်ပဲ ငွေပေးပါတယ်။ နောက်ပိုင်း TikTok က view တွေ ဖယ်ရှားရင် ရငွေလည်း လိုက်လျော့ပါမယ်။",
   footer: "ClipZay · မြန်မာ့ Clipping ဈေးကွက် · ဝင်ထားတဲ့ Campaign က ဗီဒီယိုကိုသာ ဖြတ်ပါ",
 };
 

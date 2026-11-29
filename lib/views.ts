@@ -7,7 +7,7 @@
 import { listAutoCheckableClips, markUnavailable, setVerifiedViews, type Clip } from "./db";
 import { youtubeId } from "./config";
 import { fetchProfile, fetchVideo, isTikTokHost, parseVideoUrl } from "./tiktok";
-import { queryVideos } from "./tiktok-auth";
+import { queryVideos, userInfo } from "./tiktok-auth";
 import { accessTokenFor } from "./tiktok-session";
 
 const UA =
@@ -82,6 +82,10 @@ export async function refreshAutoViews(): Promise<{ checked: number; updated: nu
       leftover.push(...list);
       continue;
     }
+    // follower count once per account per run — used by the follower-growth check
+    const followers = await userInfo(token)
+      .then((u) => u.follower_count ?? null)
+      .catch(() => null);
     for (let o = 0; o < list.length; o += 20) {
       const batch = list.slice(o, o + 20);
       const ids = batch.map((k) => parseVideoUrl(k.url)?.id).filter((x): x is string => !!x);
@@ -105,6 +109,7 @@ export async function refreshAutoViews(): Promise<{ checked: number; updated: nu
           likes: v.like_count ?? null,
           comments: v.comment_count ?? null,
           shares: v.share_count ?? null,
+          followers,
         });
       }
     }

@@ -37,6 +37,13 @@ export default async function Terms() {
           Earnings are held for {HOLD_DAYS} days for fraud checks and may be paused while a clip is reviewed. Confirmed fraud means the clip
           is rejected, its earnings are reversed (including from future earnings if already withdrawn) and the account may be banned.
         </li>
+        <li>
+          You are paid for views that stay. If views drop later (for example TikTok removes invalid views), earnings are reduced to match.
+        </li>
+        <li>
+          New clippers have a lower per-clip limit until a few of their clips have passed the hold period; then the campaign&apos;s full
+          per-clip maximum applies.
+        </li>
         <li>Minimum withdrawal is {MIN_WITHDRAW.toLocaleString("en-US")} Ks. You are responsible for correct payout details and any taxes.</li>
         <li>Follow TikTok&apos;s and YouTube&apos;s own rules and community guidelines.</li>
       </ul>

@@ -4,6 +4,12 @@ export const FEE_PCT = Number(process.env.FEE_PCT ?? 10); // platform cut of eve
 export const MIN_DEPOSIT = Number(process.env.MIN_DEPOSIT ?? 50_000); // MMK
 export const MIN_WITHDRAW = Number(process.env.MIN_WITHDRAW ?? 5_000); // MMK
 export const HOLD_DAYS = Number(process.env.HOLD_DAYS ?? 7); // earnings locked this long so fraud can be caught before payout
+// New clippers: per-clip payout is capped until they have this many clips that passed the hold period.
+export const NEW_CLIPPER_CLIPS = Number(process.env.NEW_CLIPPER_CLIPS ?? 3);
+export const NEW_CLIPPER_CAP = Number(process.env.NEW_CLIPPER_CAP ?? 20_000); // Ks per clip
+// A lower view reading of at least this much is treated as a real drop (TikTok removed views).
+export const VIEW_DROP_SETTLE = 0.03; // ≥3% lower → earnings follow the views down
+export const VIEW_DROP_FREEZE = 0.1; // ≥10% below the peak → frozen for review
 export const MIN_RATE = 100; // MMK per 1,000 views — floor so campaigns are worth clipping
 
 // TikTok is the main clip platform; YouTube Shorts is a secondary option (both are checked automatically).

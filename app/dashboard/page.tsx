@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   availableBalance,
+  clipperTrust,
   expireCampaigns,
   heldEarnings,
   listFlaggedClips,
@@ -88,6 +89,7 @@ export default async function Dashboard() {
   const totalViews = clips.filter((k) => k.status === "approved").reduce((a, k) => a + k.views, 0);
   const totalEarned = clips.reduce((a, k) => a + k.earned, 0);
   const held = heldEarnings(user.id);
+  const trust = clipperTrust(user.id);
 
   return (
     <div className="space-y-8">
@@ -97,6 +99,16 @@ export default async function Dashboard() {
         <Stat label={t("views")} value={compact(totalViews)} />
         <Stat label={t("earned")} value={mmk(totalEarned)} />
       </div>
+
+      {!trust.trusted && (
+        <div className="rounded-2xl bg-panel-2 px-4 py-3 text-sm text-muted">
+          🛡️{" "}
+          {t("new_clipper_note")
+            .replace("{cap}", mmk(trust.cap))
+            .replaceAll("{need}", String(trust.need))
+            .replace("{passed}", String(trust.passed))}
+        </div>
+      )}
 
       {accounts.filter((a) => a.status === "verified").length === 0 && (
         <div className="card flex flex-wrap items-center justify-between gap-3 border-lime/40 p-5">
@@ -164,6 +176,7 @@ export default async function Dashboard() {
             <p className="mt-3 text-xs text-muted">
               {t("report_views_help")} {t("insights_help")}
             </p>
+            <p className="mt-2 text-xs text-muted">{t("sticky_views_note")}</p>
             <p className="mt-2 rounded-lg border border-rose/30 bg-rose/5 p-3 text-xs text-rose/90">⚠ {t("fraud_notice")}</p>
           </div>
         )}

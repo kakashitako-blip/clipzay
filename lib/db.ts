@@ -2,7 +2,19 @@ import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
-import { FEE_PCT, HOLD_DAYS, MIN_DEPOSIT, MIN_RATE, MIN_WITHDRAW, type PayMethod, type Platform } from "./config";
+import {
+  FEE_PCT,
+  HOLD_DAYS,
+  MIN_DEPOSIT,
+  MIN_RATE,
+  MIN_WITHDRAW,
+  NEW_CLIPPER_CAP,
+  NEW_CLIPPER_CLIPS,
+  VIEW_DROP_FREEZE,
+  VIEW_DROP_SETTLE,
+  type PayMethod,
+  type Platform,
+} from "./config";
 import { RISK_THRESHOLD, scoreRisk, type Snapshot } from "./fraud";
 
 // ---------- types ----------
@@ -104,6 +116,7 @@ export type Clip = {
   saves: number | null;
   followers: number | null;
   posted_at: string | null;
+  peak_views: number;
   clipper_name?: string;
   clipper_banned?: number;
   handle?: string;
@@ -307,6 +320,8 @@ function open(): DatabaseSync {
   addCol("clips", "saves", "INTEGER");
   addCol("clips", "followers", "INTEGER"); // poster's follower count (TikTok)
   addCol("clips", "posted_at", "TEXT"); // when the video was posted (TikTok)
+  addCol("clips", "peak_views", "INTEGER NOT NULL DEFAULT 0"); // highest reading ever (drop detection)
+  addCol("view_snapshots", "followers", "INTEGER");
   // official TikTok login (Login Kit): ownership proven by TikTok itself; tokens are AES-GCM sealed
   addCol("social_accounts", "verified_via", "TEXT"); // 'bio' | 'admin' | 'tiktok_login'
   addCol("social_accounts", "open_id", "TEXT");
@@ -762,26 +777,66 @@ export function listFlaggedClips(brandId?: number): Clip[] {
     : all(`${CLIP_SELECT} WHERE k.frozen = 1 AND k.status = 'approved' ORDER BY k.risk DESC`);
 }
 export function listSnapshots(clipId: number): Snapshot[] {
-  return all("SELECT views, likes, at FROM view_snapshots WHERE clip_id = ? ORDER BY id", clipId);
+  return all("SELECT views, likes, followers, at FROM view_snapshots WHERE clip_id = ? ORDER BY id", clipId);
 }
+/**
+ * Clips to re-read every hour: live campaigns, PLUS any clip whose earnings are still inside the
+ * hold window (even if its campaign already ended) — so views that drop before payout are caught.
+ */
 export function listAutoCheckableClips(): Clip[] {
   return all(
-    `${CLIP_SELECT} WHERE k.status = 'approved' AND c.status = 'active' AND k.platform IN ('youtube','tiktok')
-     ORDER BY COALESCE(k.last_checked_at, '') LIMIT 200`,
+    `${CLIP_SELECT} WHERE k.status = 'approved' AND k.platform IN ('youtube','tiktok')
+     AND (c.status = 'active' OR EXISTS (
+       SELECT 1 FROM ledger l WHERE l.clip_id = k.id AND l.kind = 'earning' AND l.available_at > datetime('now', '-1 day')))
+     ORDER BY COALESCE(k.last_checked_at, '') LIMIT 300`,
   );
 }
 
 /**
- * Core payout rule. Called whenever verified views go up or a clip gets approved.
- * earned = min(cap, views/1000 × rate) once views ≥ min_views,
- * never more than what is left in the campaign pool. Ends the campaign when the pool runs dry.
+ * Trust ladder: a clipper's per-clip payout is capped (NEW_CLIPPER_CAP) until NEW_CLIPPER_CLIPS of their
+ * clips have earned money that already passed the hold period without being reversed.
+ */
+export function clipperTrust(clipperId: number): { trusted: boolean; passed: number; need: number; cap: number } {
+  const passed = one<{ n: number }>(
+    `SELECT COUNT(DISTINCT k.id) AS n FROM clips k JOIN ledger l ON l.clip_id = k.id AND l.kind = 'earning'
+     WHERE k.clipper_id = ? AND k.status = 'approved' AND k.earned > 0 AND l.available_at <= datetime('now')`,
+    clipperId,
+  )!.n;
+  return { trusted: passed >= NEW_CLIPPER_CLIPS, passed, need: NEW_CLIPPER_CLIPS, cap: NEW_CLIPPER_CAP };
+}
+
+/**
+ * Core payout rule — keeps clip.earned equal to what its CURRENT verified views are worth:
+ *   target = min(cap, views/1000 × rate) once views ≥ min_views
+ *   cap    = campaign's per-clip max, or the new-clipper cap until the clipper is trusted
+ * Views up  → credit the difference (only while the campaign is live, the clip isn't frozen, and the pool has money).
+ * Views down (TikTok removed views — typical of bought views) → claw back the excess, back into the campaign pool.
  */
 function creditClip(clipId: number) {
   const k = one<Clip>("SELECT * FROM clips WHERE id = ?", clipId)!;
-  if (k.status !== "approved" || k.frozen) return; // frozen = waiting for a human to check for fake views
+  if (k.status !== "approved") return;
   const c = one<Campaign>("SELECT * FROM campaigns WHERE id = ?", k.campaign_id)!;
-  if (c.status !== "active") return;
-  const target = k.views >= c.min_views ? Math.min(c.max_per_clip, Math.floor((k.views * c.rate_per_1k) / 1000)) : 0;
+  const trust = clipperTrust(k.clipper_id);
+  const cap = trust.trusted ? c.max_per_clip : Math.min(c.max_per_clip, trust.cap);
+  const target = k.views >= c.min_views ? Math.min(cap, Math.floor((k.views * c.rate_per_1k) / 1000)) : 0;
+
+  if (target < k.earned) {
+    // only claw back for real drops: views fell below what was already paid for
+    const back = k.earned - target;
+    run("UPDATE clips SET earned = earned - ? WHERE id = ?", back, clipId);
+    run("UPDATE campaigns SET spent = spent - ? WHERE id = ?", back, c.id);
+    run(
+      "INSERT INTO ledger (user_id, amount, kind, campaign_id, clip_id, note) VALUES (?,?,'clawback',?,?,?)",
+      k.clipper_id,
+      -back,
+      c.id,
+      clipId,
+      `Views dropped to ${k.views.toLocaleString()}`,
+    );
+    return;
+  }
+
+  if (k.frozen || c.status !== "active") return; // frozen = waiting for a human to check for fake views
   let delta = target - k.earned;
   if (delta <= 0) return;
   delta = Math.min(delta, c.pool - c.spent);
@@ -835,6 +890,7 @@ export function setVerifiedViews(clipId: number, views: number, eng?: Engagement
   tx(() => {
     const k = one<Clip>("SELECT * FROM clips WHERE id = ?", clipId);
     if (!k) fail("not_found");
+    if (!Number.isFinite(views) || views < 0) return;
     run("UPDATE clips SET last_checked_at = datetime('now') WHERE id = ?", clipId);
     if (eng) {
       run(
@@ -848,17 +904,28 @@ export function setVerifiedViews(clipId: number, views: number, eng?: Engagement
         clipId,
       );
     }
-    if (views <= k.views && !eng) return;
-    const newViews = Math.max(views, k.views);
-    run("UPDATE clips SET views = ? WHERE id = ?", newViews, clipId);
+    // Views can now go DOWN: small wobbles (<3%) are ignored, real drops are accepted and settled.
+    let newViews = views;
+    if (views < k.views && views > k.views * (1 - VIEW_DROP_SETTLE)) newViews = k.views;
+    if (newViews === k.views && !eng) return;
+    const peak = Math.max(k.peak_views, k.views, newViews);
+    run("UPDATE clips SET views = ?, peak_views = ? WHERE id = ?", newViews, peak, clipId);
     run(
-      "INSERT INTO view_snapshots (clip_id, views, likes, comments) VALUES (?,?,?,?)",
+      "INSERT INTO view_snapshots (clip_id, views, likes, comments, followers) VALUES (?,?,?,?,?)",
       clipId,
       newViews,
       eng?.likes ?? null,
       eng?.comments ?? null,
+      eng?.followers ?? null,
     );
     rescore(clipId);
+    if (newViews < peak * (1 - VIEW_DROP_FREEZE)) {
+      // big drop from the peak → TikTok purged views; freeze until a human looks
+      const kk = one<Clip>("SELECT flags FROM clips WHERE id = ?", clipId)!;
+      const flags = new Set(kk.flags.split(",").filter(Boolean));
+      flags.add("views_dropped");
+      run("UPDATE clips SET frozen = 1, risk = MAX(risk, ?), flags = ? WHERE id = ?", RISK_THRESHOLD, [...flags].join(","), clipId);
+    }
     creditClip(clipId);
   });
 }
@@ -880,7 +947,11 @@ function rescore(clipId: number) {
   // Once a human cleared a clip, only re-freeze if views more than doubled since.
   const recheck = k.cleared_views === 0 || k.views > k.cleared_views * 2;
   const frozen = k.frozen || (recheck && r.score >= RISK_THRESHOLD) ? 1 : 0;
-  run("UPDATE clips SET risk = ?, flags = ?, frozen = ? WHERE id = ?", r.score, r.flags.join(","), frozen, clipId);
+  // flags set outside the score (deleted video, purged views) stay until a human clears them
+  const sticky = k.flags.split(",").filter((f) => f === "video_unavailable" || f === "views_dropped");
+  const flags = [...new Set([...r.flags, ...sticky])];
+  const risk = sticky.length ? Math.max(r.score, RISK_THRESHOLD) : r.score;
+  run("UPDATE clips SET risk = ?, flags = ?, frozen = ? WHERE id = ?", risk, flags.join(","), frozen, clipId);
 }
 
 // Video deleted or made private after it was submitted (classic move after bought views get noticed).
@@ -905,7 +976,12 @@ export function clearFlag(clipId: number, reviewer: { id: number; role: Role }) 
     const k = getClip(clipId);
     if (!k) fail("not_found");
     if (reviewer.role !== "admin" && getCampaign(k.campaign_id)!.brand_id !== reviewer.id) fail("not_found");
-    run("UPDATE clips SET frozen = 0, cleared_views = views WHERE id = ?", clipId);
+    // reviewer accepted the current numbers: they become the new baseline for drop detection
+    run(
+      `UPDATE clips SET frozen = 0, cleared_views = views, peak_views = views,
+       flags = TRIM(REPLACE(REPLACE(REPLACE(flags, 'views_dropped', ''), 'video_unavailable', ''), ',,', ','), ',') WHERE id = ?`,
+      clipId,
+    );
     creditClip(clipId);
   });
 }
