@@ -32,7 +32,14 @@ export type SocialAccount = {
   verify_code: string;
   status: "pending" | "verified" | "rejected";
   created_at: string;
+  verified_via: string | null;
+  open_id: string | null;
+  display_name: string | null;
+  avatar_url: string | null;
 };
+// token columns are never selected into SocialAccount (they don't go near the UI)
+const SOCIAL_COLS =
+  "id, user_id, platform, handle, profile_url, verify_code, status, created_at, verified_via, open_id, display_name, avatar_url";
 
 export type CampaignStatus = "draft" | "active" | "paused" | "ended";
 export type Campaign = {
@@ -300,6 +307,16 @@ function open(): DatabaseSync {
   addCol("clips", "saves", "INTEGER");
   addCol("clips", "followers", "INTEGER"); // poster's follower count (TikTok)
   addCol("clips", "posted_at", "TEXT"); // when the video was posted (TikTok)
+  // official TikTok login (Login Kit): ownership proven by TikTok itself; tokens are AES-GCM sealed
+  addCol("social_accounts", "verified_via", "TEXT"); // 'bio' | 'admin' | 'tiktok_login'
+  addCol("social_accounts", "open_id", "TEXT");
+  addCol("social_accounts", "display_name", "TEXT");
+  addCol("social_accounts", "avatar_url", "TEXT");
+  addCol("social_accounts", "access_token", "TEXT");
+  addCol("social_accounts", "refresh_token", "TEXT");
+  addCol("social_accounts", "access_expires_at", "TEXT");
+  addCol("social_accounts", "refresh_expires_at", "TEXT");
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_social_open_id ON social_accounts(open_id) WHERE open_id IS NOT NULL");
   return db;
 }
 
@@ -426,13 +443,105 @@ export function addSocialAccount(userId: number, platform: Platform, handle: str
   );
 }
 export function listSocialAccounts(userId: number): SocialAccount[] {
-  return all("SELECT * FROM social_accounts WHERE user_id = ? ORDER BY id", userId);
+  return all(`SELECT ${SOCIAL_COLS} FROM social_accounts WHERE user_id = ? ORDER BY id`, userId);
 }
 export function getSocialAccount(id: number): SocialAccount | undefined {
-  return one("SELECT * FROM social_accounts WHERE id = ?", id);
+  return one(`SELECT ${SOCIAL_COLS} FROM social_accounts WHERE id = ?`, id);
 }
-export function setSocialStatus(id: number, status: SocialAccount["status"]) {
-  run("UPDATE social_accounts SET status = ? WHERE id = ?", status, id);
+export function setSocialStatus(id: number, status: SocialAccount["status"], via?: "bio" | "admin") {
+  run(
+    "UPDATE social_accounts SET status = ?, verified_via = CASE WHEN ? = 'verified' THEN ? ELSE verified_via END WHERE id = ?",
+    status,
+    status,
+    via ?? null,
+    id,
+  );
+}
+
+export type SealedTokens = {
+  access: string; // sealed
+  refresh: string; // sealed
+  accessExpiresAt: string; // 'YYYY-MM-DD HH:MM:SS' UTC
+  refreshExpiresAt: string;
+};
+
+/**
+ * A clipper logged in with TikTok: TikTok itself proved they own @username.
+ * - same TikTok account already linked to another ClipZay user → refuse
+ * - someone else had only a PENDING claim on that handle (bio code) → the real owner wins
+ * - this user's own pending/bio row for the handle → upgraded in place
+ */
+export function linkTikTokLogin(
+  userId: number,
+  t: { openId: string; username: string; displayName: string; avatarUrl: string | null; tokens: SealedTokens },
+) {
+  tx(() => {
+    const handle = t.username.toLowerCase();
+    const byOpen = one<{ id: number; user_id: number }>("SELECT id, user_id FROM social_accounts WHERE open_id = ?", t.openId);
+    if (byOpen && byOpen.user_id !== userId) fail("tiktok_linked_elsewhere");
+    const byHandle = one<{ id: number; user_id: number; status: string }>(
+      "SELECT id, user_id, status FROM social_accounts WHERE platform = 'tiktok' AND handle = ?",
+      handle,
+    );
+    if (byHandle && byHandle.user_id !== userId) {
+      if (byHandle.status === "verified" || one("SELECT 1 FROM clips WHERE social_account_id = ?", byHandle.id))
+        fail("handle_taken");
+      run("DELETE FROM social_accounts WHERE id = ?", byHandle.id); // squatted pending claim
+    }
+    const target = byOpen?.id ?? (byHandle && byHandle.user_id === userId ? byHandle.id : undefined);
+    const vals = [
+      handle,
+      `https://www.tiktok.com/@${handle}`,
+      t.openId,
+      t.displayName,
+      t.avatarUrl,
+      t.tokens.access,
+      t.tokens.refresh,
+      t.tokens.accessExpiresAt,
+      t.tokens.refreshExpiresAt,
+    ] as const;
+    if (target) {
+      run(
+        `UPDATE social_accounts SET handle = ?, profile_url = ?, open_id = ?, display_name = ?, avatar_url = ?,
+         access_token = ?, refresh_token = ?, access_expires_at = ?, refresh_expires_at = ?,
+         status = 'verified', verified_via = 'tiktok_login' WHERE id = ?`,
+        ...vals,
+        target,
+      );
+    } else {
+      run(
+        `INSERT INTO social_accounts (user_id, platform, handle, profile_url, open_id, display_name, avatar_url,
+         access_token, refresh_token, access_expires_at, refresh_expires_at, verify_code, status, verified_via)
+         VALUES (?, 'tiktok', ?, ?, ?, ?, ?, ?, ?, ?, ?, 'tiktok-login', 'verified', 'tiktok_login')`,
+        userId,
+        ...vals,
+      );
+    }
+  });
+}
+
+export function getSealedTokens(accountId: number) {
+  return one<{ access_token: string | null; refresh_token: string | null; access_expires_at: string | null; refresh_expires_at: string | null }>(
+    "SELECT access_token, refresh_token, access_expires_at, refresh_expires_at FROM social_accounts WHERE id = ?",
+    accountId,
+  );
+}
+export function saveSealedTokens(accountId: number, t: SealedTokens) {
+  run(
+    "UPDATE social_accounts SET access_token = ?, refresh_token = ?, access_expires_at = ?, refresh_expires_at = ? WHERE id = ?",
+    t.access,
+    t.refresh,
+    t.accessExpiresAt,
+    t.refreshExpiresAt,
+    accountId,
+  );
+}
+/** Refresh token expired or revoked → drop tokens (account stays verified; views fall back to page reading). */
+export function clearTokens(accountId: number) {
+  run(
+    "UPDATE social_accounts SET access_token = NULL, refresh_token = NULL, access_expires_at = NULL, refresh_expires_at = NULL WHERE id = ?",
+    accountId,
+  );
 }
 export function deleteSocialAccount(userId: number, id: number) {
   if (one("SELECT 1 FROM clips WHERE social_account_id = ?", id)) fail("account_has_clips");
@@ -440,7 +549,7 @@ export function deleteSocialAccount(userId: number, id: number) {
 }
 export function pendingSocialAccounts() {
   return all<SocialAccount & { username: string }>(
-    `SELECT s.*, u.username FROM social_accounts s JOIN users u ON u.id = s.user_id
+    `SELECT ${SOCIAL_COLS.split(", ").map((c) => `s.${c}`).join(", ")}, u.username FROM social_accounts s JOIN users u ON u.id = s.user_id
      WHERE s.status = 'pending' ORDER BY s.id`,
   );
 }

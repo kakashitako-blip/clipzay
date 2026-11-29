@@ -62,6 +62,19 @@ The app is a persistent Node server plus a SQLite file, so it needs a disk. It w
 
 Redeploy: `rsync` the source (excluding node_modules/.next/data/.env*), then `npm ci && npm run build && systemctl restart clipzay`.
 
+## TikTok login (official Login Kit)
+
+Clippers tap **Continue with TikTok** on *My accounts*. TikTok proves they own the account (no bio code), and with the
+`video.list` scope ClipZay reads their clips' views from TikTok's official Display API (`/v2/video/query/`) instead of
+the public page. Tokens are AES-256-GCM encrypted (`TOKEN_KEY`); access tokens last 2 h and are refreshed automatically,
+refresh tokens rotate (180 days). Code: `lib/tiktok-auth.ts`, `lib/tiktok-session.ts`, `app/api/auth/tiktok/*`.
+
+Setup: developers.tiktok.com → Manage apps → create app → add **Login Kit** (Web) with redirect URI
+`https://kakashitako-blip.github.io/clipzay/api/auth/tiktok/callback/` (the GitHub Pages forwarder passes `?code&state`
+on to the live tunnel) and scopes `user.info.basic, user.info.profile, user.info.stats, video.list`. Terms/Privacy URLs:
+`/terms`, `/privacy`. Put `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_REDIRECT_URI` in the VPS env. Sandbox mode
+works right away for listed test accounts; public use needs TikTok's app review.
+
 ## Fake-view experiments
 
 `tools/watch.mjs` records public TikTok stats every 15 min on the VPS (`clipzay-watch.timer`) for the links in
@@ -84,6 +97,9 @@ Stop it: `systemctl disable --now clipzay-watch.timer`.
 | `RISK_THRESHOLD` | 60 | freeze payouts at this risk score |
 | `MIN_DEPOSIT` / `MIN_WITHDRAW` | 50000 / 5000 | MMK |
 | `YT_API_KEY` | — | free YouTube Data API key for auto view counts |
+| `TIKTOK_CLIENT_KEY` / `TIKTOK_CLIENT_SECRET` / `TIKTOK_REDIRECT_URI` | — | TikTok Login Kit app credentials |
+| `TOKEN_KEY` | — | 32-byte hex key that encrypts stored TikTok tokens |
+| `CONTACT_EMAIL` | — | shown on /terms and /privacy |
 | `CRON_SECRET` | — | protects `GET /api/cron/refresh` (call hourly) |
 | `DATA_DIR` | `./data` | SQLite DB + uploaded screenshots |
 

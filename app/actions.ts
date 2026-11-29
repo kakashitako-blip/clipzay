@@ -10,6 +10,8 @@ import { normalizeUrl, platformFromUrl, profileUrl, PAY_METHODS, PLATFORMS, type
 import { saveProof } from "@/lib/uploads";
 import { fetchViews, profileHasCode, refreshAutoViews } from "@/lib/views";
 import { fetchVideo, resolveVideoUrl } from "@/lib/tiktok";
+import { queryVideos } from "@/lib/tiktok-auth";
+import { accessTokenFor } from "@/lib/tiktok-session";
 
 export type FormState = { error?: string; ok?: string };
 
@@ -96,7 +98,7 @@ export async function checkAccountAction(_: FormState, f: FormData): Promise<For
     if (!a || a.user_id !== u.id) throw new Error("not_found");
     if (a.status === "verified") return;
     const r = await profileHasCode(a.profile_url, a.verify_code);
-    if (r === "yes") db.setSocialStatus(a.id, "verified");
+    if (r === "yes") db.setSocialStatus(a.id, "verified", "bio");
     else throw new Error(r === "unreadable" ? "profile_unreadable" : "code_not_found");
   });
 }
@@ -119,9 +121,32 @@ export async function submitClipAction(_: FormState, f: FormData): Promise<FormS
       // short links (vm.tiktok.com/…) → canonical @handle/video/ID, then read the video itself
       const resolved = await resolveVideoUrl(raw);
       if (!resolved) throw new Error("bad_link");
+      const accountId = n(f, "account_id");
+
+      // Logged in with TikTok → ask TikTok's official API. It only returns the user's OWN videos,
+      // so a missing answer means "not your video" (or private/deleted).
+      const token = await accessTokenFor(accountId).catch(() => null);
+      if (token) {
+        const [av] = await queryVideos(token, [resolved.id]).catch(() => []);
+        if (!av) throw new Error("tiktok_not_yours_api");
+        const acct = db.getSocialAccount(accountId);
+        db.submitClip(u.id, n(f, "campaign_id"), accountId, resolved.url, "tiktok", {
+          author: acct?.handle,
+          postedAt: av.create_time ? new Date(av.create_time * 1000) : undefined,
+        });
+        const clip = db.listClipsByClipper(u.id).find((k) => k.url === resolved.url);
+        if (clip)
+          db.setVerifiedViews(clip.id, av.view_count ?? 0, {
+            likes: av.like_count ?? null,
+            comments: av.comment_count ?? null,
+            shares: av.share_count ?? null,
+          });
+        return;
+      }
+
       const v = await fetchVideo(resolved.url);
       if (v === "missing") throw new Error("tiktok_unavailable");
-      db.submitClip(u.id, n(f, "campaign_id"), n(f, "account_id"), resolved.url, "tiktok", {
+      db.submitClip(u.id, n(f, "campaign_id"), accountId, resolved.url, "tiktok", {
         author: v?.author,
         postedAt: v?.postedAt,
         followers: v?.followers,
@@ -248,7 +273,7 @@ export async function decideWithdrawalAction(_: FormState, f: FormData): Promise
 
 export async function decideAccountAction(_: FormState, f: FormData): Promise<FormState> {
   await requireAdmin();
-  return guard(() => db.setSocialStatus(n(f, "id"), s(f, "decision") === "verify" ? "verified" : "rejected"));
+  return guard(() => db.setSocialStatus(n(f, "id"), s(f, "decision") === "verify" ? "verified" : "rejected", "admin"));
 }
 
 export async function refundAction(_: FormState, f: FormData): Promise<FormState> {
@@ -260,6 +285,6 @@ export async function refreshViewsAction(_: FormState): Promise<FormState> {
   await requireAdmin();
   return guard(async () => {
     const r = await refreshAutoViews();
-    return `Checked ${r.checked}, updated ${r.updated}`;
+    return `Checked ${r.checked} (${r.viaApi} via TikTok API), updated ${r.updated}`;
   });
 }

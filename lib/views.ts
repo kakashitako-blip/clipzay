@@ -6,7 +6,9 @@
 
 import { listAutoCheckableClips, markUnavailable, setVerifiedViews, type Clip } from "./db";
 import { youtubeId } from "./config";
-import { fetchProfile, fetchVideo, isTikTokHost } from "./tiktok";
+import { fetchProfile, fetchVideo, isTikTokHost, parseVideoUrl } from "./tiktok";
+import { queryVideos } from "./tiktok-auth";
+import { accessTokenFor } from "./tiktok-session";
 
 const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
@@ -57,10 +59,58 @@ export async function fetchViews(clip: Pick<Clip, "url" | "platform">): Promise<
   return null;
 }
 
-export async function refreshAutoViews(): Promise<{ checked: number; updated: number }> {
+/**
+ * Hourly view refresh.
+ * 1. Clippers who logged in with TikTok → official Display API (/v2/video/query/), 20 videos per call.
+ *    A video missing from the answer is deleted, private, or not theirs → frozen for review.
+ * 2. Everyone else → public page reading (fetchViews).
+ */
+export async function refreshAutoViews(): Promise<{ checked: number; updated: number; viaApi: number }> {
   const clips = listAutoCheckableClips();
   let updated = 0;
+  let viaApi = 0;
+  const leftover: Clip[] = [];
+
+  const byAccount = new Map<number, Clip[]>();
   for (const k of clips) {
+    if (k.platform !== "tiktok") leftover.push(k);
+    else byAccount.set(k.social_account_id, [...(byAccount.get(k.social_account_id) ?? []), k]);
+  }
+  for (const [accountId, list] of byAccount) {
+    const token = await accessTokenFor(accountId).catch(() => null);
+    if (!token) {
+      leftover.push(...list);
+      continue;
+    }
+    for (let o = 0; o < list.length; o += 20) {
+      const batch = list.slice(o, o + 20);
+      const ids = batch.map((k) => parseVideoUrl(k.url)?.id).filter((x): x is string => !!x);
+      let videos;
+      try {
+        videos = await queryVideos(token, ids);
+      } catch {
+        leftover.push(...batch); // API hiccup → try the page this time
+        continue;
+      }
+      const got = new Map(videos.map((v) => [v.id, v]));
+      for (const k of batch) {
+        const v = got.get(parseVideoUrl(k.url)?.id ?? "");
+        if (!v) {
+          markUnavailable(k.id);
+          continue;
+        }
+        viaApi++;
+        if ((v.view_count ?? 0) > k.views) updated++;
+        setVerifiedViews(k.id, v.view_count ?? 0, {
+          likes: v.like_count ?? null,
+          comments: v.comment_count ?? null,
+          shares: v.share_count ?? null,
+        });
+      }
+    }
+  }
+
+  for (const k of leftover) {
     const v = await fetchViews(k);
     if (v === null) continue;
     if (v === "missing") {
@@ -71,7 +121,7 @@ export async function refreshAutoViews(): Promise<{ checked: number; updated: nu
     setVerifiedViews(k.id, v.views, v);
     await new Promise((r) => setTimeout(r, 400)); // be polite
   }
-  return { checked: clips.length, updated };
+  return { checked: clips.length, updated, viaApi };
 }
 
 // Bio check for account verification.

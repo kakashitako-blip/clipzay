@@ -1,0 +1,23 @@
+import { randomBytes } from "node:crypto";
+import { cookies } from "next/headers";
+import { currentUser } from "@/lib/session";
+import { authorizeUrl, tiktokLoginConfigured } from "@/lib/tiktok-auth";
+
+// Relative Location header: behind the Cloudflare tunnel req.url says localhost, so never build absolute URLs from it.
+const go = (path: string) => new Response(null, { status: 303, headers: { location: path } });
+
+// "Continue with TikTok" → TikTok's consent page. Only for signed-in clippers (we attach the TikTok account to them).
+export async function GET() {
+  const user = await currentUser();
+  if (!user) return go("/login");
+  if (!tiktokLoginConfigured()) return go("/dashboard/accounts?tt=off");
+  const state = randomBytes(24).toString("hex");
+  (await cookies()).set("tt_state", `${state}.${user.id}`, {
+    httpOnly: true,
+    sameSite: "lax", // sent on the top-level redirect back from TikTok
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 600,
+  });
+  return go(authorizeUrl(state));
+}

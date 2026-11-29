@@ -103,6 +103,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Logo />
           </div>
           {t("footer")}
+          <div className="mt-3 flex justify-center gap-4">
+            <Link href="/terms" className="hover:text-fg">
+              {t("terms")}
+            </Link>
+            <Link href="/privacy" className="hover:text-fg">
+              {t("privacy")}
+            </Link>
+          </div>
         </footer>
       </body>
     </html>
