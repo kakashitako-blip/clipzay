@@ -1,0 +1,35 @@
+import type { Leader } from "@/lib/db";
+import { compact, mmk } from "@/lib/config";
+
+export function Avatar({ l, size }: { l: Leader; size: string }) {
+  return l.avatar_url ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={l.avatar_url} alt="" referrerPolicy="no-referrer" className={`${size} shrink-0 rounded-full object-cover`} />
+  ) : (
+    <span className={`${size} flex shrink-0 items-center justify-center rounded-full bg-lime font-semibold text-white`}>
+      {l.display_name.trim().charAt(0).toUpperCase() || "?"}
+    </span>
+  );
+}
+
+const MEDAL = ["🥇", "🥈", "🥉"];
+
+/** One leaderboard row (rank 4+, the home-page teaser, and the "your rank" bar). */
+export function LeaderRow({ l, rank, you, youLabel }: { l: Leader; rank: number; you?: boolean; youLabel?: string }) {
+  return (
+    <li className={`flex items-center gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 ${you ? "bg-lime/5" : ""}`}>
+      <span className="w-6 shrink-0 text-center font-mono text-sm text-muted sm:w-7">{rank <= 3 ? MEDAL[rank - 1] : rank}</span>
+      <Avatar l={l} size="h-9 w-9 text-sm" />
+      <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
+          <span className="min-w-0 truncate">{l.display_name}</span>
+          {you && <span className="shrink-0 rounded-full bg-lime px-1.5 py-0.5 text-[10px] font-semibold text-white">{youLabel}</span>}
+        </div>
+        {l.handle && <div className="truncate text-xs text-muted">@{l.handle}</div>}
+      </div>
+      <div className="hidden w-14 text-right text-xs text-muted sm:block">{l.clips}</div>
+      <div className="w-12 shrink-0 text-right font-mono text-xs text-muted sm:w-16">{compact(l.views)}</div>
+      <div className="w-20 shrink-0 text-right font-mono text-xs font-semibold sm:w-24 sm:text-sm">{mmk(l.earned)}</div>
+    </li>
+  );
+}

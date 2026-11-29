@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { expireCampaigns, listActiveCampaigns, platformStats } from "@/lib/db";
+import { expireCampaigns, leaderboard, listActiveCampaigns, platformStats } from "@/lib/db";
 import { getT } from "@/lib/i18n";
 import { compact, mmk } from "@/lib/config";
 import { featuredClips } from "@/lib/featured";
 import { CampaignCard, Empty } from "./components/ui";
 import { ClipCarousel, type CarouselClip } from "./components/carousel";
+import { LeaderRow } from "./components/leaderboard";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,7 @@ export default async function Home() {
   const { t } = await getT();
   const s = platformStats();
   const campaigns = listActiveCampaigns();
+  const leaders = leaderboard("month", 5);
   const avgRate = campaigns.length
     ? Math.round(campaigns.reduce((a, c) => a + c.rate_per_1k, 0) / campaigns.length)
     : 1500;
@@ -196,6 +198,26 @@ export default async function Home() {
           <Empty>{t("no_campaigns")}</Empty>
         )}
       </section>
+
+      {/* ---------- TOP CLIPPERS ---------- */}
+      {leaders.length > 0 && (
+        <section>
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className="eyebrow">{t("lb_eyebrow")}</span>
+              <div className="mt-3 text-sm text-muted">{t("lb_month")}</div>
+            </div>
+            <Link href="/leaderboard" className="text-sm font-medium hover:underline">
+              {t("lb_see_all")} →
+            </Link>
+          </div>
+          <ol className="card divide-y divide-line overflow-hidden">
+            {leaders.map((l, i) => (
+              <LeaderRow key={l.user_id} l={l} rank={i + 1} />
+            ))}
+          </ol>
+        </section>
+      )}
 
       {/* ---------- HOW IT WORKS ---------- */}
       <section id="how" className="grid gap-4 md:grid-cols-2">

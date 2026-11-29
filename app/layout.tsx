@@ -36,7 +36,7 @@ function Logo() {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   const { lang, t } = await getT();
-  const nav: [string, string][] = [["/campaigns", t("campaigns")], ["/#how", t("how_it_works")]];
+  const nav: [string, string][] = [["/campaigns", t("campaigns")], ["/leaderboard", t("lb_title")], ["/#how", t("how_it_works")]];
   if (user) nav.push(["/dashboard", t("dashboard")]);
   if (user?.role === "clipper") nav.push(["/dashboard/wallet", t("wallet")]);
   if (user?.role === "admin") nav.push(["/admin", t("admin")]);
@@ -52,7 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/">
               <Logo />
             </Link>
-            <nav className="mx-auto hidden gap-1 text-[13px] md:flex">
+            <nav className="mx-auto hidden gap-1 text-[13px] lg:flex">
               {nav.map(([href, label]) => (
                 <Link
                   key={href}
@@ -63,7 +63,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 </Link>
               ))}
             </nav>
-            <div className="ml-auto flex items-center gap-2 md:ml-0">
+            <div className="ml-auto flex items-center gap-2 lg:ml-0">
               <LangToggle lang={lang} onSet={setLangAction} />
               {user ? (
                 <>
@@ -105,7 +105,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               )}
             </div>
           </div>
-          <nav className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2 text-[13px] md:hidden">
+          <nav className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2 text-[13px] lg:hidden">
             {nav.map(([href, label]) => (
               <Link key={href} href={href} className="whitespace-nowrap rounded-full px-3 py-1 text-[var(--hdr-muted)]">
                 {label}

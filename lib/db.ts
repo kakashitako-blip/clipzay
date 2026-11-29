@@ -1255,3 +1255,40 @@ export function campaignLeaderboard(campaignId: number) {
     campaignId,
   );
 }
+
+// ---------- leaderboard ----------
+export type LeaderPeriod = "week" | "month" | "all";
+export type Leader = {
+  user_id: number;
+  display_name: string;
+  username: string;
+  clips: number;
+  views: number;
+  earned: number;
+  handle: string | null;
+  avatar_url: string | null;
+};
+
+/**
+ * Clippers ranked by money earned (then views) on clips submitted in the period.
+ * Only counts approved clips that are not frozen for review, from clippers who are not banned.
+ */
+export function leaderboard(period: LeaderPeriod, limit = 50): Leader[] {
+  const since = period === "week" ? "-7 days" : period === "month" ? "-30 days" : "-100 years";
+  return all<Leader>(
+    `SELECT u.id AS user_id, u.display_name, u.username,
+            COUNT(c.id) AS clips, COALESCE(SUM(c.views), 0) AS views, COALESCE(SUM(c.earned), 0) AS earned,
+            (SELECT s.handle FROM social_accounts s WHERE s.user_id = u.id AND s.status = 'verified' AND s.platform = 'tiktok'
+               ORDER BY s.avatar_url IS NULL, s.id LIMIT 1) AS handle,
+            (SELECT s.avatar_url FROM social_accounts s WHERE s.user_id = u.id AND s.avatar_url IS NOT NULL LIMIT 1) AS avatar_url
+       FROM clips c JOIN users u ON u.id = c.clipper_id
+      WHERE c.status = 'approved' AND c.frozen = 0 AND u.banned = 0 AND u.role = 'clipper'
+        AND c.created_at >= datetime('now', ?)
+      GROUP BY u.id
+     HAVING views > 0
+      ORDER BY earned DESC, views DESC, clips DESC
+      LIMIT ?`,
+    since,
+    limit,
+  );
+}
