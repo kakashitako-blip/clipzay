@@ -25,7 +25,7 @@ cd "$DIR"
 git config user.name "ClipZay VPS"
 git config user.email "clipzay-vps@users.noreply.github.com"
 git pull -q origin gh-pages 2>/dev/null || true
-grep -q "$URL" index.html 2>/dev/null && { echo "already -> $URL"; exit 0; }
+grep -q "$URL" index.html 2>/dev/null && grep -q "forwarder v2" index.html && { echo "already -> $URL"; exit 0; }
 
 page() {
 cat <<HTML
@@ -39,11 +39,18 @@ cat <<HTML
 <meta property="og:title" content="ClipZay — view တိုင်းအတွက် ငွေရယူပါ">
 <meta property="og:description" content="Streamers and brands pay Myanmar clippers per 1,000 views on TikTok, Facebook and YouTube.">
 <meta property="og:type" content="website">
-<meta http-equiv="refresh" content="1;url=$URL">
+<noscript><meta http-equiv="refresh" content="0;url=$URL"></noscript>
+<!-- forwarder v2 -->
 <script>
+  // Browsers/GitHub may cache this page for 10 min, so re-read the newest copy (cache-busted) before forwarding.
   var T = "$URL";
   var p = location.pathname.replace(/^\/clipzay/, "") || "/";
-  location.replace(T + p + location.search + location.hash);
+  function go(t) { location.replace(t + p + location.search + location.hash); }
+  fetch("/clipzay/index.html?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.text(); })
+    .then(function (h) { var m = h.match(/var T = "(https:[^"]+)"/); go(m ? m[1] : T); })
+    .catch(function () { go(T); });
+  setTimeout(function () { go(T); }, 4000);
 </script>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0f;color:#f3f2f7;font-family:system-ui,sans-serif}a{color:#c8ff3e}</style>
 </head>
