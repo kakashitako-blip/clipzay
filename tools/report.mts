@@ -30,7 +30,7 @@ for (const [video, all] of byVideo) {
   let prev: Row | null = null;
   console.log("  time (UTC)      views     +views   likes  comm  shr  save  foll   ER%   score  flags");
   for (const r of ok) {
-    snaps.push({ views: Math.max(r.views, peak), at: r.at.slice(0, 19).replace("T", " ") });
+    snaps.push({ views: Math.max(r.views, peak), likes: r.likes, at: r.at.slice(0, 19).replace("T", " ") });
     const drop = peak > 0 && r.views < peak * 0.9 ? ` 📉 dropped ${(100 - (r.views / peak) * 100).toFixed(0)}% from peak` : "";
     peak = Math.max(peak, r.views);
     const risk = scoreRisk({

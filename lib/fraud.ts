@@ -10,6 +10,8 @@
 //   5. no engagement data at all (screenshot fallback where the clipper hid it)
 //   6. tiny account (TikTok follower count) with a big clip — weak alone, adds up with others
 //   8. zero comments AND zero shares on 5K+ views
+//   9. likes growing without matching views (bought likes)
+//  10. many likes but almost no shares/saves
 //   7. video deleted / made private after submitting (set in db.markUnavailable)
 
 import type { Platform } from "./config";
@@ -23,7 +25,7 @@ const MIN_ER: Record<Platform, number> = {
   youtube: 0.01,
 };
 
-export type Snapshot = { views: number; at: string };
+export type Snapshot = { views: number; at: string; likes?: number | null };
 export type RiskInput = {
   platform: Platform;
   views: number;
@@ -70,6 +72,26 @@ export function scoreRisk(i: RiskInput): Risk {
       score += 15;
       flags.push("no_comments_no_shares");
     }
+  }
+
+  // 9. likes arriving without views. Organically only ~2–10% of NEW viewers like a video, so if likes
+  //    grow by 50+ and by more than 30% of the views gained over the tracked window, they were bought.
+  const withLikes = i.snapshots.filter((x) => x.likes !== null && x.likes !== undefined);
+  if (withLikes.length >= 2) {
+    const first = withLikes[0];
+    const last = withLikes[withLikes.length - 1];
+    const dLikes = (last.likes as number) - (first.likes as number);
+    const dViews = last.views - first.views;
+    if (dLikes >= 50 && dLikes > 0.3 * Math.max(dViews, 1)) {
+      score += 45;
+      flags.push("likes_without_views");
+    }
+  }
+  // 10. lots of likes but nobody shares or saves. Real clips: shares+saves ≈ 5–20% of likes
+  //     (Khaby 6%, a 2.8M-view cooking video 17%). Bought likes come alone.
+  if (i.likes !== null && i.likes >= 200 && (i.shares ?? 0) + (i.saves ?? 0) < i.likes * 0.01) {
+    score += 20;
+    flags.push("likes_no_shares_saves");
   }
 
   // 3. spike: latest growth rate vs the typical earlier rate
@@ -122,6 +144,8 @@ export const FLAG_TEXT: Record<string, { en: string; my: string }> = {
     my: "View နဲ့ယှဉ်ရင် like/comment အလွန်နည်း (view ဝယ်ထား / TikTok Promote လုပ်ထားရင် ဒီလိုဖြစ်)",
   },
   no_comments_no_shares: { en: "0 comments and 0 shares", my: "Comment ၀၊ share ၀" },
+  likes_without_views: { en: "Likes jumped without new views (bought likes)", my: "View မတက်ဘဲ like တွေ ရုတ်တရက်တက် (like ဝယ်ထား)" },
+  likes_no_shares_saves: { en: "Many likes but almost no shares/saves", my: "Like များပေမယ့် share/save မရှိသလောက်" },
   low_engagement: { en: "Low engagement", my: "Engagement နည်း" },
   almost_no_comments: { en: "Almost no comments", my: "Comment မရှိသလောက်" },
   sudden_spike: { en: "Sudden view spike", my: "View ရုတ်တရက် တက်" },

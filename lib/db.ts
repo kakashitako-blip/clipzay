@@ -653,7 +653,7 @@ export function listFlaggedClips(brandId?: number): Clip[] {
     : all(`${CLIP_SELECT} WHERE k.frozen = 1 AND k.status = 'approved' ORDER BY k.risk DESC`);
 }
 export function listSnapshots(clipId: number): Snapshot[] {
-  return all("SELECT views, at FROM view_snapshots WHERE clip_id = ? ORDER BY id", clipId);
+  return all("SELECT views, likes, at FROM view_snapshots WHERE clip_id = ? ORDER BY id", clipId);
 }
 export function listAutoCheckableClips(): Clip[] {
   return all(
