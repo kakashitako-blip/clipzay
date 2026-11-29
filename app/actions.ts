@@ -1,0 +1,244 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { cookies, headers } from "next/headers";
+import * as db from "@/lib/db";
+import { currentUser, requireUser, signIn, signOut, signUp } from "@/lib/session";
+import { errText, getLang } from "@/lib/i18n";
+import { normalizeUrl, platformFromUrl, profileUrl, PAY_METHODS, PLATFORMS, type PayMethod, type Platform } from "@/lib/config";
+import { saveProof } from "@/lib/uploads";
+import { fetchViews, profileHasCode, refreshAutoViews } from "@/lib/views";
+
+export type FormState = { error?: string; ok?: string };
+
+const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const n = (f: FormData, k: string) => Math.round(Number(String(f.get(k) ?? "").replace(/[, ]/g, "")));
+
+// Runs an action body; known error codes become translated messages, everything else re-throws.
+async function guard(fn: () => Promise<string | void> | string | void): Promise<FormState> {
+  const lang = await getLang();
+  try {
+    const ok = await fn();
+    revalidatePath("/", "layout");
+    return { ok: ok || (lang === "en" ? "Done" : "ပြီးပါပြီ") };
+  } catch (e) {
+    const code = (e as Error).message;
+    if (errText(code, lang) !== code) return { error: errText(code, lang) };
+    throw e;
+  }
+}
+
+// ---- tiny in-memory rate limiter for auth ----
+const hits = ((globalThis as unknown as { __czrl?: Map<string, number[]> }).__czrl ??= new Map());
+async function limited(key: string, max: number, ms: number) {
+  const h = await headers();
+  const ip = (h.get("cf-connecting-ip") || h.get("x-forwarded-for")?.split(",")[0] || "local").trim();
+  const k = `${key}:${ip}`;
+  const now = Date.now();
+  const arr = (hits.get(k) ?? []).filter((t: number) => now - t < ms);
+  arr.push(now);
+  hits.set(k, arr);
+  return arr.length > max;
+}
+
+// ---------- language ----------
+export async function setLangAction(lang: "my" | "en") {
+  (await cookies()).set("lang", lang, { path: "/", maxAge: 60 * 60 * 24 * 365 });
+  revalidatePath("/", "layout");
+}
+
+// ---------- auth ----------
+export async function signUpAction(_: FormState, f: FormData): Promise<FormState> {
+  const lang = await getLang();
+  if (await limited("signup", 8, 60_000)) return { error: errText("too_many", lang) };
+  const role = s(f, "role") === "brand" ? "brand" : "clipper";
+  const err = await signUp({
+    username: s(f, "username"),
+    displayName: s(f, "display_name"),
+    password: String(f.get("password") ?? ""),
+    role,
+    phone: s(f, "phone"),
+  });
+  if (err) return { error: errText(err, lang) };
+  redirect(role === "brand" ? "/brand/new" : "/dashboard/accounts");
+}
+
+export async function signInAction(_: FormState, f: FormData): Promise<FormState> {
+  const lang = await getLang();
+  if (await limited("login", 12, 60_000)) return { error: errText("too_many", lang) };
+  const err = await signIn(s(f, "username"), String(f.get("password") ?? ""));
+  if (err) return { error: errText(err, lang) };
+  redirect("/dashboard");
+}
+
+export async function signOutAction() {
+  await signOut();
+  redirect("/");
+}
+
+// ---------- clipper: social accounts ----------
+export async function addAccountAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("clipper");
+  return guard(() => {
+    const platform = s(f, "platform") as Platform;
+    if (!PLATFORMS.includes(platform)) throw new Error("bad_input");
+    const handle = s(f, "handle").replace(/^@/, "");
+    db.addSocialAccount(u.id, platform, handle, profileUrl(platform, handle));
+  });
+}
+
+export async function checkAccountAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("clipper");
+  return guard(async () => {
+    const a = db.getSocialAccount(n(f, "id"));
+    if (!a || a.user_id !== u.id) throw new Error("not_found");
+    if (a.status === "verified") return;
+    if (await profileHasCode(a.profile_url, a.verify_code)) db.setSocialStatus(a.id, "verified");
+    else throw new Error("code_not_found");
+  });
+}
+
+export async function removeAccountAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("clipper");
+  return guard(() => db.deleteSocialAccount(u.id, n(f, "id")));
+}
+
+// ---------- clipper: clips ----------
+export async function submitClipAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("clipper");
+  return guard(async () => {
+    const url = normalizeUrl(s(f, "url"));
+    const platform = url ? platformFromUrl(url) : null;
+    if (!url || !platform) throw new Error("bad_link");
+    db.submitClip(u.id, n(f, "campaign_id"), n(f, "account_id"), url, platform);
+    // grab a first view count right away where we can
+    const clip = db.listClipsByClipper(u.id).find((k) => k.url === url);
+    if (clip) {
+      const v = await fetchViews(clip);
+      if (v !== null) db.setVerifiedViews(clip.id, v.views, v);
+    }
+  });
+}
+
+export async function reportViewsAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("clipper");
+  return guard(async () => {
+    const proof = await saveProof(f.get("proof"));
+    db.createViewReport(u.id, n(f, "clip_id"), n(f, "views"), n(f, "likes"), n(f, "comments"), proof);
+  });
+}
+
+// ---------- clipper: wallet ----------
+export async function savePayoutAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser();
+  return guard(() => {
+    const method = s(f, "method") as PayMethod;
+    const account = s(f, "account");
+    const name = s(f, "name");
+    if (!PAY_METHODS.includes(method) || account.length < 6 || name.length < 2) throw new Error("bad_input");
+    db.updatePayout(u.id, method, account.slice(0, 40), name.slice(0, 60));
+  });
+}
+
+export async function withdrawAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("clipper");
+  return guard(() => db.requestWithdrawal(u.id, n(f, "amount")));
+}
+
+// ---------- brand ----------
+export async function createCampaignAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("brand");
+  let id = 0;
+  const res = await guard(() => {
+    const platforms = PLATFORMS.filter((p) => f.get(`p_${p}`) === "on");
+    const ends = s(f, "ends_at");
+    id = db.createCampaign(u.id, {
+      title: s(f, "title"),
+      description: s(f, "description"),
+      rules: s(f, "rules"),
+      sourceUrl: s(f, "source_url"),
+      platforms,
+      ratePer1k: n(f, "rate"),
+      maxPerClip: n(f, "cap"),
+      minViews: n(f, "min_views") || 0,
+      endsAt: /^\d{4}-\d{2}-\d{2}$/.test(ends) ? `${ends} 23:59:59` : null,
+    });
+  });
+  if (res.error) return res;
+  redirect(`/brand/campaigns/${id}`);
+}
+
+export async function depositAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("brand");
+  return guard(async () => {
+    const method = s(f, "method") as PayMethod;
+    if (!PAY_METHODS.includes(method)) throw new Error("bad_input");
+    const proof = await saveProof(f.get("proof"));
+    db.createDeposit(u.id, n(f, "campaign_id"), n(f, "amount"), method, s(f, "txn_ref"), proof);
+  });
+}
+
+export async function campaignStatusAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("brand");
+  return guard(() => {
+    const status = s(f, "status") as db.CampaignStatus;
+    if (!["active", "paused", "ended"].includes(status)) throw new Error("bad_input");
+    db.setCampaignStatus(n(f, "id"), u.role === "admin" ? null : u.id, status);
+  });
+}
+
+export async function reviewClipAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("brand");
+  return guard(() => db.reviewClip(n(f, "id"), u, s(f, "decision") === "approve", s(f, "reason")));
+}
+
+export async function clearFlagAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("brand");
+  return guard(() => db.clearFlag(n(f, "id"), u));
+}
+
+export async function markFraudAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("brand");
+  return guard(() => db.markFraud(n(f, "id"), u, s(f, "ban") === "1"));
+}
+
+export async function decideViewReportAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("brand");
+  return guard(() => db.decideViewReport(n(f, "id"), u, s(f, "decision") === "accept", n(f, "views") || undefined));
+}
+
+// ---------- admin ----------
+async function requireAdmin() {
+  const u = await currentUser();
+  if (!u || u.role !== "admin") redirect("/");
+  return u;
+}
+
+export async function decideDepositAction(_: FormState, f: FormData): Promise<FormState> {
+  await requireAdmin();
+  return guard(() => db.decideDeposit(n(f, "id"), s(f, "decision") === "approve", s(f, "note")));
+}
+
+export async function decideWithdrawalAction(_: FormState, f: FormData): Promise<FormState> {
+  await requireAdmin();
+  return guard(() => db.decideWithdrawal(n(f, "id"), s(f, "decision") === "paid", s(f, "txn_ref"), s(f, "note")));
+}
+
+export async function decideAccountAction(_: FormState, f: FormData): Promise<FormState> {
+  await requireAdmin();
+  return guard(() => db.setSocialStatus(n(f, "id"), s(f, "decision") === "verify" ? "verified" : "rejected"));
+}
+
+export async function refundAction(_: FormState, f: FormData): Promise<FormState> {
+  await requireAdmin();
+  return guard(() => db.markRefunded(n(f, "id")));
+}
+
+export async function refreshViewsAction(_: FormState): Promise<FormState> {
+  await requireAdmin();
+  return guard(async () => {
+    const r = await refreshAutoViews();
+    return `Checked ${r.checked}, updated ${r.updated}`;
+  });
+}

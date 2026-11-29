@@ -1,0 +1,227 @@
+import { redirect } from "next/navigation";
+import {
+  expireCampaigns,
+  listAllCampaigns,
+  listDeposits,
+  listFlaggedClips,
+  listPendingClips,
+  listPendingViewReports,
+  listWithdrawals,
+  pendingSocialAccounts,
+  platformStats,
+} from "@/lib/db";
+import { currentUser } from "@/lib/session";
+import { getT } from "@/lib/i18n";
+import { compact, mmk, PAY_LABEL, PLATFORM_LABEL } from "@/lib/config";
+import {
+  decideAccountAction,
+  decideDepositAction,
+  decideWithdrawalAction,
+  refreshViewsAction,
+  refundAction,
+} from "../actions";
+import { ActionForm, Submit } from "../components/client";
+import { Empty, ExtLink, ProofLink, Stat, Status } from "../components/ui";
+import { ClipReviewList, FlaggedList, ViewReportList } from "../components/review";
+
+export const dynamic = "force-dynamic";
+
+function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
+  return (
+    <section className="card p-5">
+      <h2 className="mb-2 font-bold">
+        {title} {count !== undefined && <span className={count ? "text-amber-300" : "text-muted"}>({count})</span>}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+export default async function Admin() {
+  const user = await currentUser();
+  if (!user || user.role !== "admin") redirect("/");
+  expireCampaigns();
+  const { t, lang } = await getT();
+  const s = platformStats();
+  const flagged = listFlaggedClips();
+  const deposits = listDeposits({ status: "pending" });
+  const withdrawals = listWithdrawals({ status: "pending" });
+  const accounts = pendingSocialAccounts();
+  const reports = listPendingViewReports();
+  const clips = listPendingClips();
+  const campaigns = listAllCampaigns();
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-black">{t("admin")}</h1>
+        <ActionForm action={refreshViewsAction} className="text-right">
+          <Submit variant="ghost">↻ {t("refresh_views")}</Submit>
+        </ActionForm>
+      </div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Stat label={t("fee")} value={mmk(s.fees)} />
+        <Stat label={t("earned")} value={mmk(s.earned)} />
+        <Stat label={t("paid")} value={mmk(s.paid)} />
+        <Stat label={t("views")} value={compact(s.views)} />
+      </div>
+
+      <Section title={`🚩 ${t("flagged_clips")}`} count={flagged.length}>
+        <FlaggedList clips={flagged} t={t} lang={lang} isAdmin />
+      </Section>
+
+      <Section title={`💳 ${t("deposits")}`} count={deposits.length}>
+        {deposits.length === 0 ? (
+          <Empty>{t("nothing_here")}</Empty>
+        ) : (
+          <ul className="divide-y divide-line">
+            {deposits.map((d) => (
+              <li key={d.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
+                <div className="min-w-0 flex-1 basis-72">
+                  <div>
+                    <span className="font-mono text-lime">{mmk(d.amount)}</span> · {PAY_LABEL[d.method]} ·{" "}
+                    <span className="font-mono">#{d.txn_ref}</span> <ProofLink file={d.proof} />
+                  </div>
+                  <div className="text-xs text-muted">
+                    @{d.username} · {d.campaign_title} · {d.created_at}
+                  </div>
+                </div>
+                <ActionForm action={decideDepositAction} compact className="flex gap-2">
+                  <input type="hidden" name="id" value={d.id} />
+                  <input name="note" placeholder="note" className="input w-32 py-1.5 text-xs" />
+                  <Submit name="decision" value="approve" className="py-1.5 text-xs">
+                    {t("approve")}
+                  </Submit>
+                  <Submit name="decision" value="reject" variant="danger" className="py-1.5 text-xs">
+                    {t("reject")}
+                  </Submit>
+                </ActionForm>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <Section title={`💸 ${t("withdrawals")}`} count={withdrawals.length}>
+        {withdrawals.length === 0 ? (
+          <Empty>{t("nothing_here")}</Empty>
+        ) : (
+          <ul className="divide-y divide-line">
+            {withdrawals.map((w) => (
+              <li key={w.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
+                <div className="min-w-0 flex-1 basis-72">
+                  <div>
+                    <span className="font-mono text-lime">{mmk(w.amount)}</span> → {PAY_LABEL[w.method]}{" "}
+                    <span className="font-mono">{w.account}</span> ({w.account_name})
+                  </div>
+                  <div className="text-xs text-muted">
+                    @{w.username} · {w.created_at}
+                  </div>
+                </div>
+                <ActionForm action={decideWithdrawalAction} compact className="flex flex-wrap gap-2">
+                  <input type="hidden" name="id" value={w.id} />
+                  <input name="txn_ref" placeholder={t("txn_ref")} className="input w-32 py-1.5 text-xs" />
+                  <input name="note" placeholder="note" className="input w-28 py-1.5 text-xs" />
+                  <Submit name="decision" value="paid" className="py-1.5 text-xs">
+                    {t("mark_paid")}
+                  </Submit>
+                  <Submit name="decision" value="reject" variant="danger" className="py-1.5 text-xs">
+                    {t("reject")}
+                  </Submit>
+                </ActionForm>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Section title={`🪪 ${t("social_accounts")}`} count={accounts.length}>
+          {accounts.length === 0 ? (
+            <Empty>{t("nothing_here")}</Empty>
+          ) : (
+            <ul className="divide-y divide-line">
+              {accounts.map((a) => (
+                <li key={a.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
+                  <div className="min-w-0 flex-1 basis-72">
+                    <ExtLink href={a.profile_url}>@{a.handle}</ExtLink>
+                    <div className="text-xs text-muted">
+                      {PLATFORM_LABEL[a.platform]} · @{a.username} · code <span className="font-mono text-fg">{a.verify_code}</span>
+                    </div>
+                  </div>
+                  <ActionForm action={decideAccountAction} compact className="flex gap-2">
+                    <input type="hidden" name="id" value={a.id} />
+                    <Submit name="decision" value="verify" className="py-1.5 text-xs">
+                      {t("approve")}
+                    </Submit>
+                    <Submit name="decision" value="reject" variant="danger" className="py-1.5 text-xs">
+                      {t("reject")}
+                    </Submit>
+                  </ActionForm>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+        <Section title={`📸 ${t("view_reports")}`} count={reports.length}>
+          <ViewReportList reports={reports} t={t} />
+        </Section>
+      </div>
+
+      <Section title={`✂️ ${t("review_clips")}`} count={clips.length}>
+        <ClipReviewList clips={clips} t={t} lang={lang} showCampaign />
+      </Section>
+
+      <Section title={t("campaigns")}>
+        <div className="overflow-x-auto">
+          <table className="tbl">
+            <thead>
+              <tr>
+                <th>Campaign</th>
+                <th>{t("status")}</th>
+                <th className="text-right">{t("pool")}</th>
+                <th className="text-right">{t("spent")}</th>
+                <th className="text-right">{t("fee")}</th>
+                <th className="text-right">{t("refund_due")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {campaigns.map((c) => {
+                const due = c.status === "ended" ? c.pool - c.spent - c.refunded : 0;
+                return (
+                  <tr key={c.id}>
+                    <td>
+                      <a href={`/brand/campaigns/${c.id}`} className="hover:text-lime">
+                        {c.title}
+                      </a>
+                      <div className="text-xs text-muted">{c.brand_name}</div>
+                    </td>
+                    <td>
+                      <Status s={c.status} t={t} />
+                    </td>
+                    <td className="text-right font-mono">{mmk(c.pool)}</td>
+                    <td className="text-right font-mono">{mmk(c.spent)}</td>
+                    <td className="text-right font-mono">{mmk(c.fee)}</td>
+                    <td className="text-right">
+                      {due > 0 ? (
+                        <ActionForm action={refundAction} compact className="flex items-center justify-end gap-2">
+                          <input type="hidden" name="id" value={c.id} />
+                          <span className="font-mono text-amber-300">{mmk(due)}</span>
+                          <Submit variant="ghost" className="px-2 py-1 text-xs">
+                            {t("refund")}
+                          </Submit>
+                        </ActionForm>
+                      ) : (
+                        <span className="text-muted">—</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+    </div>
+  );
+}

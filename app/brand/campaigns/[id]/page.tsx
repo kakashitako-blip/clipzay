@@ -1,0 +1,216 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getCampaign, listClipsByCampaign, listDeposits, listPendingViewReports } from "@/lib/db";
+import { requireUser } from "@/lib/session";
+import { getT } from "@/lib/i18n";
+import { compact, FEE_PCT, MIN_DEPOSIT, mmk, PAY_LABEL, PAY_METHODS, PLATFORM_LABEL, receivingAccounts } from "@/lib/config";
+import { campaignStatusAction, depositAction } from "../../../actions";
+import { ActionForm, Submit } from "../../../components/client";
+import { Budget, Empty, ExtLink, Stat, Status } from "../../../components/ui";
+import { ClipReviewList, FlaggedList, RiskBadge, ViewReportList } from "../../../components/review";
+
+export const dynamic = "force-dynamic";
+
+export default async function BrandCampaign({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requireUser("brand");
+  const { id } = await params;
+  const c = getCampaign(Number(id));
+  if (!c || (c.brand_id !== user.id && user.role !== "admin")) notFound();
+  const { t, lang } = await getT();
+  const clips = listClipsByCampaign(c.id);
+  const flagged = clips.filter((k) => k.status === "approved" && k.frozen);
+  const pending = clips.filter((k) => k.status === "pending");
+  const approved = clips.filter((k) => k.status === "approved");
+  const reports = listPendingViewReports(c.brand_id).filter((r) => r.campaign_id === c.id);
+  const deposits = listDeposits({ campaignId: c.id });
+  const totalViews = approved.reduce((a, k) => a + k.views, 0);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-black">{c.title}</h1>
+        <Status s={c.status} t={t} />
+        <Link href={`/campaigns/${c.id}`} className="text-sm text-violet hover:underline">
+          public page ↗
+        </Link>
+        <div className="ml-auto flex gap-2">
+          {c.status !== "ended" &&
+            (c.status === "active" ? (
+              <ActionForm action={campaignStatusAction} compact>
+                <input type="hidden" name="id" value={c.id} />
+                <Submit name="status" value="paused" variant="ghost">
+                  ⏸ {t("pause")}
+                </Submit>
+              </ActionForm>
+            ) : (
+              c.pool > c.spent && (
+                <ActionForm action={campaignStatusAction} compact>
+                  <input type="hidden" name="id" value={c.id} />
+                  <Submit name="status" value="active">
+                    ▶ {t("resume")}
+                  </Submit>
+                </ActionForm>
+              )
+            ))}
+          {c.status !== "ended" && (
+            <ActionForm action={campaignStatusAction} compact>
+              <input type="hidden" name="id" value={c.id} />
+              <Submit name="status" value="ended" variant="danger">
+                {t("end")}
+              </Submit>
+            </ActionForm>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Stat label={t("pool")} value={mmk(c.pool)} />
+        <Stat label={t("spent")} value={mmk(c.spent)} />
+        <Stat label={t("views")} value={compact(totalViews)} />
+        <Stat label={t("clips")} value={`${approved.length} / ${clips.length}`} />
+      </div>
+      <div className="card p-4">
+        <Budget c={c} t={t} />
+        {totalViews > 0 && (
+          <div className="mt-2 text-xs text-muted">
+            ≈ {mmk((c.spent / totalViews) * 1000)} / 1K views
+          </div>
+        )}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+        <div className="space-y-6">
+          {flagged.length > 0 && (
+            <section className="card border-rose/40 p-5">
+              <h2 className="mb-2 font-bold">
+                🚩 {t("flagged_clips")} <span className="text-rose">({flagged.length})</span>
+              </h2>
+              <FlaggedList clips={flagged} t={t} lang={lang} isAdmin={user.role === "admin"} />
+            </section>
+          )}
+          <section className="card p-5">
+            <h2 className="mb-2 font-bold">
+              {t("review_clips")} <span className="text-muted">({pending.length})</span>
+            </h2>
+            <ClipReviewList clips={pending} t={t} lang={lang} />
+          </section>
+          <section className="card p-5">
+            <h2 className="mb-2 font-bold">
+              {t("view_reports")} <span className="text-muted">({reports.length})</span>
+            </h2>
+            <ViewReportList reports={reports} t={t} />
+          </section>
+          <section className="card p-5">
+            <h2 className="mb-2 font-bold">
+              {t("approved")} <span className="text-muted">({approved.length})</span>
+            </h2>
+            {approved.length === 0 ? (
+              <Empty>{t("nothing_here")}</Empty>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="tbl">
+                  <thead>
+                    <tr>
+                      <th>Clip</th>
+                      <th className="text-right">{t("views")}</th>
+                      <th className="text-right">{t("earned")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {approved.map((k) => (
+                      <tr key={k.id}>
+                        <td>
+                          <ExtLink href={k.url} />
+                          <div className="text-xs text-muted">
+                            {PLATFORM_LABEL[k.platform]} · @{k.handle} · {k.clipper_name}
+                          </div>
+                          <RiskBadge k={k} lang={lang} />
+                        </td>
+                        <td className="text-right font-mono">{k.views.toLocaleString()}</td>
+                        <td className="text-right font-mono">{mmk(k.earned)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </div>
+
+        <aside className="space-y-6">
+          {c.status !== "ended" && (
+            <section className="card space-y-4 p-5">
+              <h2 className="font-bold">💳 {t("fund")}</h2>
+              <p className="text-xs text-muted">{t("fund_help")}</p>
+              <ul className="space-y-2">
+                {receivingAccounts().map((a) => (
+                  <li key={a.method} className="rounded-lg bg-panel-2 p-3 text-sm">
+                    <div className="text-xs text-muted">{PAY_LABEL[a.method]}</div>
+                    <div className="font-mono">{a.number}</div>
+                    <div className="text-xs">{a.name}</div>
+                  </li>
+                ))}
+              </ul>
+              <ActionForm action={depositAction} reset className="space-y-3">
+                <input type="hidden" name="campaign_id" value={c.id} />
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="label">{t("amount")}</label>
+                    <input name="amount" required inputMode="numeric" placeholder={String(MIN_DEPOSIT)} className="input font-mono" />
+                  </div>
+                  <div>
+                    <label className="label">{t("payout_method")}</label>
+                    <select name="method" className="input">
+                      {PAY_METHODS.map((m) => (
+                        <option key={m} value={m}>
+                          {PAY_LABEL[m]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="label">{t("txn_ref")}</label>
+                  <input name="txn_ref" required className="input font-mono" />
+                </div>
+                <div>
+                  <label className="label">{t("screenshot")}</label>
+                  <input name="proof" type="file" accept="image/png,image/jpeg,image/webp" className="text-xs text-muted file:mr-2 file:rounded file:border-0 file:bg-panel-2 file:px-2 file:py-1 file:text-fg" />
+                </div>
+                <p className="text-[11px] text-muted">
+                  {t("fee")}: {FEE_PCT}% · {t("pool")} = {100 - FEE_PCT}%
+                </p>
+                <Submit className="w-full">{t("fund")}</Submit>
+              </ActionForm>
+            </section>
+          )}
+          <section className="card p-5">
+            <h2 className="mb-3 font-bold">{t("deposits")}</h2>
+            {deposits.length === 0 ? (
+              <Empty>{t("nothing_here")}</Empty>
+            ) : (
+              <ul className="divide-y divide-line text-sm">
+                {deposits.map((d) => (
+                  <li key={d.id} className="flex items-center justify-between py-2">
+                    <div>
+                      <div className="font-mono">{mmk(d.amount)}</div>
+                      <div className="text-xs text-muted">
+                        {PAY_LABEL[d.method]} · #{d.txn_ref} · {d.created_at.slice(0, 10)}
+                      </div>
+                    </div>
+                    <Status s={d.status} t={t} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {c.status === "ended" && c.pool - c.spent - c.refunded > 0 && (
+              <p className="mt-3 text-xs text-amber-300">
+                {t("refund_due")}: {mmk(c.pool - c.spent - c.refunded)}
+              </p>
+            )}
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}

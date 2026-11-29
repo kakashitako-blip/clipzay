@@ -1,0 +1,959 @@
+import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { mkdirSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import path from "node:path";
+import { FEE_PCT, HOLD_DAYS, MIN_DEPOSIT, MIN_RATE, MIN_WITHDRAW, type PayMethod, type Platform } from "./config";
+import { RISK_THRESHOLD, scoreRisk, type Snapshot } from "./fraud";
+
+// ---------- types ----------
+export type Role = "clipper" | "brand" | "admin";
+
+export type User = {
+  id: number;
+  username: string;
+  display_name: string;
+  role: Role;
+  phone: string | null;
+  payout_method: PayMethod | null;
+  payout_account: string | null;
+  payout_name: string | null;
+  banned: number;
+  created_at: string;
+};
+const USER_COLS =
+  "id, username, display_name, role, phone, payout_method, payout_account, payout_name, banned, created_at";
+
+export type SocialAccount = {
+  id: number;
+  user_id: number;
+  platform: Platform;
+  handle: string;
+  profile_url: string;
+  verify_code: string;
+  status: "pending" | "verified" | "rejected";
+  created_at: string;
+};
+
+export type CampaignStatus = "draft" | "active" | "paused" | "ended";
+export type Campaign = {
+  id: number;
+  brand_id: number;
+  brand_name?: string;
+  title: string;
+  description: string;
+  rules: string;
+  source_url: string;
+  platforms: string; // csv of Platform
+  rate_per_1k: number;
+  max_per_clip: number;
+  min_views: number;
+  budget: number; // gross MMK deposited
+  fee: number; // platform cut
+  pool: number; // budget - fee: what clippers can earn
+  spent: number; // credited to clippers so far
+  refunded: number;
+  status: CampaignStatus;
+  ends_at: string | null;
+  created_at: string;
+};
+
+export type Deposit = {
+  id: number;
+  user_id: number;
+  campaign_id: number;
+  amount: number;
+  method: PayMethod;
+  txn_ref: string;
+  proof: string | null;
+  status: "pending" | "approved" | "rejected";
+  admin_note: string | null;
+  created_at: string;
+  decided_at: string | null;
+  username?: string;
+  campaign_title?: string;
+};
+
+export type ClipStatus = "pending" | "approved" | "rejected";
+export type Clip = {
+  id: number;
+  campaign_id: number;
+  clipper_id: number;
+  social_account_id: number;
+  url: string;
+  platform: Platform;
+  status: ClipStatus;
+  views: number; // verified views
+  earned: number;
+  reject_reason: string | null;
+  created_at: string;
+  last_checked_at: string | null;
+  likes: number | null;
+  comments: number | null;
+  shares: number | null;
+  risk: number;
+  flags: string;
+  frozen: number;
+  cleared_views: number;
+  clipper_name?: string;
+  clipper_banned?: number;
+  handle?: string;
+  campaign_title?: string;
+};
+
+export type ViewReport = {
+  id: number;
+  clip_id: number;
+  views: number;
+  source: "clipper" | "auto" | "admin";
+  proof: string | null;
+  status: "pending" | "accepted" | "rejected";
+  created_at: string;
+  likes: number | null;
+  comments: number | null;
+  url?: string;
+  platform?: Platform;
+  current_views?: number;
+  clipper_name?: string;
+  campaign_id?: number;
+  campaign_title?: string;
+};
+
+export type Withdrawal = {
+  id: number;
+  user_id: number;
+  amount: number;
+  method: PayMethod;
+  account: string;
+  account_name: string;
+  status: "pending" | "paid" | "rejected";
+  txn_ref: string | null;
+  admin_note: string | null;
+  created_at: string;
+  decided_at: string | null;
+  username?: string;
+};
+
+export type LedgerRow = {
+  id: number;
+  user_id: number;
+  amount: number;
+  kind: "earning" | "withdrawal" | "withdrawal_reversal" | "clawback";
+  campaign_id: number | null;
+  clip_id: number | null;
+  note: string | null;
+  created_at: string;
+  available_at: string | null;
+};
+
+// ---------- connection ----------
+const DATA_DIR = process.env.DATA_DIR ?? path.join(process.cwd(), "data");
+export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
+
+const g = globalThis as unknown as { __clipzayDb?: DatabaseSync };
+
+function open(): DatabaseSync {
+  mkdirSync(UPLOAD_DIR, { recursive: true });
+  const db = new DatabaseSync(path.join(DATA_DIR, "clipzay.db"));
+  db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY,
+      username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+      display_name TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL CHECK (role IN ('clipper','brand','admin')),
+      phone TEXT,
+      payout_method TEXT,
+      payout_account TEXT,
+      payout_name TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS sessions (
+      token TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS social_accounts (
+      id INTEGER PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      platform TEXT NOT NULL,
+      handle TEXT NOT NULL COLLATE NOCASE,
+      profile_url TEXT NOT NULL,
+      verify_code TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE (platform, handle)
+    );
+    CREATE TABLE IF NOT EXISTS campaigns (
+      id INTEGER PRIMARY KEY,
+      brand_id INTEGER NOT NULL REFERENCES users(id),
+      title TEXT NOT NULL,
+      description TEXT NOT NULL,
+      rules TEXT NOT NULL DEFAULT '',
+      source_url TEXT NOT NULL,
+      platforms TEXT NOT NULL,
+      rate_per_1k INTEGER NOT NULL,
+      max_per_clip INTEGER NOT NULL,
+      min_views INTEGER NOT NULL DEFAULT 0,
+      budget INTEGER NOT NULL DEFAULT 0,
+      fee INTEGER NOT NULL DEFAULT 0,
+      pool INTEGER NOT NULL DEFAULT 0,
+      spent INTEGER NOT NULL DEFAULT 0,
+      refunded INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'draft',
+      ends_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      CHECK (spent <= pool)
+    );
+    CREATE TABLE IF NOT EXISTS deposits (
+      id INTEGER PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      campaign_id INTEGER NOT NULL REFERENCES campaigns(id),
+      amount INTEGER NOT NULL,
+      method TEXT NOT NULL,
+      txn_ref TEXT NOT NULL,
+      proof TEXT,
+      status TEXT NOT NULL DEFAULT 'pending',
+      admin_note TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      decided_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS clips (
+      id INTEGER PRIMARY KEY,
+      campaign_id INTEGER NOT NULL REFERENCES campaigns(id),
+      clipper_id INTEGER NOT NULL REFERENCES users(id),
+      social_account_id INTEGER NOT NULL REFERENCES social_accounts(id),
+      url TEXT NOT NULL UNIQUE,
+      platform TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      views INTEGER NOT NULL DEFAULT 0,
+      earned INTEGER NOT NULL DEFAULT 0,
+      reject_reason TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      last_checked_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS view_reports (
+      id INTEGER PRIMARY KEY,
+      clip_id INTEGER NOT NULL REFERENCES clips(id) ON DELETE CASCADE,
+      views INTEGER NOT NULL,
+      source TEXT NOT NULL,
+      proof TEXT,
+      status TEXT NOT NULL DEFAULT 'pending',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS ledger (
+      id INTEGER PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      amount INTEGER NOT NULL,
+      kind TEXT NOT NULL,
+      campaign_id INTEGER,
+      clip_id INTEGER,
+      withdrawal_id INTEGER,
+      note TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS withdrawals (
+      id INTEGER PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      amount INTEGER NOT NULL,
+      method TEXT NOT NULL,
+      account TEXT NOT NULL,
+      account_name TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      txn_ref TEXT,
+      admin_note TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      decided_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS view_snapshots (
+      id INTEGER PRIMARY KEY,
+      clip_id INTEGER NOT NULL REFERENCES clips(id) ON DELETE CASCADE,
+      views INTEGER NOT NULL,
+      likes INTEGER,
+      comments INTEGER,
+      at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_clips_campaign ON clips(campaign_id);
+    CREATE INDEX IF NOT EXISTS idx_clips_clipper ON clips(clipper_id);
+    CREATE INDEX IF NOT EXISTS idx_ledger_user ON ledger(user_id);
+    CREATE INDEX IF NOT EXISTS idx_snap_clip ON view_snapshots(clip_id);
+  `);
+  // additive migrations (safe to re-run)
+  const addCol = (table: string, col: string, def: string) => {
+    const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+    if (!cols.some((c) => c.name === col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
+  };
+  addCol("users", "banned", "INTEGER NOT NULL DEFAULT 0");
+  addCol("clips", "likes", "INTEGER");
+  addCol("clips", "comments", "INTEGER");
+  addCol("clips", "shares", "INTEGER");
+  addCol("clips", "risk", "INTEGER NOT NULL DEFAULT 0");
+  addCol("clips", "flags", "TEXT NOT NULL DEFAULT ''");
+  addCol("clips", "frozen", "INTEGER NOT NULL DEFAULT 0"); // 1 = payout paused for human review
+  addCol("clips", "cleared_views", "INTEGER NOT NULL DEFAULT 0"); // views when a human last cleared it
+  addCol("view_reports", "likes", "INTEGER");
+  addCol("view_reports", "comments", "INTEGER");
+  addCol("ledger", "available_at", "TEXT"); // earnings unlock after the hold period
+  return db;
+}
+
+export function db(): DatabaseSync {
+  if (!g.__clipzayDb) g.__clipzayDb = open();
+  return g.__clipzayDb;
+}
+
+function all<T>(sql: string, ...p: SQLInputValue[]): T[] {
+  return db().prepare(sql).all(...p) as T[];
+}
+function one<T>(sql: string, ...p: SQLInputValue[]): T | undefined {
+  return db().prepare(sql).get(...p) as T | undefined;
+}
+function run(sql: string, ...p: SQLInputValue[]) {
+  return db().prepare(sql).run(...p);
+}
+
+// Every money movement goes through here so a failure halfway rolls everything back.
+export function tx<T>(fn: () => T): T {
+  const d = db();
+  d.exec("BEGIN IMMEDIATE");
+  try {
+    const r = fn();
+    d.exec("COMMIT");
+    return r;
+  } catch (e) {
+    d.exec("ROLLBACK");
+    throw e;
+  }
+}
+
+class UserError extends Error {}
+export { UserError };
+function fail(msg: string): never {
+  throw new UserError(msg);
+}
+
+// ---------- users & sessions ----------
+export function createUser(input: {
+  username: string;
+  displayName: string;
+  passwordHash: string;
+  role: Role;
+  phone?: string;
+}): User {
+  const r = run(
+    "INSERT INTO users (username, display_name, password_hash, role, phone) VALUES (?,?,?,?,?)",
+    input.username,
+    input.displayName,
+    input.passwordHash,
+    input.role,
+    input.phone ?? null,
+  );
+  return getUser(Number(r.lastInsertRowid))!;
+}
+export function getUser(id: number): User | undefined {
+  return one<User>(`SELECT ${USER_COLS} FROM users WHERE id = ?`, id);
+}
+export function getAuthByUsername(username: string) {
+  return one<{ id: number; password_hash: string }>(
+    "SELECT id, password_hash FROM users WHERE username = ?",
+    username,
+  );
+}
+export function setRole(userId: number, role: Role) {
+  run("UPDATE users SET role = ? WHERE id = ?", role, userId);
+}
+// Normalise "09-791 234 567" / "+959791234567" to "09791234567" so the same wallet can't hide behind formatting.
+function normAccount(a: string) {
+  const d = a.replace(/\D/g, "");
+  return d.startsWith("959") ? "0" + d.slice(2) : d;
+}
+export function updatePayout(userId: number, method: PayMethod, account: string, name: string) {
+  // One KBZPay/Wave number = one person. Stops a farm of fake clipper accounts cashing out to one wallet.
+  const others = all<{ payout_account: string }>(
+    "SELECT payout_account FROM users WHERE id != ? AND payout_account IS NOT NULL",
+    userId,
+  );
+  if (others.some((o) => normAccount(o.payout_account) === normAccount(account))) fail("payout_in_use");
+  run(
+    "UPDATE users SET payout_method = ?, payout_account = ?, payout_name = ? WHERE id = ?",
+    method,
+    account,
+    name,
+    userId,
+  );
+}
+export function createSession(userId: number, days = 30): string {
+  const token = randomBytes(32).toString("hex");
+  run(
+    "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, datetime('now', ?))",
+    token,
+    userId,
+    `+${days} days`,
+  );
+  return token;
+}
+export function userBySession(token: string): User | undefined {
+  return one<User>(
+    `SELECT ${USER_COLS.split(", ").map((c) => `u.${c}`).join(", ")} FROM sessions s
+     JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires_at > datetime('now')`,
+    token,
+  );
+}
+export function deleteSession(token: string) {
+  run("DELETE FROM sessions WHERE token = ?", token);
+}
+
+// ---------- social accounts ----------
+export function addSocialAccount(userId: number, platform: Platform, handle: string, profileUrl: string) {
+  const clean = handle.trim().replace(/^@/, "");
+  if (!/^[\w.\-]{2,60}$/u.test(clean)) fail("bad_handle");
+  if (one("SELECT 1 FROM social_accounts WHERE platform = ? AND handle = ?", platform, clean))
+    fail("handle_taken");
+  const code = `CZ-${randomBytes(3).toString("hex").toUpperCase()}`;
+  run(
+    "INSERT INTO social_accounts (user_id, platform, handle, profile_url, verify_code) VALUES (?,?,?,?,?)",
+    userId,
+    platform,
+    clean,
+    profileUrl,
+    code,
+  );
+}
+export function listSocialAccounts(userId: number): SocialAccount[] {
+  return all("SELECT * FROM social_accounts WHERE user_id = ? ORDER BY id", userId);
+}
+export function getSocialAccount(id: number): SocialAccount | undefined {
+  return one("SELECT * FROM social_accounts WHERE id = ?", id);
+}
+export function setSocialStatus(id: number, status: SocialAccount["status"]) {
+  run("UPDATE social_accounts SET status = ? WHERE id = ?", status, id);
+}
+export function deleteSocialAccount(userId: number, id: number) {
+  if (one("SELECT 1 FROM clips WHERE social_account_id = ?", id)) fail("account_has_clips");
+  run("DELETE FROM social_accounts WHERE id = ? AND user_id = ?", id, userId);
+}
+export function pendingSocialAccounts() {
+  return all<SocialAccount & { username: string }>(
+    `SELECT s.*, u.username FROM social_accounts s JOIN users u ON u.id = s.user_id
+     WHERE s.status = 'pending' ORDER BY s.id`,
+  );
+}
+
+// ---------- campaigns ----------
+export function createCampaign(
+  brandId: number,
+  c: {
+    title: string;
+    description: string;
+    rules: string;
+    sourceUrl: string;
+    platforms: Platform[];
+    ratePer1k: number;
+    maxPerClip: number;
+    minViews: number;
+    endsAt: string | null;
+  },
+): number {
+  if (c.title.length < 4 || c.title.length > 90) fail("bad_title");
+  if (c.description.length < 10) fail("bad_description");
+  if (!/^https?:\/\//.test(c.sourceUrl)) fail("bad_source");
+  if (c.platforms.length === 0) fail("pick_platform");
+  if (!Number.isInteger(c.ratePer1k) || c.ratePer1k < MIN_RATE) fail("bad_rate");
+  if (!Number.isInteger(c.maxPerClip) || c.maxPerClip < c.ratePer1k) fail("bad_cap");
+  if (!Number.isInteger(c.minViews) || c.minViews < 0) fail("bad_min_views");
+  const r = run(
+    `INSERT INTO campaigns (brand_id, title, description, rules, source_url, platforms, rate_per_1k, max_per_clip, min_views, ends_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?)`,
+    brandId,
+    c.title,
+    c.description,
+    c.rules,
+    c.sourceUrl,
+    c.platforms.join(","),
+    c.ratePer1k,
+    c.maxPerClip,
+    c.minViews,
+    c.endsAt,
+  );
+  return Number(r.lastInsertRowid);
+}
+
+const CAMPAIGN_SELECT = `SELECT c.*, u.display_name AS brand_name FROM campaigns c JOIN users u ON u.id = c.brand_id`;
+
+export function getCampaign(id: number): Campaign | undefined {
+  return one(`${CAMPAIGN_SELECT} WHERE c.id = ?`, id);
+}
+export function listActiveCampaigns(): Campaign[] {
+  return all(`${CAMPAIGN_SELECT} WHERE c.status = 'active' ORDER BY (c.pool - c.spent) DESC`);
+}
+export function listBrandCampaigns(brandId: number): Campaign[] {
+  return all(`${CAMPAIGN_SELECT} WHERE c.brand_id = ? ORDER BY c.id DESC`, brandId);
+}
+export function listAllCampaigns(): Campaign[] {
+  return all(`${CAMPAIGN_SELECT} ORDER BY c.id DESC`);
+}
+export function setCampaignStatus(id: number, brandId: number | null, status: CampaignStatus) {
+  const c = getCampaign(id);
+  if (!c || (brandId !== null && c.brand_id !== brandId)) fail("not_found");
+  if (c.status === "ended") fail("campaign_ended");
+  if (status === "active" && c.pool - c.spent < c.rate_per_1k) fail("needs_funding");
+  run("UPDATE campaigns SET status = ? WHERE id = ?", status, id);
+}
+export function markRefunded(id: number) {
+  tx(() => {
+    const c = getCampaign(id);
+    if (!c) fail("not_found");
+    if (c.status !== "ended") fail("end_first");
+    const due = c.pool - c.spent - c.refunded;
+    if (due <= 0) fail("nothing_due");
+    run("UPDATE campaigns SET refunded = refunded + ? WHERE id = ?", due, id);
+  });
+}
+
+// End campaigns whose deadline passed (called on page loads / cron).
+export function expireCampaigns() {
+  run(
+    "UPDATE campaigns SET status = 'ended' WHERE status IN ('active','paused') AND ends_at IS NOT NULL AND ends_at < datetime('now')",
+  );
+}
+
+// ---------- deposits (brand funds a campaign) ----------
+export function createDeposit(
+  userId: number,
+  campaignId: number,
+  amount: number,
+  method: PayMethod,
+  txnRef: string,
+  proof: string | null,
+) {
+  const c = getCampaign(campaignId);
+  if (!c || c.brand_id !== userId) fail("not_found");
+  if (c.status === "ended") fail("campaign_ended");
+  if (!Number.isInteger(amount) || amount < MIN_DEPOSIT) fail("min_deposit");
+  if (txnRef.trim().length < 4) fail("need_txn_ref");
+  run(
+    "INSERT INTO deposits (user_id, campaign_id, amount, method, txn_ref, proof) VALUES (?,?,?,?,?,?)",
+    userId,
+    campaignId,
+    amount,
+    method,
+    txnRef.trim(),
+    proof,
+  );
+}
+export function listDeposits(filter: { status?: string; userId?: number; campaignId?: number }): Deposit[] {
+  const where: string[] = [];
+  const p: SQLInputValue[] = [];
+  if (filter.status) (where.push("d.status = ?"), p.push(filter.status));
+  if (filter.userId) (where.push("d.user_id = ?"), p.push(filter.userId));
+  if (filter.campaignId) (where.push("d.campaign_id = ?"), p.push(filter.campaignId));
+  return all(
+    `SELECT d.*, u.username, c.title AS campaign_title FROM deposits d
+     JOIN users u ON u.id = d.user_id JOIN campaigns c ON c.id = d.campaign_id
+     ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY d.id DESC`,
+    ...p,
+  );
+}
+export function decideDeposit(id: number, approve: boolean, note: string) {
+  tx(() => {
+    const d = one<Deposit>("SELECT * FROM deposits WHERE id = ?", id);
+    if (!d || d.status !== "pending") fail("already_decided");
+    run(
+      "UPDATE deposits SET status = ?, admin_note = ?, decided_at = datetime('now') WHERE id = ?",
+      approve ? "approved" : "rejected",
+      note || null,
+      id,
+    );
+    if (!approve) return;
+    const fee = Math.round((d.amount * FEE_PCT) / 100);
+    run(
+      `UPDATE campaigns SET budget = budget + ?, fee = fee + ?, pool = pool + ?,
+       status = CASE WHEN status = 'draft' THEN 'active' ELSE status END WHERE id = ?`,
+      d.amount,
+      fee,
+      d.amount - fee,
+      d.campaign_id,
+    );
+  });
+}
+
+// ---------- clips ----------
+export function submitClip(clipperId: number, campaignId: number, socialAccountId: number, url: string, platform: Platform) {
+  tx(() => {
+    if (getUser(clipperId)?.banned) fail("banned");
+    const c = getCampaign(campaignId);
+    if (!c || c.status !== "active") fail("campaign_not_active");
+    if (!c.platforms.split(",").includes(platform)) fail("platform_not_allowed");
+    const acct = getSocialAccount(socialAccountId);
+    if (!acct || acct.user_id !== clipperId) fail("not_found");
+    if (acct.status !== "verified") fail("account_not_verified");
+    if (acct.platform !== platform) fail("link_platform_mismatch");
+    // TikTok + Instagram links include the username — must be the clipper's own account.
+    if ((platform === "tiktok" || platform === "instagram") && !url.toLowerCase().includes(acct.handle.toLowerCase()))
+      fail("link_not_your_account");
+    if (one("SELECT 1 FROM clips WHERE url = ?", url)) fail("clip_duplicate");
+    const today = one<{ n: number }>(
+      "SELECT COUNT(*) AS n FROM clips WHERE clipper_id = ? AND created_at > datetime('now','-1 day')",
+      clipperId,
+    )!.n;
+    if (today >= 30) fail("daily_limit");
+    run(
+      "INSERT INTO clips (campaign_id, clipper_id, social_account_id, url, platform) VALUES (?,?,?,?,?)",
+      campaignId,
+      clipperId,
+      socialAccountId,
+      url,
+      platform,
+    );
+  });
+}
+
+const CLIP_SELECT = `SELECT k.*, u.display_name AS clipper_name, u.banned AS clipper_banned, s.handle, c.title AS campaign_title
+  FROM clips k JOIN users u ON u.id = k.clipper_id JOIN social_accounts s ON s.id = k.social_account_id
+  JOIN campaigns c ON c.id = k.campaign_id`;
+
+export function getClip(id: number): Clip | undefined {
+  return one(`${CLIP_SELECT} WHERE k.id = ?`, id);
+}
+export function listClipsByCampaign(campaignId: number): Clip[] {
+  return all(`${CLIP_SELECT} WHERE k.campaign_id = ? ORDER BY k.views DESC, k.id DESC`, campaignId);
+}
+export function listClipsByClipper(clipperId: number): Clip[] {
+  return all(`${CLIP_SELECT} WHERE k.clipper_id = ? ORDER BY k.id DESC`, clipperId);
+}
+export function listPendingClips(brandId?: number): Clip[] {
+  return brandId
+    ? all(`${CLIP_SELECT} WHERE k.status = 'pending' AND c.brand_id = ? ORDER BY k.id`, brandId)
+    : all(`${CLIP_SELECT} WHERE k.status = 'pending' ORDER BY k.id`);
+}
+export function listFlaggedClips(brandId?: number): Clip[] {
+  return brandId
+    ? all(`${CLIP_SELECT} WHERE k.frozen = 1 AND k.status = 'approved' AND c.brand_id = ? ORDER BY k.risk DESC`, brandId)
+    : all(`${CLIP_SELECT} WHERE k.frozen = 1 AND k.status = 'approved' ORDER BY k.risk DESC`);
+}
+export function listSnapshots(clipId: number): Snapshot[] {
+  return all("SELECT views, at FROM view_snapshots WHERE clip_id = ? ORDER BY id", clipId);
+}
+export function listAutoCheckableClips(): Clip[] {
+  return all(
+    `${CLIP_SELECT} WHERE k.status = 'approved' AND c.status = 'active' AND k.platform IN ('youtube','tiktok')
+     ORDER BY COALESCE(k.last_checked_at, '') LIMIT 200`,
+  );
+}
+
+/**
+ * Core payout rule. Called whenever verified views go up or a clip gets approved.
+ * earned = min(cap, views/1000 × rate) once views ≥ min_views,
+ * never more than what is left in the campaign pool. Ends the campaign when the pool runs dry.
+ */
+function creditClip(clipId: number) {
+  const k = one<Clip>("SELECT * FROM clips WHERE id = ?", clipId)!;
+  if (k.status !== "approved" || k.frozen) return; // frozen = waiting for a human to check for fake views
+  const c = one<Campaign>("SELECT * FROM campaigns WHERE id = ?", k.campaign_id)!;
+  if (c.status !== "active") return;
+  const target = k.views >= c.min_views ? Math.min(c.max_per_clip, Math.floor((k.views * c.rate_per_1k) / 1000)) : 0;
+  let delta = target - k.earned;
+  if (delta <= 0) return;
+  delta = Math.min(delta, c.pool - c.spent);
+  if (delta <= 0) return;
+  run("UPDATE clips SET earned = earned + ? WHERE id = ?", delta, clipId);
+  run("UPDATE campaigns SET spent = spent + ? WHERE id = ?", delta, c.id);
+  run(
+    `INSERT INTO ledger (user_id, amount, kind, campaign_id, clip_id, note, available_at)
+     VALUES (?,?,'earning',?,?,?, datetime('now', ?))`,
+    k.clipper_id,
+    delta,
+    c.id,
+    clipId,
+    `${k.views.toLocaleString()} views`,
+    `+${HOLD_DAYS} days`,
+  );
+  if (c.pool - (c.spent + delta) < c.rate_per_1k) run("UPDATE campaigns SET status = 'ended' WHERE id = ?", c.id);
+}
+
+export function reviewClip(clipId: number, reviewer: { id: number; role: Role }, approve: boolean, reason: string) {
+  tx(() => {
+    const k = getClip(clipId);
+    if (!k) fail("not_found");
+    const c = getCampaign(k.campaign_id)!;
+    if (reviewer.role !== "admin" && c.brand_id !== reviewer.id) fail("not_found");
+    if (k.status !== "pending") fail("already_decided");
+    run(
+      "UPDATE clips SET status = ?, reject_reason = ? WHERE id = ?",
+      approve ? "approved" : "rejected",
+      approve ? null : reason || "Does not follow the brief",
+      clipId,
+    );
+    if (approve) creditClip(clipId);
+  });
+}
+
+export type Engagement = { likes: number | null; comments: number | null; shares?: number | null };
+
+/**
+ * New verified reading for a clip. Views only ever go up (a lower reading = flaky scrape, ignored).
+ * Every reading is snapshotted so the view curve can be checked for bought-view spikes,
+ * then the clip is re-scored; a high score freezes payouts until a human clears it.
+ */
+export function setVerifiedViews(clipId: number, views: number, eng?: Engagement) {
+  tx(() => {
+    const k = one<Clip>("SELECT * FROM clips WHERE id = ?", clipId);
+    if (!k) fail("not_found");
+    run("UPDATE clips SET last_checked_at = datetime('now') WHERE id = ?", clipId);
+    if (eng) {
+      run(
+        "UPDATE clips SET likes = COALESCE(?, likes), comments = COALESCE(?, comments), shares = COALESCE(?, shares) WHERE id = ?",
+        eng.likes,
+        eng.comments,
+        eng.shares ?? null,
+        clipId,
+      );
+    }
+    if (views <= k.views && !eng) return;
+    const newViews = Math.max(views, k.views);
+    run("UPDATE clips SET views = ? WHERE id = ?", newViews, clipId);
+    run(
+      "INSERT INTO view_snapshots (clip_id, views, likes, comments) VALUES (?,?,?,?)",
+      clipId,
+      newViews,
+      eng?.likes ?? null,
+      eng?.comments ?? null,
+    );
+    rescore(clipId);
+    creditClip(clipId);
+  });
+}
+
+function rescore(clipId: number) {
+  const k = one<Clip>("SELECT * FROM clips WHERE id = ?", clipId)!;
+  const c = one<Campaign>("SELECT * FROM campaigns WHERE id = ?", k.campaign_id)!;
+  const r = scoreRisk({
+    platform: k.platform,
+    views: k.views,
+    likes: k.likes,
+    comments: k.comments,
+    shares: k.shares,
+    snapshots: listSnapshots(clipId),
+    capViews: Math.ceil((c.max_per_clip * 1000) / c.rate_per_1k),
+  });
+  // Once a human cleared a clip, only re-freeze if views more than doubled since.
+  const recheck = k.cleared_views === 0 || k.views > k.cleared_views * 2;
+  const frozen = k.frozen || (recheck && r.score >= RISK_THRESHOLD) ? 1 : 0;
+  run("UPDATE clips SET risk = ?, flags = ?, frozen = ? WHERE id = ?", r.score, r.flags.join(","), frozen, clipId);
+}
+
+// Human looked at a flagged clip and believes the views are real → unfreeze and pay.
+export function clearFlag(clipId: number, reviewer: { id: number; role: Role }) {
+  tx(() => {
+    const k = getClip(clipId);
+    if (!k) fail("not_found");
+    if (reviewer.role !== "admin" && getCampaign(k.campaign_id)!.brand_id !== reviewer.id) fail("not_found");
+    run("UPDATE clips SET frozen = 0, cleared_views = views WHERE id = ?", clipId);
+    creditClip(clipId);
+  });
+}
+
+/**
+ * Confirmed fake views: reject the clip, claw back everything it earned (money returns to the
+ * campaign pool), optionally ban the clipper. If they already withdrew it, their balance goes
+ * negative and is recovered from future earnings.
+ */
+export function markFraud(clipId: number, reviewer: { id: number; role: Role }, ban: boolean) {
+  tx(() => {
+    const k = getClip(clipId);
+    if (!k) fail("not_found");
+    const c = getCampaign(k.campaign_id)!;
+    if (reviewer.role !== "admin" && c.brand_id !== reviewer.id) fail("not_found");
+    if (k.earned > 0) {
+      run(
+        "INSERT INTO ledger (user_id, amount, kind, campaign_id, clip_id, note) VALUES (?,?,'clawback',?,?,?)",
+        k.clipper_id,
+        -k.earned,
+        c.id,
+        clipId,
+        "Fake views — earnings reversed",
+      );
+      run("UPDATE campaigns SET spent = spent - ? WHERE id = ?", k.earned, c.id);
+    }
+    run(
+      "UPDATE clips SET status = 'rejected', earned = 0, frozen = 0, reject_reason = 'Fake / bought views' WHERE id = ?",
+      clipId,
+    );
+    if (ban && reviewer.role === "admin") {
+      run("UPDATE users SET banned = 1 WHERE id = ?", k.clipper_id);
+      // a banned clipper's other pending clips are rejected too
+      run(
+        "UPDATE clips SET status = 'rejected', reject_reason = 'Account banned' WHERE clipper_id = ? AND status = 'pending'",
+        k.clipper_id,
+      );
+    }
+  });
+}
+
+// ---------- view reports (manual proof for Facebook / Instagram, or disputes) ----------
+export function createViewReport(
+  clipperId: number,
+  clipId: number,
+  views: number,
+  likes: number,
+  comments: number,
+  proof: string | null,
+) {
+  const k = getClip(clipId);
+  if (!k || k.clipper_id !== clipperId) fail("not_found");
+  if (k.status === "rejected") fail("clip_rejected");
+  if (!Number.isInteger(views) || views <= k.views) fail("views_must_increase");
+  if (!Number.isInteger(likes) || likes < 0 || !Number.isInteger(comments) || comments < 0) fail("need_engagement");
+  if (!proof) fail("need_proof");
+  if (one("SELECT 1 FROM view_reports WHERE clip_id = ? AND status = 'pending'", clipId)) fail("report_pending");
+  run(
+    "INSERT INTO view_reports (clip_id, views, likes, comments, source, proof) VALUES (?,?,?,?,'clipper',?)",
+    clipId,
+    views,
+    likes,
+    comments,
+    proof,
+  );
+}
+export function listPendingViewReports(brandId?: number): ViewReport[] {
+  return all(
+    `SELECT r.*, k.url, k.platform, k.views AS current_views, u.display_name AS clipper_name,
+            c.id AS campaign_id, c.title AS campaign_title
+     FROM view_reports r JOIN clips k ON k.id = r.clip_id JOIN users u ON u.id = k.clipper_id
+     JOIN campaigns c ON c.id = k.campaign_id
+     WHERE r.status = 'pending' ${brandId ? "AND c.brand_id = ?" : ""} ORDER BY r.id`,
+    ...(brandId ? [brandId] : []),
+  );
+}
+export function decideViewReport(id: number, reviewer: { id: number; role: Role }, accept: boolean, overrideViews?: number) {
+  const r = one<ViewReport>("SELECT * FROM view_reports WHERE id = ?", id);
+  if (!r || r.status !== "pending") fail("already_decided");
+  const k = getClip(r.clip_id)!;
+  const c = getCampaign(k.campaign_id)!;
+  if (reviewer.role !== "admin" && c.brand_id !== reviewer.id) fail("not_found");
+  run("UPDATE view_reports SET status = ? WHERE id = ?", accept ? "accepted" : "rejected", id);
+  if (accept)
+    setVerifiedViews(r.clip_id, overrideViews && overrideViews > 0 ? overrideViews : r.views, {
+      likes: r.likes,
+      comments: r.comments,
+    });
+}
+export function proofOwner(file: string): { clipperId?: number; brandId?: number } | undefined {
+  const vr = one<{ clipper_id: number; brand_id: number }>(
+    `SELECT k.clipper_id, c.brand_id FROM view_reports r JOIN clips k ON k.id = r.clip_id
+     JOIN campaigns c ON c.id = k.campaign_id WHERE r.proof = ?`,
+    file,
+  );
+  if (vr) return { clipperId: vr.clipper_id, brandId: vr.brand_id };
+  const dep = one<{ user_id: number }>("SELECT user_id FROM deposits WHERE proof = ?", file);
+  if (dep) return { brandId: dep.user_id };
+  return undefined;
+}
+
+// ---------- wallet ----------
+// Total balance including earnings still in the hold period.
+export function balance(userId: number): number {
+  return one<{ b: number }>("SELECT COALESCE(SUM(amount),0) AS b FROM ledger WHERE user_id = ?", userId)!.b;
+}
+// What can be withdrawn now: unlocked earnings minus every debit (debits count immediately).
+export function availableBalance(userId: number): number {
+  return one<{ b: number }>(
+    `SELECT COALESCE(SUM(amount),0) AS b FROM ledger WHERE user_id = ?
+     AND (amount < 0 OR available_at IS NULL OR available_at <= datetime('now'))`,
+    userId,
+  )!.b;
+}
+export function heldEarnings(userId: number): { amount: number; next: string | null } {
+  return one<{ amount: number; next: string | null }>(
+    `SELECT COALESCE(SUM(amount),0) AS amount, MIN(available_at) AS next FROM ledger
+     WHERE user_id = ? AND amount > 0 AND available_at > datetime('now')`,
+    userId,
+  )!;
+}
+export function ledger(userId: number): LedgerRow[] {
+  return all("SELECT * FROM ledger WHERE user_id = ? ORDER BY id DESC LIMIT 100", userId);
+}
+export function requestWithdrawal(userId: number, amount: number) {
+  tx(() => {
+    const u = getUser(userId)!;
+    if (u.banned) fail("banned");
+    if (!u.payout_method || !u.payout_account || !u.payout_name) fail("set_payout_first");
+    if (!Number.isInteger(amount) || amount < MIN_WITHDRAW) fail("min_withdraw");
+    if (amount > availableBalance(userId)) fail("insufficient");
+    // never pay out while any of their clips is frozen for a fake-view review
+    if (one("SELECT 1 FROM clips WHERE clipper_id = ? AND frozen = 1 AND status = 'approved'", userId))
+      fail("under_review");
+    if (one("SELECT 1 FROM withdrawals WHERE user_id = ? AND status = 'pending'", userId)) fail("withdraw_pending");
+    const r = run(
+      "INSERT INTO withdrawals (user_id, amount, method, account, account_name) VALUES (?,?,?,?,?)",
+      userId,
+      amount,
+      u.payout_method,
+      u.payout_account,
+      u.payout_name,
+    );
+    // Hold the money immediately so it can't be withdrawn twice.
+    run(
+      "INSERT INTO ledger (user_id, amount, kind, withdrawal_id, note) VALUES (?,?,'withdrawal',?,?)",
+      userId,
+      -amount,
+      Number(r.lastInsertRowid),
+      "Withdrawal requested",
+    );
+  });
+}
+export function listWithdrawals(filter: { status?: string; userId?: number }): Withdrawal[] {
+  const where: string[] = [];
+  const p: SQLInputValue[] = [];
+  if (filter.status) (where.push("w.status = ?"), p.push(filter.status));
+  if (filter.userId) (where.push("w.user_id = ?"), p.push(filter.userId));
+  return all(
+    `SELECT w.*, u.username FROM withdrawals w JOIN users u ON u.id = w.user_id
+     ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY w.id DESC LIMIT 200`,
+    ...p,
+  );
+}
+export function decideWithdrawal(id: number, paid: boolean, txnRef: string, note: string) {
+  tx(() => {
+    const w = one<Withdrawal>("SELECT * FROM withdrawals WHERE id = ?", id);
+    if (!w || w.status !== "pending") fail("already_decided");
+    if (paid && txnRef.trim().length < 4) fail("need_txn_ref");
+    run(
+      "UPDATE withdrawals SET status = ?, txn_ref = ?, admin_note = ?, decided_at = datetime('now') WHERE id = ?",
+      paid ? "paid" : "rejected",
+      txnRef.trim() || null,
+      note || null,
+      id,
+    );
+    if (!paid)
+      run(
+        "INSERT INTO ledger (user_id, amount, kind, withdrawal_id, note) VALUES (?,?,'withdrawal_reversal',?,?)",
+        w.user_id,
+        w.amount,
+        id,
+        note || "Withdrawal returned",
+      );
+  });
+}
+
+// ---------- stats ----------
+export function platformStats() {
+  return one<{ paid: number; earned: number; clippers: number; clips: number; views: number; live: number; fees: number }>(
+    `SELECT
+      (SELECT COALESCE(SUM(amount),0) FROM withdrawals WHERE status='paid') AS paid,
+      (SELECT COALESCE(SUM(spent),0) FROM campaigns) AS earned,
+      (SELECT COUNT(*) FROM users WHERE role='clipper') AS clippers,
+      (SELECT COUNT(*) FROM clips WHERE status='approved') AS clips,
+      (SELECT COALESCE(SUM(views),0) FROM clips WHERE status='approved') AS views,
+      (SELECT COUNT(*) FROM campaigns WHERE status='active') AS live,
+      (SELECT COALESCE(SUM(fee),0) FROM campaigns) AS fees`,
+  )!;
+}
+export function campaignLeaderboard(campaignId: number) {
+  return all<{ name: string; views: number; earned: number; clips: number }>(
+    `SELECT u.display_name AS name, SUM(k.views) AS views, SUM(k.earned) AS earned, COUNT(*) AS clips
+     FROM clips k JOIN users u ON u.id = k.clipper_id
+     WHERE k.campaign_id = ? AND k.status = 'approved' GROUP BY k.clipper_id ORDER BY views DESC LIMIT 10`,
+    campaignId,
+  );
+}

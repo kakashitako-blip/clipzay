@@ -1,0 +1,122 @@
+import Link from "next/link";
+import { compact, mmk, PLATFORM_LABEL, type Platform } from "@/lib/config";
+import type { Campaign } from "@/lib/db";
+import type { Key } from "@/lib/i18n";
+
+type T = (k: Key) => string;
+
+const PLATFORM_DOT: Record<Platform, string> = {
+  facebook: "#4b8bff",
+  tiktok: "#ff3b6b",
+  youtube: "#ff4d3d",
+  instagram: "#d36bff",
+};
+
+export function PlatformChips({ csv }: { csv: string }) {
+  return (
+    <div className="flex flex-wrap gap-1">
+      {csv.split(",").map((p) => (
+        <span key={p} className="pill gap-1.5 text-muted">
+          <span className="h-1.5 w-1.5 rounded-full" style={{ background: PLATFORM_DOT[p as Platform] }} />
+          {PLATFORM_LABEL[p as Platform] ?? p}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+const STATUS_STYLE: Record<string, string> = {
+  pending: "border-amber-400/40 text-amber-300",
+  approved: "border-lime/40 text-lime",
+  verified: "border-lime/40 text-lime",
+  accepted: "border-lime/40 text-lime",
+  paid: "border-lime/40 text-lime",
+  active: "border-lime/40 text-lime",
+  rejected: "border-rose/40 text-rose",
+  paused: "border-amber-400/40 text-amber-300",
+  ended: "border-line text-muted",
+  draft: "border-violet/50 text-violet",
+};
+
+export function Status({ s, t }: { s: string; t: T }) {
+  return <span className={`pill ${STATUS_STYLE[s] ?? ""}`}>{t(s as Key) ?? s}</span>;
+}
+
+export function Budget({ c, t }: { c: Campaign; t: T }) {
+  const left = Math.max(0, c.pool - c.spent);
+  const pct = c.pool > 0 ? Math.min(100, (c.spent / c.pool) * 100) : 0;
+  return (
+    <div>
+      <div className="mb-1 flex justify-between text-xs text-muted">
+        <span>
+          <span className="font-mono text-fg">{mmk(left)}</span> {t("budget_left")}
+        </span>
+        <span>{pct.toFixed(0)}%</span>
+      </div>
+      <div className="bar">
+        <span style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
+export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
+  return (
+    <Link href={`/campaigns/${c.id}`} className="card group flex flex-col gap-3 p-5 transition hover:border-lime/50">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <div className="text-xs text-muted">{c.brand_name}</div>
+          <h3 className="mt-0.5 font-bold leading-snug group-hover:text-lime">{c.title}</h3>
+        </div>
+        <div className="shrink-0 text-right">
+          <div className="font-mono text-xl font-black text-lime">{c.rate_per_1k.toLocaleString()}</div>
+          <div className="text-[10px] text-muted">Ks {t("per_1k")}</div>
+        </div>
+      </div>
+      <PlatformChips csv={c.platforms} />
+      <div className="mt-auto space-y-2">
+        <Budget c={c} t={t} />
+        <div className="flex gap-3 text-[11px] text-muted">
+          <span>
+            {t("max_per_clip")}: <span className="text-fg">{mmk(c.max_per_clip)}</span>
+          </span>
+          {c.min_views > 0 && (
+            <span>
+              {t("min_views")}: <span className="text-fg">{compact(c.min_views)}</span>
+            </span>
+          )}
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+export function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="card p-4">
+      <div className="font-mono text-2xl font-black">{value}</div>
+      <div className="mt-1 text-xs text-muted">{label}</div>
+    </div>
+  );
+}
+
+export function Empty({ children }: { children: React.ReactNode }) {
+  return <div className="rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">{children}</div>;
+}
+
+export function ProofLink({ file }: { file: string | null }) {
+  if (!file) return null;
+  return (
+    <a href={`/api/uploads/${file}`} target="_blank" className="text-xs text-violet underline">
+      screenshot ↗
+    </a>
+  );
+}
+
+export function ExtLink({ href, children }: { href: string; children?: React.ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-violet hover:underline">
+      {children ?? href.replace(/^https?:\/\/(www\.)?/, "").slice(0, 48)}
+    </a>
+  );
+}

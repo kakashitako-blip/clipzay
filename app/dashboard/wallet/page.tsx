@@ -1,0 +1,119 @@
+import { availableBalance, heldEarnings, ledger, listWithdrawals } from "@/lib/db";
+import { requireUser } from "@/lib/session";
+import { getT } from "@/lib/i18n";
+import { MIN_WITHDRAW, mmk, PAY_LABEL, PAY_METHODS } from "@/lib/config";
+import { savePayoutAction, withdrawAction } from "../../actions";
+import { ActionForm, Submit } from "../../components/client";
+import { Empty, Status } from "../../components/ui";
+
+export const dynamic = "force-dynamic";
+
+export default async function Wallet() {
+  const user = await requireUser("clipper");
+  const { t } = await getT();
+  const bal = availableBalance(user.id);
+  const held = heldEarnings(user.id);
+  const rows = ledger(user.id);
+  const wds = listWithdrawals({ userId: user.id });
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <div className="space-y-6">
+        <div className="card p-6">
+          <div className="text-sm text-muted">{t("balance")}</div>
+          <div className="mt-1 font-mono text-4xl font-black text-lime">{mmk(bal)}</div>
+          {held.amount > 0 && (
+            <div className="mt-2 text-xs text-muted">
+              🔒 {t("on_hold")}: <span className="font-mono text-fg">{mmk(held.amount)}</span> · {t("unlocks")}{" "}
+              {held.next?.slice(0, 10)}
+            </div>
+          )}
+          <ActionForm action={withdrawAction} reset className="mt-5 flex items-end gap-2">
+            <div className="flex-1">
+              <label className="label">
+                {t("amount")} · min {mmk(MIN_WITHDRAW)}
+              </label>
+              <input name="amount" required inputMode="numeric" defaultValue={bal >= MIN_WITHDRAW ? bal : ""} className="input font-mono" />
+            </div>
+            <Submit>{t("withdraw")}</Submit>
+          </ActionForm>
+        </div>
+
+        <div className="card p-6">
+          <h2 className="mb-3 font-bold">{t("payout_details")}</h2>
+          <ActionForm action={savePayoutAction} className="space-y-3">
+            <div>
+              <label className="label">{t("payout_method")}</label>
+              <select name="method" defaultValue={user.payout_method ?? "kbzpay"} className="input">
+                {PAY_METHODS.map((m) => (
+                  <option key={m} value={m}>
+                    {PAY_LABEL[m]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="label">{t("payout_account")}</label>
+              <input name="account" required defaultValue={user.payout_account ?? user.phone ?? ""} className="input font-mono" />
+            </div>
+            <div>
+              <label className="label">{t("payout_name")}</label>
+              <input name="name" required defaultValue={user.payout_name ?? ""} className="input" />
+            </div>
+            <Submit variant="ghost">{t("save")}</Submit>
+          </ActionForm>
+        </div>
+      </div>
+
+      <div className="space-y-6">
+        <div className="card p-5">
+          <h2 className="mb-3 font-bold">{t("withdrawals")}</h2>
+          {wds.length === 0 ? (
+            <Empty>{t("nothing_here")}</Empty>
+          ) : (
+            <ul className="divide-y divide-line text-sm">
+              {wds.map((w) => (
+                <li key={w.id} className="flex items-center justify-between gap-2 py-2">
+                  <div>
+                    <div className="font-mono">{mmk(w.amount)}</div>
+                    <div className="text-xs text-muted">
+                      {PAY_LABEL[w.method]} · {w.account} · {w.created_at.slice(0, 10)}
+                      {w.txn_ref && <> · #{w.txn_ref}</>}
+                    </div>
+                  </div>
+                  <Status s={w.status} t={t} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className="card p-5">
+          <h2 className="mb-3 font-bold">{t("history")}</h2>
+          {rows.length === 0 ? (
+            <Empty>{t("nothing_here")}</Empty>
+          ) : (
+            <ul className="divide-y divide-line text-sm">
+              {rows.map((r) => (
+                <li key={r.id} className="flex justify-between gap-2 py-2">
+                  <div>
+                    <div>{r.kind === "earning" ? "＋ " + (r.note ?? "") : r.note}</div>
+                    <div className="text-xs text-muted">
+                      {r.created_at}
+                      {r.amount > 0 && r.available_at && r.available_at > new Date().toISOString().replace("T", " ").slice(0, 19) && (
+                        <> · 🔒 {r.available_at.slice(0, 10)}</>
+                      )}
+                    </div>
+                  </div>
+                  <div className={`font-mono ${r.amount > 0 ? "text-lime" : "text-muted"}`}>
+                    {r.amount > 0 ? "+" : ""}
+                    {mmk(r.amount)}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,173 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import {
+  availableBalance,
+  expireCampaigns,
+  heldEarnings,
+  listFlaggedClips,
+  listBrandCampaigns,
+  listClipsByClipper,
+  listPendingClips,
+  listPendingViewReports,
+  listSocialAccounts,
+} from "@/lib/db";
+import { requireUser } from "@/lib/session";
+import { getT } from "@/lib/i18n";
+import { compact, mmk, PLATFORM_LABEL } from "@/lib/config";
+import { reportViewsAction } from "../actions";
+import { ActionForm, Submit } from "../components/client";
+import { Budget, Empty, ExtLink, Stat, Status } from "../components/ui";
+import { ClipReviewList, FlaggedList, ViewReportList } from "../components/review";
+
+export const dynamic = "force-dynamic";
+
+export default async function Dashboard() {
+  const user = await requireUser();
+  if (user.role === "admin") redirect("/admin");
+  expireCampaigns();
+  const { t, lang } = await getT();
+
+  if (user.role === "brand") {
+    const flagged = listFlaggedClips(user.id);
+    const campaigns = listBrandCampaigns(user.id);
+    const pending = listPendingClips(user.id);
+    const reports = listPendingViewReports(user.id);
+    return (
+      <div className="space-y-8">
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-black">{t("my_campaigns")}</h1>
+          <Link href="/brand/new" className="btn btn-primary">
+            + {t("new_campaign")}
+          </Link>
+        </div>
+        {campaigns.length === 0 ? (
+          <Empty>{t("nothing_here")}</Empty>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2">
+            {campaigns.map((c) => (
+              <Link key={c.id} href={`/brand/campaigns/${c.id}`} className="card space-y-3 p-5 hover:border-lime/50">
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="font-bold">{c.title}</h3>
+                  <Status s={c.status} t={t} />
+                </div>
+                <Budget c={c} t={t} />
+                <div className="text-xs text-muted">
+                  {t("spent")}: <span className="font-mono text-fg">{mmk(c.spent)}</span> / {mmk(c.pool)}
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+        {flagged.length > 0 && (
+          <section className="card border-rose/40 p-5">
+            <h2 className="mb-2 font-bold">
+              🚩 {t("flagged_clips")} <span className="text-rose">({flagged.length})</span>
+            </h2>
+            <FlaggedList clips={flagged} t={t} lang={lang} isAdmin={false} />
+          </section>
+        )}
+        <section className="card p-5">
+          <h2 className="mb-2 font-bold">
+            {t("review_clips")} <span className="text-muted">({pending.length})</span>
+          </h2>
+          <ClipReviewList clips={pending} t={t} lang={lang} showCampaign />
+        </section>
+        <section className="card p-5">
+          <h2 className="mb-2 font-bold">
+            {t("view_reports")} <span className="text-muted">({reports.length})</span>
+          </h2>
+          <ViewReportList reports={reports} t={t} />
+        </section>
+      </div>
+    );
+  }
+
+  // clipper
+  const clips = listClipsByClipper(user.id);
+  const accounts = listSocialAccounts(user.id);
+  const totalViews = clips.filter((k) => k.status === "approved").reduce((a, k) => a + k.views, 0);
+  const totalEarned = clips.reduce((a, k) => a + k.earned, 0);
+  const held = heldEarnings(user.id);
+
+  return (
+    <div className="space-y-8">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Stat label={t("balance")} value={mmk(availableBalance(user.id))} />
+        <Stat label={t("on_hold")} value={mmk(held.amount)} />
+        <Stat label={t("views")} value={compact(totalViews)} />
+        <Stat label={t("earned")} value={mmk(totalEarned)} />
+      </div>
+
+      {accounts.filter((a) => a.status === "verified").length === 0 && (
+        <div className="card flex flex-wrap items-center justify-between gap-3 border-lime/40 p-5">
+          <p className="text-sm">{t("need_account_first")}</p>
+          <Link href="/dashboard/accounts" className="btn btn-primary">
+            {t("link_account")}
+          </Link>
+        </div>
+      )}
+
+      <section className="card p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-bold">{t("clips")}</h2>
+          <Link href="/campaigns" className="text-sm text-lime hover:underline">
+            {t("campaigns")} →
+          </Link>
+        </div>
+        {clips.length === 0 ? (
+          <Empty>{t("nothing_here")}</Empty>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="tbl">
+              <thead>
+                <tr>
+                  <th>Clip</th>
+                  <th>{t("status")}</th>
+                  <th className="text-right">{t("views")}</th>
+                  <th className="text-right">{t("earned")}</th>
+                  <th>{t("report_views")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {clips.map((k) => (
+                  <tr key={k.id}>
+                    <td className="max-w-64">
+                      <ExtLink href={k.url} />
+                      <div className="text-xs text-muted">
+                        {k.campaign_title} · {PLATFORM_LABEL[k.platform]}
+                      </div>
+                      {k.reject_reason && <div className="text-xs text-rose">{k.reject_reason}</div>}
+                    </td>
+                    <td>
+                      {k.status === "approved" && k.frozen ? <Status s="pending" t={() => t("flagged")} /> : <Status s={k.status} t={t} />}
+                    </td>
+                    <td className="text-right font-mono">{k.views.toLocaleString()}</td>
+                    <td className="text-right font-mono text-lime">{mmk(k.earned)}</td>
+                    <td>
+                      {k.status !== "rejected" && (
+                        <ActionForm action={reportViewsAction} reset compact className="flex flex-wrap items-center gap-1.5">
+                          <input type="hidden" name="clip_id" value={k.id} />
+                          <input name="views" required inputMode="numeric" placeholder={t("views")} className="input w-20 py-1 text-xs" />
+                          <input name="likes" required inputMode="numeric" placeholder={t("likes")} className="input w-16 py-1 text-xs" />
+                          <input name="comments" required inputMode="numeric" placeholder={t("comments")} className="input w-20 py-1 text-xs" />
+                          <input name="proof" type="file" required accept="image/png,image/jpeg,image/webp" className="w-40 text-xs text-muted file:mr-2 file:rounded file:border-0 file:bg-panel-2 file:px-2 file:py-1 file:text-fg" />
+                          <Submit variant="ghost" className="py-1 text-xs">
+                            ↑
+                          </Submit>
+                        </ActionForm>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mt-3 text-xs text-muted">
+              {t("report_views_help")} {t("insights_help")}
+            </p>
+            <p className="mt-2 rounded-lg border border-rose/30 bg-rose/5 p-3 text-xs text-rose/90">⚠ {t("fraud_notice")}</p>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

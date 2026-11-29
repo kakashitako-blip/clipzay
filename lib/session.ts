@@ -1,0 +1,102 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import {
+  createSession,
+  createUser,
+  deleteSession,
+  getAuthByUsername,
+  getUser,
+  setRole,
+  userBySession,
+  type Role,
+  type User,
+} from "./db";
+
+const COOKIE = "cz_sid";
+
+export function hashPassword(pw: string): string {
+  const salt = randomBytes(16).toString("hex");
+  return `${salt}:${scryptSync(pw, salt, 64).toString("hex")}`;
+}
+function verifyPassword(pw: string, stored: string): boolean {
+  const [salt, hash] = stored.split(":");
+  if (!salt || !hash) return false;
+  const a = Buffer.from(hash, "hex");
+  const b = scryptSync(pw, salt, 64);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+function admins(): Set<string> {
+  return new Set(
+    // In production only names in ADMIN_USERS are admins (pre-create those accounts so nobody can sign up as one).
+    (process.env.ADMIN_USERS ?? (process.env.NODE_ENV === "production" ? "" : "admin"))
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
+  );
+}
+
+export async function currentUser(): Promise<User | null> {
+  const t = (await cookies()).get(COOKIE)?.value;
+  return t ? (userBySession(t) ?? null) : null;
+}
+
+export async function requireUser(...roles: Role[]): Promise<User> {
+  const u = await currentUser();
+  if (!u) redirect("/login");
+  if (roles.length && !roles.includes(u.role) && u.role !== "admin") redirect("/dashboard");
+  return u;
+}
+
+async function startSession(userId: number) {
+  (await cookies()).set(COOKIE, createSession(userId), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30,
+  });
+}
+
+export async function signUp(input: {
+  username: string;
+  displayName: string;
+  password: string;
+  role: "clipper" | "brand";
+  phone: string;
+}): Promise<string | null> {
+  const username = input.username.trim();
+  if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return "bad_username";
+  if (input.password.length < 8) return "bad_password";
+  if (input.displayName.trim().length < 2) return "bad_display";
+  if (getAuthByUsername(username)) return "username_taken";
+  let u = createUser({
+    username,
+    displayName: input.displayName.trim().slice(0, 40),
+    passwordHash: hashPassword(input.password),
+    role: input.role,
+    phone: input.phone.trim() || undefined,
+  });
+  if (admins().has(username.toLowerCase())) {
+    setRole(u.id, "admin");
+    u = getUser(u.id)!;
+  }
+  await startSession(u.id);
+  return null;
+}
+
+export async function signIn(username: string, password: string): Promise<string | null> {
+  const a = getAuthByUsername(username.trim());
+  if (!a || !verifyPassword(password, a.password_hash)) return "wrong_login";
+  if (admins().has(username.trim().toLowerCase())) setRole(a.id, "admin");
+  await startSession(a.id);
+  return null;
+}
+
+export async function signOut() {
+  const store = await cookies();
+  const t = store.get(COOKIE)?.value;
+  if (t) deleteSession(t);
+  store.delete(COOKIE);
+}
