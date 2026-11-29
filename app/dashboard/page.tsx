@@ -8,6 +8,7 @@ import {
   listFlaggedClips,
   listBrandCampaigns,
   listClipsByClipper,
+  listClipsUnderReview,
   listPendingClips,
   listPendingViewReports,
   listSocialAccounts,
@@ -15,7 +16,7 @@ import {
 import { requireUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
 import { compact, mmk, PLATFORM_LABEL } from "@/lib/config";
-import { reportViewsAction } from "../actions";
+import { reportViewsAction, submitProofAction } from "../actions";
 import { ActionForm, Submit } from "../components/client";
 import { Budget, Empty, ExtLink, Stat, Status } from "../components/ui";
 import { ClipReviewList, FlaggedList, ViewReportList } from "../components/review";
@@ -90,6 +91,7 @@ export default async function Dashboard() {
   const totalEarned = clips.reduce((a, k) => a + k.earned, 0);
   const held = heldEarnings(user.id);
   const trust = clipperTrust(user.id);
+  const underReview = listClipsUnderReview(user.id);
 
   return (
     <div className="space-y-8">
@@ -99,6 +101,43 @@ export default async function Dashboard() {
         <Stat label={t("views")} value={compact(totalViews)} />
         <Stat label={t("earned")} value={mmk(totalEarned)} />
       </div>
+
+      {user.banned === 1 && (
+        <div className="rounded-2xl border border-rose/40 bg-rose/5 px-4 py-3 text-sm font-medium text-rose">⛔ {t("banned_banner")}</div>
+      )}
+
+      {underReview.length > 0 && (
+        <section className="space-y-3 rounded-[1.4rem] border border-amber-400/50 bg-amber-50 p-5">
+          <p className="text-sm font-medium text-amber-800">⚠️ {t("review_banner").replace("{n}", String(underReview.length))}</p>
+          {underReview.map((k) => (
+            <div key={k.id} className="rounded-xl bg-white p-4 text-sm">
+              <ExtLink href={k.url} />
+              <div className="text-xs text-muted">{k.campaign_title}</div>
+              {k.proof_status === "requested" && (
+                <>
+                  <div className="mt-2 font-semibold">📎 {t("proof_needed")}</div>
+                  <p className="mt-1 text-xs text-fg/80">{k.proof_request}</p>
+                  <ActionForm action={submitProofAction} reset className="mt-3 space-y-2">
+                    <input type="hidden" name="clip_id" value={k.id} />
+                    <label className="label">{t("proof_upload")}</label>
+                    <input
+                      name="files"
+                      type="file"
+                      multiple
+                      required
+                      accept="image/png,image/jpeg,image/webp"
+                      className="w-full text-xs text-muted file:mr-2 file:rounded-full file:border-0 file:bg-panel-2 file:px-3 file:py-1.5 file:text-fg"
+                    />
+                    <textarea name="note" rows={2} placeholder={t("proof_note_ph")} className="input text-xs" />
+                    <Submit className="py-2 text-xs">{t("proof_send")}</Submit>
+                  </ActionForm>
+                </>
+              )}
+              {k.proof_status === "submitted" && <p className="mt-2 text-xs text-emerald-700">✓ {t("proof_waiting")}</p>}
+            </div>
+          ))}
+        </section>
+      )}
 
       {!trust.trusted && (
         <div className="rounded-2xl bg-panel-2 px-4 py-3 text-sm text-muted">

@@ -249,6 +249,23 @@ export async function markFraudAction(_: FormState, f: FormData): Promise<FormSt
   return guard(() => db.markFraud(n(f, "id"), u, s(f, "ban") === "1"));
 }
 
+export async function requestProofAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("brand");
+  return guard(() => db.requestProof(n(f, "id"), u, s(f, "message")));
+}
+
+export async function submitProofAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("clipper");
+  return guard(async () => {
+    const files: string[] = [];
+    for (const file of f.getAll("files").slice(0, 4)) {
+      const name = await saveProof(file);
+      if (name) files.push(name);
+    }
+    db.submitProof(u.id, n(f, "clip_id"), files, s(f, "note"));
+  });
+}
+
 export async function decideViewReportAction(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser("brand");
   return guard(() => db.decideViewReport(n(f, "id"), u, s(f, "decision") === "accept", n(f, "views") || undefined));

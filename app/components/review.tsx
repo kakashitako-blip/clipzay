@@ -2,7 +2,7 @@ import type { Clip, ViewReport } from "@/lib/db";
 import { compact, PLATFORM_LABEL } from "@/lib/config";
 import type { Key } from "@/lib/i18n";
 import { FLAG_TEXT } from "@/lib/fraud";
-import { clearFlagAction, decideViewReportAction, markFraudAction, reviewClipAction } from "../actions";
+import { clearFlagAction, decideViewReportAction, markFraudAction, requestProofAction, reviewClipAction } from "../actions";
 import { ActionForm, Submit } from "./client";
 import { Empty, ExtLink, ProofLink } from "./ui";
 
@@ -51,6 +51,29 @@ export function FlaggedList({ clips, t, lang, isAdmin }: { clips: Clip[]; t: T; 
               {k.campaign_title}
             </div>
             <RiskBadge k={k} lang={lang} />
+            {k.proof_status === "requested" && (
+              <div className="text-[11px] text-amber-600">⏳ {t("proof_requested")}: {k.proof_request}</div>
+            )}
+            {k.proof_status === "submitted" && (
+              <div className="mt-1 rounded-xl bg-panel-2 p-2.5 text-xs">
+                <div className="font-semibold text-lime">📎 {t("proof_submitted")}</div>
+                {k.proof_note && <p className="mt-1 whitespace-pre-line text-fg">“{k.proof_note}”</p>}
+                <div className="mt-1 flex flex-wrap gap-2">
+                  {(k.proof_files ?? "").split(",").filter(Boolean).map((f) => (
+                    <ProofLink key={f} file={f} />
+                  ))}
+                </div>
+              </div>
+            )}
+            {k.proof_status !== "requested" && (
+              <ActionForm action={requestProofAction} compact className="mt-1.5 flex flex-wrap items-center gap-2">
+                <input type="hidden" name="id" value={k.id} />
+                <input name="message" defaultValue={t("proof_default")} className="input min-w-0 flex-1 py-1.5 text-xs" />
+                <Submit variant="ghost" className="py-1.5 text-xs">
+                  📎 {t("ask_proof")}
+                </Submit>
+              </ActionForm>
+            )}
           </div>
           <div className="flex flex-wrap gap-2">
             <ActionForm action={clearFlagAction} compact>

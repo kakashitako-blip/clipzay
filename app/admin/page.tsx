@@ -117,6 +117,8 @@ export default async function Admin() {
                   <div className="text-xs text-muted">
                     @{w.username} · {w.created_at}
                   </div>
+                  {w.banned === 1 && <span className="pill mt-1 border-rose/50 text-rose">⛔ {t("badge_banned")}</span>}
+                  {w.under_review === 1 && <span className="pill mt-1 border-amber-400/60 text-amber-600">⚠️ {t("badge_review")}</span>}
                 </div>
                 <ActionForm action={decideWithdrawalAction} compact className="flex flex-wrap gap-2">
                   <input type="hidden" name="id" value={w.id} />

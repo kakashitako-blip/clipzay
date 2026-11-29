@@ -10,6 +10,7 @@ export const NEW_CLIPPER_CAP = Number(process.env.NEW_CLIPPER_CAP ?? 20_000); //
 // A lower view reading of at least this much is treated as a real drop (TikTok removed views).
 export const VIEW_DROP_SETTLE = 0.03; // ≥3% lower → earnings follow the views down
 export const VIEW_DROP_FREEZE = 0.1; // ≥10% below the peak → frozen for review
+export const PAYOUT_DAY = process.env.PAYOUT_DAY ?? "Friday"; // admin sends payouts once a week
 export const MIN_RATE = 100; // MMK per 1,000 views — floor so campaigns are worth clipping
 
 // TikTok is the main clip platform; YouTube Shorts is a secondary option (both are checked automatically).

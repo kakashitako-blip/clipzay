@@ -117,6 +117,11 @@ export type Clip = {
   followers: number | null;
   posted_at: string | null;
   peak_views: number;
+  proof_status: "requested" | "submitted" | null;
+  proof_request: string | null;
+  proof_requested_at: string | null;
+  proof_files: string | null;
+  proof_note: string | null;
   clipper_name?: string;
   clipper_banned?: number;
   handle?: string;
@@ -154,6 +159,8 @@ export type Withdrawal = {
   created_at: string;
   decided_at: string | null;
   username?: string;
+  banned?: number;
+  under_review?: number;
 };
 
 export type LedgerRow = {
@@ -322,6 +329,12 @@ function open(): DatabaseSync {
   addCol("clips", "posted_at", "TEXT"); // when the video was posted (TikTok)
   addCol("clips", "peak_views", "INTEGER NOT NULL DEFAULT 0"); // highest reading ever (drop detection)
   addCol("view_snapshots", "followers", "INTEGER");
+  // proof requests: reviewer asks the clipper for evidence (TikTok Studio analytics, Promote page…)
+  addCol("clips", "proof_status", "TEXT"); // null | 'requested' | 'submitted'
+  addCol("clips", "proof_request", "TEXT"); // what the reviewer asked for
+  addCol("clips", "proof_requested_at", "TEXT");
+  addCol("clips", "proof_files", "TEXT"); // comma-separated upload names
+  addCol("clips", "proof_note", "TEXT"); // clipper's explanation
   // official TikTok login (Login Kit): ownership proven by TikTok itself; tokens are AES-GCM sealed
   addCol("social_accounts", "verified_via", "TEXT"); // 'bio' | 'admin' | 'tiktok_login'
   addCol("social_accounts", "open_id", "TEXT");
@@ -978,7 +991,7 @@ export function clearFlag(clipId: number, reviewer: { id: number; role: Role }) 
     if (reviewer.role !== "admin" && getCampaign(k.campaign_id)!.brand_id !== reviewer.id) fail("not_found");
     // reviewer accepted the current numbers: they become the new baseline for drop detection
     run(
-      `UPDATE clips SET frozen = 0, cleared_views = views, peak_views = views,
+      `UPDATE clips SET frozen = 0, cleared_views = views, peak_views = views, proof_status = NULL,
        flags = TRIM(REPLACE(REPLACE(REPLACE(flags, 'views_dropped', ''), 'video_unavailable', ''), ',,', ','), ',') WHERE id = ?`,
       clipId,
     );
@@ -1071,7 +1084,47 @@ export function decideViewReport(id: number, reviewer: { id: number; role: Role 
       comments: r.comments,
     });
 }
+// ---------- proof requests (manual review of suspicious clips) ----------
+export function requestProof(clipId: number, reviewer: { id: number; role: Role }, message: string) {
+  const k = getClip(clipId);
+  if (!k) fail("not_found");
+  if (reviewer.role !== "admin" && getCampaign(k.campaign_id)!.brand_id !== reviewer.id) fail("not_found");
+  if (message.trim().length < 5) fail("bad_input");
+  run(
+    `UPDATE clips SET proof_status = 'requested', proof_request = ?, proof_requested_at = datetime('now'),
+     proof_files = NULL, proof_note = NULL, frozen = CASE WHEN status = 'approved' THEN 1 ELSE frozen END WHERE id = ?`,
+    message.trim().slice(0, 600),
+    clipId,
+  );
+}
+export function submitProof(clipperId: number, clipId: number, files: string[], note: string) {
+  const k = getClip(clipId);
+  if (!k || k.clipper_id !== clipperId) fail("not_found");
+  if (k.proof_status !== "requested") fail("already_decided");
+  if (!files.length) fail("need_proof");
+  run(
+    "UPDATE clips SET proof_status = 'submitted', proof_files = ?, proof_note = ? WHERE id = ?",
+    files.join(","),
+    note.trim().slice(0, 1000) || null,
+    clipId,
+  );
+}
+/** Clipper's clips that are paused for review (and whether proof is being asked for). */
+export function listClipsUnderReview(clipperId: number): Clip[] {
+  return all(
+    `${CLIP_SELECT} WHERE k.clipper_id = ? AND k.status = 'approved' AND (k.frozen = 1 OR k.proof_status = 'requested')
+     ORDER BY k.proof_status = 'requested' DESC, k.id DESC`,
+    clipperId,
+  );
+}
+
 export function proofOwner(file: string): { clipperId?: number; brandId?: number } | undefined {
+  const pf = one<{ clipper_id: number; brand_id: number }>(
+    `SELECT k.clipper_id, c.brand_id FROM clips k JOIN campaigns c ON c.id = k.campaign_id
+     WHERE ',' || k.proof_files || ',' LIKE '%,' || ? || ',%'`,
+    file,
+  );
+  if (pf) return { clipperId: pf.clipper_id, brandId: pf.brand_id };
   const vr = one<{ clipper_id: number; brand_id: number }>(
     `SELECT k.clipper_id, c.brand_id FROM view_reports r JOIN clips k ON k.id = r.clip_id
      JOIN campaigns c ON c.id = k.campaign_id WHERE r.proof = ?`,
@@ -1141,7 +1194,9 @@ export function listWithdrawals(filter: { status?: string; userId?: number }): W
   if (filter.status) (where.push("w.status = ?"), p.push(filter.status));
   if (filter.userId) (where.push("w.user_id = ?"), p.push(filter.userId));
   return all(
-    `SELECT w.*, u.username FROM withdrawals w JOIN users u ON u.id = w.user_id
+    `SELECT w.*, u.username, u.banned,
+       EXISTS (SELECT 1 FROM clips k WHERE k.clipper_id = w.user_id AND k.status = 'approved' AND k.frozen = 1) AS under_review
+     FROM withdrawals w JOIN users u ON u.id = w.user_id
      ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY w.id DESC LIMIT 200`,
     ...p,
   );

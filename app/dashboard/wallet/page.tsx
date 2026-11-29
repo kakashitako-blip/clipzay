@@ -1,7 +1,7 @@
 import { availableBalance, heldEarnings, ledger, listWithdrawals } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
-import { MIN_WITHDRAW, mmk, PAY_LABEL, PAY_METHODS } from "@/lib/config";
+import { MIN_WITHDRAW, mmk, PAY_LABEL, PAY_METHODS, PAYOUT_DAY } from "@/lib/config";
 import { savePayoutAction, withdrawAction } from "../../actions";
 import { ActionForm, Submit } from "../../components/client";
 import { Empty, Status } from "../../components/ui";
@@ -37,6 +37,7 @@ export default async function Wallet() {
             </div>
             <Submit>{t("withdraw")}</Submit>
           </ActionForm>
+          <p className="mt-3 text-xs text-muted">🗓 {t("payout_schedule").replace("{day}", PAYOUT_DAY)}</p>
         </div>
 
         <div className="card p-6">

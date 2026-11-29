@@ -186,6 +186,22 @@ const en = {
   new_clipper_note:
     "New clipper limit: each clip can earn up to {cap} until {need} of your clips pass the 7-day check ({passed}/{need} done). After that, the campaign's full per-clip max applies.",
   sticky_views_note: "You're paid for views that stay. If TikTok removes views later, earnings follow them down.",
+  ask_proof: "Ask for proof",
+  proof_default:
+    "Please upload screenshots from TikTok Studio for this video: Analytics → Traffic source and Viewers (locations), and your Promote page if you used it.",
+  proof_requested: "Proof requested",
+  proof_submitted: "Proof submitted — review it",
+  proof_from_clipper: "Clipper's proof",
+  review_banner: "{n} of your clips is under review. Payouts are paused until an admin finishes checking.",
+  proof_needed: "ClipZay needs proof for this clip",
+  proof_upload: "Upload screenshots (up to 4)",
+  proof_note_ph: "Explain anything we should know (optional)",
+  proof_send: "Send proof",
+  proof_waiting: "Thanks — your proof was sent. An admin will check it soon.",
+  banned_banner: "This account is banned for fake engagement. You can't submit clips or withdraw.",
+  payout_schedule: "Payouts are checked by an admin and sent once a week, every {day}.",
+  badge_banned: "BANNED",
+  badge_review: "Clip under review — don't pay yet",
   footer: "ClipZay · Myanmar's clipping marketplace · Only clip content from campaigns you joined",
 } as const;
 
@@ -374,6 +390,22 @@ const my: Record<Key, string> = {
   new_clipper_note:
     "Clipper အသစ် ကန့်သတ်ချက်: သင့်ကလစ် {need} ခု ၇ ရက် စစ်ဆေးမှု မပြီးမချင်း ကလစ်တစ်ခုကို အများဆုံး {cap} ပဲ ရပါမယ် ({passed}/{need} ပြီး)။ ပြီးရင် campaign ရဲ့ ကလစ်တစ်ခု အများဆုံး ပမာဏ အပြည့် ရပါမယ်။",
   sticky_views_note: "ကျန်နေတဲ့ view အတွက်ပဲ ငွေပေးပါတယ်။ နောက်ပိုင်း TikTok က view တွေ ဖယ်ရှားရင် ရငွေလည်း လိုက်လျော့ပါမယ်။",
+  ask_proof: "သက်သေ တောင်းမယ်",
+  proof_default:
+    "ဒီဗီဒီယိုအတွက် TikTok Studio ကနေ screenshot တွေ တင်ပေးပါ: Analytics → Traffic source နဲ့ Viewers (နေရာ)၊ Promote သုံးခဲ့ရင် Promote စာမျက်နှာပါ။",
+  proof_requested: "သက်သေ တောင်းထား",
+  proof_submitted: "သက်သေ ရောက်ပြီ — စစ်ပါ",
+  proof_from_clipper: "Clipper ရဲ့ သက်သေ",
+  review_banner: "သင့်ကလစ် {n} ခု စစ်ဆေးနေဆဲပါ။ Admin စစ်ပြီးမချင်း ငွေထုတ်ခြင်း ရပ်ထားပါတယ်။",
+  proof_needed: "ဒီကလစ်အတွက် ClipZay က သက်သေ လိုပါတယ်",
+  proof_upload: "Screenshot တင်ပါ (အများဆုံး ၄ ပုံ)",
+  proof_note_ph: "ရှင်းပြချင်တာ ရှိရင် ရေးပါ (မရေးလည်းရ)",
+  proof_send: "သက်သေ ပို့မယ်",
+  proof_waiting: "ကျေးဇူးပါ — သက်သေ ပို့ပြီးပါပြီ။ Admin က မကြာခင် စစ်ပေးပါမယ်။",
+  banned_banner: "ဒီအကောင့်ကို engagement အတုကြောင့် ban ထားပါတယ်။ ကလစ်တင်ခြင်း၊ ငွေထုတ်ခြင်း မလုပ်နိုင်ပါ။",
+  payout_schedule: "ငွေထုတ်မှုတွေကို admin က စစ်ပြီး တစ်ပတ်တစ်ခါ ({day} နေ့) ပေးပါတယ်။",
+  badge_banned: "BAN ထား",
+  badge_review: "စစ်ဆေးဆဲ ကလစ်ရှိ — မပေးသေးနဲ့",
   footer: "ClipZay · မြန်မာ့ Clipping ဈေးကွက် · ဝင်ထားတဲ့ Campaign က ဗီဒီယိုကိုသာ ဖြတ်ပါ",
 };
 
