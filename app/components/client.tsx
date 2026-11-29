@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
+import { usePathname } from "next/navigation";
 import type { FormState } from "../actions";
 
 type Action = (s: FormState, f: FormData) => Promise<FormState>;
@@ -29,11 +30,11 @@ export function ActionForm({
     <form ref={ref} action={formAction} className={className}>
       {children}
       {state.error && (
-        <p className={`${compact ? "mt-1 text-xs" : "mt-2 text-sm"} text-rose-400`} role="alert">
+        <p className={`${compact ? "mt-1 text-xs" : "mt-2 text-sm"} text-rose`} role="alert">
           {state.error}
         </p>
       )}
-      {state.ok && !compact && <p className="mt-2 text-sm text-lime-300">{state.ok}</p>}
+      {state.ok && !compact && <p className="mt-2 text-sm text-emerald-600">{state.ok}</p>}
     </form>
   );
 }
@@ -61,12 +62,12 @@ export function Submit({
 
 export function LangToggle({ lang, onSet }: { lang: "my" | "en"; onSet: (l: "my" | "en") => Promise<void> }) {
   return (
-    <div className="flex overflow-hidden rounded-full border border-line text-xs">
+    <div className="flex overflow-hidden rounded-full border border-[var(--hdr-line,var(--line))] text-xs">
       {(["my", "en"] as const).map((l) => (
         <button
           key={l}
           onClick={() => onSet(l)}
-          className={`px-2.5 py-1 ${lang === l ? "bg-lime text-ink font-semibold" : "text-muted hover:text-fg"}`}
+          className={`px-2.5 py-1 ${lang === l ? "bg-lime font-semibold text-white" : "text-[var(--hdr-muted,var(--muted))] hover:text-[var(--hdr-fg,var(--fg))]"}`}
         >
           {l === "my" ? "မြန်မာ" : "EN"}
         </button>
@@ -85,5 +86,24 @@ export function CopyCode({ code }: { code: string }) {
     >
       {code} ⧉
     </button>
+  );
+}
+
+// Header that floats transparent over the homepage hero and turns into a white bar elsewhere.
+// Children use the --hdr-* colour variables so they adapt automatically.
+export function HeaderFrame({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
+  const overHero = path === "/";
+  return (
+    <header
+      className={
+        overHero
+          ? "absolute inset-x-0 top-0 z-30 [--hdr-fg:#fff] [--hdr-muted:rgba(255,255,255,.72)] [--hdr-line:rgba(255,255,255,.28)] [--hdr-hover:rgba(255,255,255,.12)]"
+          : "sticky top-0 z-30 border-b border-line bg-white/85 backdrop-blur [--hdr-fg:var(--fg)] [--hdr-muted:var(--muted)] [--hdr-line:var(--line)] [--hdr-hover:var(--panel-2)]"
+      }
+      style={{ color: "var(--hdr-fg)" }}
+    >
+      {children}
+    </header>
   );
 }

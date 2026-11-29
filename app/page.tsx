@@ -2,52 +2,193 @@ import Link from "next/link";
 import { expireCampaigns, listActiveCampaigns, platformStats } from "@/lib/db";
 import { getT } from "@/lib/i18n";
 import { compact, mmk } from "@/lib/config";
-import { CampaignCard, Empty, Stat } from "./components/ui";
+import { featuredClips } from "@/lib/featured";
+import { CampaignCard, Empty } from "./components/ui";
+import { ClipCarousel, type CarouselClip } from "./components/carousel";
 
 export const dynamic = "force-dynamic";
+
+const dur = (s: number | null) => (s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : null);
+
+// Dot meter, like the reference's "Adventure ●●●●●●●●●○○ 45"
+function Dots({ on, total = 12 }: { on: number; total?: number }) {
+  return (
+    <span className="flex gap-[5px]">
+      {Array.from({ length: total }, (_, k) => (
+        <span key={k} className={`h-[7px] w-[7px] rounded-full ${k < on ? "bg-lime" : "bg-line"}`} />
+      ))}
+    </span>
+  );
+}
 
 export default async function Home() {
   expireCampaigns();
   const { t } = await getT();
   const s = platformStats();
-  const campaigns = listActiveCampaigns().slice(0, 6);
+  const campaigns = listActiveCampaigns();
+  const avgRate = campaigns.length
+    ? Math.round(campaigns.reduce((a, c) => a + c.rate_per_1k, 0) / campaigns.length)
+    : 1500;
+  const featured = await featuredClips();
+  const clips: CarouselClip[] = featured.map((f) => ({
+    id: f.id,
+    handle: f.handle,
+    name: f.name,
+    kindLabel: t(f.kind === "streamer" ? "kind_streamer" : f.kind === "creator" ? "kind_creator" : "kind_clipzay"),
+    caption: f.caption.replace(/#\S+/g, "").trim(),
+    views: compact(f.views),
+    likes: compact(f.likes),
+    duration: dur(f.duration),
+  }));
+  const heroCovers = featured.slice(0, 3).map((f) => f.id);
 
   return (
-    <div className="space-y-14">
-      <section className="grid items-center gap-10 pt-4 md:grid-cols-[1.2fr_1fr]">
-        <div>
-          <span className="pill border-lime/40 text-lime">🇲🇲 Myanmar · TikTok · YouTube Shorts</span>
-          <h1 className="mt-4 text-4xl font-black leading-tight md:text-5xl">
-            <span className="grad-text">{t("tagline")}</span>
+    <div className="space-y-24 pb-8">
+      {/* ---------- HERO (full bleed under the transparent header) ---------- */}
+      <section className="relative left-1/2 -mt-8 w-screen -translate-x-1/2 overflow-hidden bg-night text-white">
+        <div className="hero-drift absolute inset-0 grid grid-cols-3 opacity-60" aria-hidden>
+          {heroCovers.map((id) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={id} src={`/api/thumb/${id}`} alt="" className="h-full w-full scale-110 object-cover blur-[18px]" />
+          ))}
+        </div>
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(70% 55% at 50% 0%, rgba(47,98,255,.45), transparent 70%), linear-gradient(180deg, rgba(11,18,38,.35) 0%, rgba(11,18,38,.55) 55%, rgba(11,18,38,.95) 100%)",
+          }}
+        />
+        <div className="relative mx-auto flex min-h-[600px] max-w-4xl flex-col items-center justify-center px-5 pb-20 pt-32 text-center sm:min-h-[680px]">
+          <span className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-white/85 backdrop-blur">
+            🇲🇲 Myanmar · TikTok · YouTube Shorts
+          </span>
+          <h1 className="mt-6 text-[2.6rem] font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+            {t("hero_pre")} <span className="serif">{t("hero_em")}</span>
+            <br />
+            {t("hero_post")}
           </h1>
-          <p className="mt-4 max-w-xl text-muted">{t("hero_sub")}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/signup?role=clipper" className="btn btn-primary px-5 py-3">
-              ✂️ {t("start_clipping")}
+          <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">{t("hero_sub")}</p>
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
+            <Link href="/signup?role=clipper" className="btn btn-white px-7 py-3.5">
+              {t("start_clipping")}
             </Link>
-            <Link href="/signup?role=brand" className="btn btn-ghost px-5 py-3">
-              📣 {t("launch_campaign")}
+            <Link
+              href="/signup?role=brand"
+              className="btn border border-white/30 px-7 py-3.5 text-white backdrop-blur hover:bg-white/10"
+            >
+              {t("launch_campaign")}
             </Link>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Stat label={t("stat_paid")} value={mmk(s.earned)} />
-          <Stat label={t("stat_views")} value={compact(s.views)} />
-          <Stat label={t("stat_clippers")} value={String(s.clippers)} />
-          <Stat label={t("stat_live")} value={String(s.live)} />
+      </section>
+
+      {/* ---------- TRENDING CLIPS CAROUSEL ---------- */}
+      <section className="text-center">
+        <span className="eyebrow">{t("trending")}</span>
+        <h2 className="mx-auto mt-5 max-w-2xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
+          {t("trend_pre")} <span className="serif">{t("trend_em")}</span> {t("trend_post")}
+        </h2>
+        <div className="mt-12">
+          <ClipCarousel clips={clips} watchLabel={t("watch")} viewAllLabel={t("view_all")} />
+        </div>
+        <p className="mx-auto mt-5 max-w-md text-[11px] text-muted">{t("sample_note")}</p>
+      </section>
+
+      {/* ---------- ABOUT + BENTO ---------- */}
+      <section>
+        <div className="grid items-start gap-6 md:grid-cols-[1fr_1.2fr]">
+          <span className="eyebrow w-fit">{t("about")}</span>
+          <p className="text-lg leading-relaxed tracking-tight sm:text-xl">{t("about_text")}</p>
+        </div>
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {/* dark card */}
+          <div className="flex min-h-[300px] flex-col rounded-[1.6rem] bg-night p-6 text-white">
+            <div className="flex items-center justify-between">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-lg">✂︎</span>
+              <span className="flex items-center gap-2 text-[11px] text-white/60">
+                {t("auto_verified")}
+                <span className="flex h-5 w-9 items-center rounded-full bg-lime p-0.5">
+                  <span className="ml-auto h-4 w-4 rounded-full bg-white" />
+                </span>
+              </span>
+            </div>
+            <p className="mt-6 text-lg leading-snug">{t("bento_dark")}</p>
+            <Link href="/signup?role=clipper" className="btn mt-auto w-full bg-white/10 py-3 text-white hover:bg-white/15">
+              {t("for_clippers")}
+            </Link>
+          </div>
+          {/* image card */}
+          <div className="relative min-h-[300px] overflow-hidden rounded-[1.6rem] bg-night">
+            {featured[1] && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={`/api/thumb/${featured[1].id}`} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+            <span className="absolute left-1/2 top-4 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/25 px-5 py-2 text-sm font-medium text-white backdrop-blur-md">
+              {t("made_for")}
+            </span>
+            <Link
+              href="/signup?role=brand"
+              className="btn btn-white absolute bottom-4 left-1/2 -translate-x-1/2 px-6 py-2.5"
+            >
+              {t("launch_campaign")}
+            </Link>
+          </div>
+          {/* protection card */}
+          <div className="flex min-h-[300px] flex-col rounded-[1.6rem] bg-panel-2 p-6">
+            <div className="text-4xl font-semibold tracking-tight">3</div>
+            <div className="mt-1 text-sm font-medium">{t("protect_title")}</div>
+            <p className="mt-2 text-xs text-muted">{t("protect_sub")}</p>
+            <div className="mt-auto space-y-3 pt-6 text-xs">
+              {(
+                [
+                  ["p_engagement", 11],
+                  ["p_curve", 9],
+                  ["p_owner", 12],
+                ] as const
+              ).map(([k, on]) => (
+                <div key={k} className="flex items-center justify-between gap-3">
+                  <span className="w-24 shrink-0 text-muted">{t(k)}</span>
+                  <Dots on={on} />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
+      {/* ---------- BIG STATS ROW ---------- */}
+      <section className="grid grid-cols-2 gap-y-10 border-y border-line py-12 text-center md:grid-cols-4">
+        {[
+          [avgRate.toLocaleString("en-US"), t("s_rate")],
+          [t("hourly"), t("s_hourly")],
+          [t("days7"), t("s_hold")],
+          ["KBZPay", t("s_pay")],
+        ].map(([big, small]) => (
+          <div key={small}>
+            <div className="text-3xl font-semibold tracking-tight sm:text-4xl">{big}</div>
+            <div className="mt-1.5 text-xs text-muted">{small}</div>
+          </div>
+        ))}
+      </section>
+
+      {/* ---------- LIVE CAMPAIGNS ---------- */}
       <section>
-        <div className="mb-4 flex items-end justify-between">
-          <h2 className="text-xl font-bold">🔥 {t("live_campaigns")}</h2>
-          <Link href="/campaigns" className="text-sm text-lime hover:underline">
-            {t("campaigns")} →
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className="eyebrow">{t("live_campaigns")}</span>
+            <div className="mt-3 text-sm text-muted">
+              {s.live} · {mmk(s.earned)} {t("stat_paid").toLowerCase()} · {compact(s.views)} {t("views")}
+            </div>
+          </div>
+          <Link href="/campaigns" className="text-sm font-medium hover:underline">
+            {t("view_all")} →
           </Link>
         </div>
         {campaigns.length ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {campaigns.map((c) => (
+            {campaigns.slice(0, 6).map((c) => (
               <CampaignCard key={c.id} c={c} t={t} />
             ))}
           </div>
@@ -56,27 +197,28 @@ export default async function Home() {
         )}
       </section>
 
-      <section className="grid gap-4 md:grid-cols-2">
+      {/* ---------- HOW IT WORKS ---------- */}
+      <section id="how" className="grid gap-4 md:grid-cols-2">
         {(
           [
             [t("for_clippers"), ["c_step1", "c_step2", "c_step3", "c_step4"], "/signup?role=clipper", t("start_clipping")],
             [t("for_brands"), ["b_step1", "b_step2", "b_step3", "b_step4"], "/signup?role=brand", t("launch_campaign")],
           ] as const
         ).map(([title, steps, href, cta]) => (
-          <div key={href} className="card p-6">
-            <div className="text-xs uppercase tracking-wider text-muted">{t("how_it_works")}</div>
-            <h3 className="mt-1 text-lg font-bold">{title}</h3>
-            <ol className="mt-4 space-y-3">
-              {steps.map((k, i) => (
+          <div key={href} className="card p-7">
+            <span className="eyebrow">{t("how_it_works")}</span>
+            <h3 className="mt-4 text-2xl font-semibold tracking-tight">{title}</h3>
+            <ol className="mt-5 space-y-3">
+              {steps.map((k, n) => (
                 <li key={k} className="flex gap-3 text-sm">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-lime/15 font-mono text-xs text-lime">
-                    {i + 1}
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-lime/10 font-mono text-xs text-lime">
+                    {n + 1}
                   </span>
                   <span>{t(k)}</span>
                 </li>
               ))}
             </ol>
-            <Link href={href} className="btn btn-ghost mt-5">
+            <Link href={href} className="btn btn-primary mt-6">
               {cta} →
             </Link>
           </div>

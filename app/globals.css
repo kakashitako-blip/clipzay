@@ -1,19 +1,24 @@
 @import "tailwindcss";
 
+/* Light, editorial theme: white space, navy ink, electric-blue accent, serif-italic highlights.
+   Token names are kept from v1 (lime = brand accent, ink = surface behind pills/buttons text). */
 :root {
-  --ink: #0b0b0f;
-  --panel: #14141b;
-  --panel-2: #1c1c26;
-  --line: #2a2a38;
-  --fg: #f3f2f7;
-  --muted: #9a98ad;
-  --lime: #c8ff3e;
-  --violet: #8f6bff;
-  --rose: #ff5c8a;
+  --ink: #ffffff; /* text on accent / translucent header surface */
+  --page: #ffffff;
+  --panel: #ffffff;
+  --panel-2: #f3f5fa;
+  --line: #e4e7ef;
+  --fg: #0d1630; /* navy ink */
+  --muted: #6a7290;
+  --lime: #2f62ff; /* brand accent (electric blue) */
+  --violet: #7b5cff;
+  --rose: #e2335f;
+  --night: #0b1226; /* dark cards / hero */
 }
 
 @theme inline {
   --color-ink: var(--ink);
+  --color-page: var(--page);
   --color-panel: var(--panel);
   --color-panel-2: var(--panel-2);
   --color-line: var(--line);
@@ -22,42 +27,46 @@
   --color-lime: var(--lime);
   --color-violet: var(--violet);
   --color-rose: var(--rose);
+  --color-night: var(--night);
   --font-sans: var(--font-geist), var(--font-myanmar), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-serif-display), var(--font-myanmar), Georgia, serif;
 }
 
 html,
 body {
-  background: var(--ink);
+  background: var(--page);
   color: var(--fg);
 }
-body {
-  background-image:
-    radial-gradient(900px 400px at 85% -10%, rgba(143, 107, 255, 0.18), transparent 60%),
-    radial-gradient(700px 300px at 0% 0%, rgba(200, 255, 62, 0.07), transparent 60%);
-  background-repeat: no-repeat;
-}
-/* Burmese script needs extra line height */
 :lang(my) body {
   line-height: 1.75;
+}
+
+/* serif italic highlight words inside headlines, e.g. Discover <em class="serif">Top Creator</em> Clips */
+.serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 .card {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: 1.4rem;
 }
 .input {
   width: 100%;
   background: var(--panel-2);
   border: 1px solid var(--line);
-  border-radius: 0.6rem;
-  padding: 0.6rem 0.8rem;
+  border-radius: 0.8rem;
+  padding: 0.6rem 0.85rem;
   outline: none;
   color: var(--fg);
 }
 .input:focus {
   border-color: var(--lime);
+  background: #fff;
 }
 .label {
   display: block;
@@ -70,11 +79,11 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  border-radius: 0.6rem;
-  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  padding: 0.6rem 1.15rem;
   font-weight: 600;
   font-size: 0.875rem;
-  transition: transform 0.08s, filter 0.15s, background 0.15s;
+  transition: transform 0.08s, filter 0.15s, background 0.15s, border-color 0.15s;
   white-space: nowrap;
 }
 .btn:active {
@@ -84,35 +93,58 @@ body {
   opacity: 0.5;
 }
 .btn-primary {
-  background: var(--lime);
-  color: var(--ink);
+  background: var(--fg);
+  color: #fff;
 }
 .btn-primary:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.25);
+}
+.btn-white {
+  background: #fff;
+  color: var(--fg);
+  box-shadow: 0 1px 2px rgba(13, 22, 48, 0.08);
+}
+.btn-white:hover {
+  background: #f3f5fa;
 }
 .btn-ghost {
   border: 1px solid var(--line);
   color: var(--fg);
+  background: #fff;
 }
 .btn-ghost:hover {
   border-color: var(--muted);
 }
 .btn-danger {
-  border: 1px solid rgba(255, 92, 138, 0.5);
+  border: 1px solid rgba(226, 51, 95, 0.4);
   color: var(--rose);
+  background: #fff;
 }
 .btn-danger:hover {
-  background: rgba(255, 92, 138, 0.1);
+  background: rgba(226, 51, 95, 0.06);
 }
 .pill {
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  padding: 0.1rem 0.6rem;
+  padding: 0.12rem 0.6rem;
   font-size: 0.7rem;
   font-weight: 600;
   border: 1px solid var(--line);
   white-space: nowrap;
+}
+/* small grey section label, like "YOUR JOURNEY" in the reference */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: var(--panel-2);
+  color: var(--muted);
 }
 .bar {
   height: 6px;
@@ -124,12 +156,6 @@ body {
   display: block;
   height: 100%;
   background: linear-gradient(90deg, var(--lime), var(--violet));
-}
-.grad-text {
-  background: linear-gradient(90deg, var(--lime), #7dffb0 40%, var(--violet));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 table.tbl {
   width: 100%;
@@ -147,4 +173,26 @@ table.tbl td {
   padding: 0.55rem 0.5rem;
   border-bottom: 1px solid var(--line);
   vertical-align: top;
+}
+
+/* hero background: slow drifting stage lights over the blurred cover collage */
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.08);
+  }
+  50% {
+    transform: translate3d(-2%, -1.5%, 0) scale(1.14);
+  }
+}
+.hero-drift {
+  animation: drift 22s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-drift {
+    animation: none;
+  }
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

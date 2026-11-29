@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Noto_Sans_Myanmar } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif, Noto_Sans_Myanmar } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { currentUser } from "@/lib/session";
@@ -7,10 +7,11 @@ import { getT } from "@/lib/i18n";
 import { balance } from "@/lib/db";
 import { mmk } from "@/lib/config";
 import { setLangAction, signOutAction } from "./actions";
-import { LangToggle } from "./components/client";
+import { HeaderFrame, LangToggle } from "./components/client";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const serif = Instrument_Serif({ variable: "--font-serif-display", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 const myanmar = Noto_Sans_Myanmar({ variable: "--font-myanmar", subsets: ["myanmar"], weight: ["400", "600", "700"] });
 
 export const metadata: Metadata = {
@@ -20,12 +21,12 @@ export const metadata: Metadata = {
 
 function Logo() {
   return (
-    <span className="flex items-center gap-2 text-lg font-black tracking-tight">
+    <span className="inline-flex items-center gap-2 text-[17px] font-semibold tracking-tight">
       <svg viewBox="0 0 28 28" className="h-7 w-7" aria-hidden>
-        <rect x="2" y="2" width="24" height="24" rx="7" fill="var(--lime)" />
-        <path d="M11 8.5v11l9-5.5z" fill="var(--ink)" />
+        <rect x="2" y="2" width="24" height="24" rx="8" fill="var(--lime)" />
+        <path d="M11 8.5v11l9-5.5z" fill="#fff" />
       </svg>
-      Clip<span className="text-lime">Zay</span>
+      Clip<span className="serif text-[19px]">Zay</span>
     </span>
   );
 }
@@ -33,61 +34,76 @@ function Logo() {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   const { lang, t } = await getT();
-  const nav: [string, string][] = [["/campaigns", t("campaigns")]];
+  const nav: [string, string][] = [["/campaigns", t("campaigns")], ["/#how", t("how_it_works")]];
   if (user) nav.push(["/dashboard", t("dashboard")]);
   if (user?.role === "clipper") nav.push(["/dashboard/wallet", t("wallet")]);
   if (user?.role === "admin") nav.push(["/admin", t("admin")]);
 
   return (
-    <html lang={lang} className={`${geist.variable} ${geistMono.variable} ${myanmar.variable} antialiased`}>
-      <body className="flex min-h-screen flex-col font-sans">
-        <header className="sticky top-0 z-20 border-b border-line bg-ink/80 backdrop-blur">
-          <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
+    <html
+      lang={lang}
+      className={`${geist.variable} ${geistMono.variable} ${serif.variable} ${myanmar.variable} antialiased`}
+    >
+      <body className="flex min-h-screen flex-col overflow-x-clip font-sans">
+        <HeaderFrame>
+          <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-4">
             <Link href="/">
               <Logo />
             </Link>
-            <nav className="hidden gap-1 text-sm sm:flex">
+            <nav className="mx-auto hidden gap-1 text-[13px] md:flex">
               {nav.map(([href, label]) => (
-                <Link key={href} href={href} className="rounded-md px-3 py-1.5 text-muted hover:bg-panel hover:text-fg">
+                <Link
+                  key={href}
+                  href={href}
+                  className="rounded-full px-3.5 py-1.5 text-[var(--hdr-muted)] transition hover:bg-[var(--hdr-hover)] hover:text-[var(--hdr-fg)]"
+                >
                   {label}
                 </Link>
               ))}
             </nav>
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex items-center gap-2 md:ml-0">
               <LangToggle lang={lang} onSet={setLangAction} />
               {user ? (
                 <>
                   {user.role === "clipper" && (
-                    <Link href="/dashboard/wallet" className="pill border-lime/40 bg-lime/10 font-mono text-lime">
+                    <Link
+                      href="/dashboard/wallet"
+                      className="hidden rounded-full border border-[var(--hdr-line)] px-3 py-1 font-mono text-xs sm:inline-flex"
+                    >
                       {mmk(balance(user.id))}
                     </Link>
                   )}
                   <form action={signOutAction}>
-                    <button className="btn btn-ghost px-3 py-1.5 text-xs">{t("logout")}</button>
+                    <button className="rounded-full border border-[var(--hdr-line)] px-3.5 py-1.5 text-xs transition hover:bg-[var(--hdr-hover)]">
+                      {t("logout")}
+                    </button>
                   </form>
                 </>
               ) : (
-                <>
-                  <Link href="/login" className="btn btn-ghost px-3 py-1.5 text-xs">
-                    {t("login")}
-                  </Link>
-                  <Link href="/signup" className="btn btn-primary px-3 py-1.5 text-xs">
-                    {t("signup")}
-                  </Link>
-                </>
+                <Link
+                  href="/login"
+                  className="flex items-center gap-2 rounded-full border border-[var(--hdr-line)] px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wide transition hover:bg-[var(--hdr-hover)]"
+                >
+                  <span aria-hidden>→</span> {t("login")}
+                </Link>
               )}
             </div>
           </div>
-          <nav className="flex gap-1 overflow-x-auto border-t border-line px-3 py-1.5 text-sm sm:hidden">
+          <nav className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2 text-[13px] md:hidden">
             {nav.map(([href, label]) => (
-              <Link key={href} href={href} className="rounded-md px-3 py-1 text-muted">
+              <Link key={href} href={href} className="whitespace-nowrap rounded-full px-3 py-1 text-[var(--hdr-muted)]">
                 {label}
               </Link>
             ))}
           </nav>
-        </header>
+        </HeaderFrame>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
-        <footer className="border-t border-line px-4 py-6 text-center text-xs text-muted">{t("footer")}</footer>
+        <footer className="border-t border-line px-4 py-8 text-center text-xs text-muted">
+          <div className="mb-2">
+            <Logo />
+          </div>
+          {t("footer")}
+        </footer>
       </body>
     </html>
   );

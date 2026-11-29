@@ -17,6 +17,9 @@ export type TikTokVideo = {
   saves: number;
   followers: number | null;
   duration: number | null;
+  name: string; // display name
+  caption: string;
+  cover: string | null; // signed CDN URL, expires after some days
 };
 
 export function isTikTokHost(host: string) {
@@ -104,6 +107,9 @@ export async function fetchVideo(url: string): Promise<TikTokVideo | "missing" |
     saves: num(st.collectCount) ?? 0,
     followers: num(it.authorStats?.followerCount),
     duration: num(it.video?.duration),
+    name: String(it.author?.nickname ?? it.author?.uniqueId ?? ""),
+    caption: String(it.desc ?? ""),
+    cover: typeof (it.video?.cover || it.video?.originCover) === "string" ? it.video.cover || it.video.originCover : null,
   };
 }
 

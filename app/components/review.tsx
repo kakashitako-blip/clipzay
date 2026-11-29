@@ -10,7 +10,7 @@ type T = (k: Key) => string;
 
 // Risk 0–100 with a colour, plus engagement rate so a reviewer sees the evidence at a glance.
 export function RiskBadge({ k, lang }: { k: Clip; lang: "my" | "en" }) {
-  const color = k.risk >= 60 ? "border-rose/50 text-rose" : k.risk >= 30 ? "border-amber-400/50 text-amber-300" : "border-line text-muted";
+  const color = k.risk >= 60 ? "border-rose/50 text-rose" : k.risk >= 30 ? "border-amber-400/50 text-amber-600" : "border-line text-muted";
   const er =
     k.likes !== null && k.views > 0
       ? ((k.likes + (k.comments ?? 0) + (k.shares ?? 0) + (k.saves ?? 0)) / k.views) * 100

@@ -30,7 +30,7 @@ function Section({ title, count, children }: { title: string; count?: number; ch
   return (
     <section className="card p-5">
       <h2 className="mb-2 font-bold">
-        {title} {count !== undefined && <span className={count ? "text-amber-300" : "text-muted"}>({count})</span>}
+        {title} {count !== undefined && <span className={count ? "text-amber-600" : "text-muted"}>({count})</span>}
       </h2>
       {children}
     </section>
@@ -206,7 +206,7 @@ export default async function Admin() {
                       {due > 0 ? (
                         <ActionForm action={refundAction} compact className="flex items-center justify-end gap-2">
                           <input type="hidden" name="id" value={c.id} />
-                          <span className="font-mono text-amber-300">{mmk(due)}</span>
+                          <span className="font-mono text-amber-600">{mmk(due)}</span>
                           <Submit variant="ghost" className="px-2 py-1 text-xs">
                             {t("refund")}
                           </Submit>

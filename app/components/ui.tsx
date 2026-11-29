@@ -24,14 +24,14 @@ export function PlatformChips({ csv }: { csv: string }) {
 }
 
 const STATUS_STYLE: Record<string, string> = {
-  pending: "border-amber-400/40 text-amber-300",
+  pending: "border-amber-400/40 text-amber-600",
   approved: "border-lime/40 text-lime",
   verified: "border-lime/40 text-lime",
   accepted: "border-lime/40 text-lime",
   paid: "border-lime/40 text-lime",
   active: "border-lime/40 text-lime",
   rejected: "border-rose/40 text-rose",
-  paused: "border-amber-400/40 text-amber-300",
+  paused: "border-amber-400/40 text-amber-600",
   ended: "border-line text-muted",
   draft: "border-violet/50 text-violet",
 };

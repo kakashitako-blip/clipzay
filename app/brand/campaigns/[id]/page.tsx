@@ -204,7 +204,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
               </ul>
             )}
             {c.status === "ended" && c.pool - c.spent - c.refunded > 0 && (
-              <p className="mt-3 text-xs text-amber-300">
+              <p className="mt-3 text-xs text-amber-600">
                 {t("refund_due")}: {mmk(c.pool - c.spent - c.refunded)}
               </p>
             )}
