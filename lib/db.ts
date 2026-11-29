@@ -495,7 +495,7 @@ export type SealedTokens = {
 
 /**
  * A clipper logged in with TikTok: TikTok itself proved they own @username.
- * - same TikTok account already linked to another ClipZay user → refuse
+ * - same TikTok account already linked to another ShalClip user → refuse
  * - someone else had only a PENDING claim on that handle (bio code) → the real owner wins
  * - this user's own pending/bio row for the handle → upgraded in place
  */

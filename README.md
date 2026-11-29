@@ -1,4 +1,6 @@
-# ClipZay — Myanmar clipping marketplace
+# ShalClip — Myanmar clipping marketplace
+
+_Brand renamed from ClipZay to ShalClip (ရှယ်) on 2026-11-29. Internal names (repo, `clipzay.db`, systemd units, `/clipzay/` path) are unchanged._
 
 **Live site:** https://kakashitako-blip.github.io/clipzay/ — a permanent GitHub Pages link that forwards to the
 current Cloudflare tunnel. The VPS repoints it automatically within ~2 min of a tunnel change
@@ -65,7 +67,7 @@ Redeploy: `rsync` the source (excluding node_modules/.next/data/.env*), then `np
 ## TikTok login (official Login Kit)
 
 Clippers tap **Continue with TikTok** on *My accounts*. TikTok proves they own the account (no bio code), and with the
-`video.list` scope ClipZay reads their clips' views from TikTok's official Display API (`/v2/video/query/`) instead of
+`video.list` scope ShalClip reads their clips' views from TikTok's official Display API (`/v2/video/query/`) instead of
 the public page. Tokens are AES-256-GCM encrypted (`TOKEN_KEY`); access tokens last 2 h and are refreshed automatically,
 refresh tokens rotate (180 days). Code: `lib/tiktok-auth.ts`, `lib/tiktok-session.ts`, `app/api/auth/tiktok/*`.
 

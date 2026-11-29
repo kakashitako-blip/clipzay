@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getLang } from "@/lib/i18n";
 import { LegalPage, contact } from "../components/legal";
 
-export const metadata: Metadata = { title: "Privacy Policy — ClipZay" };
+export const metadata: Metadata = { title: "Privacy Policy — ShalClip" };
 
 export default async function Privacy() {
   const lang = await getLang();
@@ -12,12 +12,12 @@ export default async function Privacy() {
       updated="29 November 2026"
       intro={
         lang === "my"
-          ? "အကျဉ်းချုပ် — ClipZay က ငွေပေးဖို့နဲ့ view အတု စစ်ဖို့ လိုတဲ့ အချက်အလက်ကိုပဲ သိမ်းပါတယ်။ TikTok နဲ့ login ဝင်ရင် သင့် username၊ profile နဲ့ ClipZay မှာ တင်တဲ့ ဗီဒီယိုတွေရဲ့ view/like အရေအတွက်ကိုပဲ ဖတ်ပါတယ် — သင့်ကိုယ်စား ဘာမှ မတင်ပါ။ ဘယ်အချိန်မဆို ဖျက်ခိုင်းနိုင်ပါတယ်။"
+          ? "အကျဉ်းချုပ် — ShalClip က ငွေပေးဖို့နဲ့ view အတု စစ်ဖို့ လိုတဲ့ အချက်အလက်ကိုပဲ သိမ်းပါတယ်။ TikTok နဲ့ login ဝင်ရင် သင့် username၊ profile နဲ့ ShalClip မှာ တင်တဲ့ ဗီဒီယိုတွေရဲ့ view/like အရေအတွက်ကိုပဲ ဖတ်ပါတယ် — သင့်ကိုယ်စား ဘာမှ မတင်ပါ။ ဘယ်အချိန်မဆို ဖျက်ခိုင်းနိုင်ပါတယ်။"
           : undefined
       }
     >
       <p>
-        ClipZay (&quot;we&quot;) is a marketplace in Myanmar where streamers, brands and creators pay clippers for verified views on short
+        ShalClip (&quot;we&quot;) is a marketplace in Myanmar where streamers, brands and creators pay clippers for verified views on short
         videos. This policy explains what we collect, why, and your choices.
       </p>
 
@@ -47,7 +47,7 @@ export default async function Privacy() {
       </ul>
       <p>
         We never post, edit, delete or message anything on your TikTok account. Access and refresh tokens are stored encrypted on our server
-        and are only used for the purposes above. You can disconnect at any time by removing the account in ClipZay or in your TikTok app
+        and are only used for the purposes above. You can disconnect at any time by removing the account in ShalClip or in your TikTok app
         settings (Security → Manage app permissions).
       </p>
 
@@ -62,7 +62,7 @@ export default async function Privacy() {
       <h2>Sharing</h2>
       <p>
         Brands see the clips submitted to their own campaigns (link, TikTok handle, display name, views and engagement). Payment details are
-        only seen by ClipZay admins who send payouts. We may disclose data if required by law.
+        only seen by ShalClip admins who send payouts. We may disclose data if required by law.
       </p>
 
       <h2>Retention and deletion</h2>

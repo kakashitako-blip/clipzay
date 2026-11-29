@@ -1,6 +1,6 @@
 // Clips shown in the homepage showcase.
 // For now: a hand-picked set of well-known creator & streamer TikToks (sample content).
-// As real campaigns run, the top approved ClipZay clips are shown first and fill the carousel.
+// As real campaigns run, the top approved ShalClip clips are shown first and fill the carousel.
 import { db } from "./db";
 import { fetchVideo } from "./tiktok";
 
@@ -33,7 +33,7 @@ const TTL = 60 * 60 * 1000;
 
 async function build(): Promise<Cache> {
   const covers = new Map<string, string>();
-  // real ClipZay clips first (approved, not frozen, TikTok)
+  // real ShalClip clips first (approved, not frozen, TikTok)
   const real = db()
     .prepare(
       `SELECT k.url, k.views, k.likes, u.display_name AS name FROM clips k JOIN users u ON u.id = k.clipper_id

@@ -20,7 +20,7 @@ if [ ! -d "$DIR/.git" ]; then
 fi
 cd "$DIR"
 git pull -q origin gh-pages 2>/dev/null || true
-grep -q "$URL" index.html 2>/dev/null && grep -q "forwarder v2" index.html && { echo "already -> $URL"; exit 0; }
+grep -q "$URL" index.html 2>/dev/null && grep -q "forwarder v3" index.html && { echo "already -> $URL"; exit 0; }
 
 page() {
 cat <<HTML
@@ -29,13 +29,13 @@ cat <<HTML
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ClipZay — Myanmar clipping marketplace</title>
+<title>ShalClip — Myanmar clipping marketplace</title>
 <meta name="description" content="Streamers and brands pay Myanmar clippers per 1,000 views on TikTok, Facebook and YouTube. KBZPay / WavePay payouts.">
-<meta property="og:title" content="ClipZay — view တိုင်းအတွက် ငွေရယူပါ">
+<meta property="og:title" content="ShalClip — view တိုင်းအတွက် ငွေရယူပါ">
 <meta property="og:description" content="Streamers and brands pay Myanmar clippers per 1,000 views on TikTok, Facebook and YouTube.">
 <meta property="og:type" content="website">
 <noscript><meta http-equiv="refresh" content="0;url=$URL"></noscript>
-<!-- forwarder v2 -->
+<!-- forwarder v3 -->
 <script>
   // Browsers/GitHub may cache this page for 10 min, so re-read the newest copy (cache-busted) before forwarding.
   var T = "$URL";
@@ -49,7 +49,7 @@ cat <<HTML
 </script>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0f;color:#f3f2f7;font-family:system-ui,sans-serif}a{color:#c8ff3e}</style>
 </head>
-<body><p>ClipZay ဖွင့်နေပါတယ်… <a href="$URL">Open ClipZay</a></p></body>
+<body><p>ShalClip ဖွင့်နေပါတယ်… <a href="$URL">Open ShalClip</a></p></body>
 </html>
 HTML
 }

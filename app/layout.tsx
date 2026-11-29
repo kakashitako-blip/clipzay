@@ -15,7 +15,7 @@ const serif = Instrument_Serif({ variable: "--font-serif-display", subsets: ["la
 const myanmar = Noto_Sans_Myanmar({ variable: "--font-myanmar", subsets: ["myanmar"], weight: ["400", "600", "700"] });
 
 export const metadata: Metadata = {
-  title: "ClipZay — Myanmar clipping marketplace",
+  title: "ShalClip — Myanmar clipping marketplace",
   description: "Streamers and brands pay Myanmar clippers per 1,000 views on TikTok and YouTube Shorts.",
 };
 
@@ -26,7 +26,9 @@ function Logo() {
         <rect x="2" y="2" width="24" height="24" rx="8" fill="var(--lime)" />
         <path d="M11 8.5v11l9-5.5z" fill="#fff" />
       </svg>
-      Clip<span className="serif text-[19px]">Zay</span>
+      <span>
+        <span className="serif text-[19px]">Shal</span>Clip
+      </span>
     </span>
   );
 }

@@ -3,7 +3,7 @@ import { getLang } from "@/lib/i18n";
 import { FEE_PCT, HOLD_DAYS, MIN_WITHDRAW } from "@/lib/config";
 import { LegalPage, contact } from "../components/legal";
 
-export const metadata: Metadata = { title: "Terms of Service — ClipZay" };
+export const metadata: Metadata = { title: "Terms of Service — ShalClip" };
 
 export default async function Terms() {
   const lang = await getLang();
@@ -17,7 +17,7 @@ export default async function Terms() {
           : undefined
       }
     >
-      <p>By using ClipZay you agree to these terms. If you don&apos;t agree, please don&apos;t use the service.</p>
+      <p>By using ShalClip you agree to these terms. If you don&apos;t agree, please don&apos;t use the service.</p>
 
       <h2>The service</h2>
       <p>
@@ -28,7 +28,7 @@ export default async function Terms() {
 
       <h2>Clippers</h2>
       <ul>
-        <li>Only submit clips posted from accounts you own and have verified on ClipZay, made for that campaign and following its brief.</li>
+        <li>Only submit clips posted from accounts you own and have verified on ShalClip, made for that campaign and following its brief.</li>
         <li>
           Fake engagement is forbidden: bought or botted views, likes, comments or followers, view-for-view groups, and paid boosts
           (including TikTok Promote).
@@ -51,21 +51,21 @@ export default async function Terms() {
       <h2>Campaign makers</h2>
       <ul>
         <li>You must own or have the rights to the footage you provide and allow clippers to use it for your campaign.</li>
-        <li>Campaigns start after your deposit is confirmed. ClipZay keeps a {FEE_PCT}% platform fee; the rest is the clipper pool.</li>
+        <li>Campaigns start after your deposit is confirmed. ShalClip keeps a {FEE_PCT}% platform fee; the rest is the clipper pool.</li>
         <li>You pay only for verified views of approved clips. Unused budget is refunded when the campaign ends (less the platform fee).</li>
         <li>No illegal, hateful, political-campaign, gambling or adult content.</li>
       </ul>
 
       <h2>Our role</h2>
       <p>
-        ClipZay matches campaign makers and clippers and verifies views as well as it reasonably can. View counts come from TikTok/YouTube or
+        ShalClip matches campaign makers and clippers and verifies views as well as it reasonably can. View counts come from TikTok/YouTube or
         submitted proof; we may correct them if they turn out to be wrong or fraudulent. We can remove content or accounts that break these
         terms.
       </p>
 
       <h2>Liability</h2>
       <p>
-        The service is provided as is. To the extent allowed by law, ClipZay is not liable for indirect losses, platform outages, or actions
+        The service is provided as is. To the extent allowed by law, ShalClip is not liable for indirect losses, platform outages, or actions
         taken by TikTok, YouTube or payment providers.
       </p>
 

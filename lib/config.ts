@@ -43,7 +43,7 @@ export function receivingAccounts(): { method: PayMethod; number: string; name: 
     out.push({ method: m, number: number.trim(), name: name.trim() });
   }
   if (out.length === 0)
-    out.push({ method: "kbzpay", number: "09 000 000 000 (set PAY_KBZPAY)", name: "ClipZay" });
+    out.push({ method: "kbzpay", number: "09 000 000 000 (set PAY_KBZPAY)", name: "ShalClip" });
   return out;
 }
 

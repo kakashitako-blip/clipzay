@@ -11,7 +11,7 @@ export async function GET() {
   const mk = (username: string, displayName: string, role: db.Role) =>
     db.createUser({ username, displayName, passwordHash: pw, role });
 
-  mk("admin", "ClipZay Admin", "admin");
+  mk("admin", "ShalClip Admin", "admin");
   const kyaw = mk("kyawgaming", "Kyaw Gaming (MLBB streamer)", "brand");
   const shwe = mk("shwecola", "Shwe Cola", "brand");
   const music = mk("yangonbeats", "Yangon Beats", "brand");
