@@ -2,9 +2,11 @@
 
 _Brand renamed from ClipZay to ShalClip (ရှယ်) on 2026-11-29. Internal names (repo, `clipzay.db`, systemd units, `/clipzay/` path) are unchanged._
 
-**Live site:** https://kakashitako-blip.github.io/clipzay/ — a permanent GitHub Pages link that forwards to the
-current Cloudflare tunnel. The VPS repoints it automatically within ~2 min of a tunnel change
-(`clipzay-link.timer` → `deploy/update-link-vps.sh`, using a gh-pages deploy key). Manual fallback from a Mac: `sh deploy/update-link.sh`.
+**Live site:** https://shalclip.com (also www). Domain bought at Namecheap 2026-11-29, DNS on Cloudflare (Free), served from the
+VPS by a **named** Cloudflare tunnel (`shalclip-tunnel.service`, config `/root/.cloudflared/shalclip.yml`, tunnel `shalclip`).
+The old link https://kakashitako-blip.github.io/clipzay/ is now a static redirect to shalclip.com that keeps the path
+(`deploy/pages-redirect-vps.sh`). The quick-tunnel forwarder (`clipzay-tunnel.service`, `clipzay-link.timer`,
+`deploy/update-link*.sh`) is retired and disabled.
 
 A middle platform between **campaign makers** (streamers, brands, musicians) and **clippers**.
 Brands post a budget plus a rate per 1,000 views. Clippers cut short videos, post them on
@@ -60,7 +62,7 @@ No automated check is perfect. The human review of flagged clips (brand + admin)
 
 The app is a persistent Node server plus a SQLite file, so it needs a disk. It won't run on Vercel or GitHub Pages.
 `deploy/` has the admin-creation script and the daily backup. The live box runs `clipzay.service` (next start on 127.0.0.1:3030),
-`clipzay-tunnel.service` (cloudflared HTTPS), `clipzay-cron.timer` (TikTok view refresh every hour) and `clipzay-backup.timer` (daily, keeps 14).
+`shalclip-tunnel.service` (named cloudflared tunnel → shalclip.com), `clipzay-cron.timer` (TikTok view refresh every hour) and `clipzay-backup.timer` (daily, keeps 14).
 
 Redeploy: `rsync` the source (excluding node_modules/.next/data/.env*), then `npm ci && npm run build && systemctl restart clipzay`.
 
@@ -72,8 +74,8 @@ the public page. Tokens are AES-256-GCM encrypted (`TOKEN_KEY`); access tokens l
 refresh tokens rotate (180 days). Code: `lib/tiktok-auth.ts`, `lib/tiktok-session.ts`, `app/api/auth/tiktok/*`.
 
 Setup: developers.tiktok.com → Manage apps → create app → add **Login Kit** (Web) with redirect URI
-`https://kakashitako-blip.github.io/clipzay/api/auth/tiktok/callback/` (the GitHub Pages forwarder passes `?code&state`
-on to the live tunnel) and scopes `user.info.basic, user.info.profile, user.info.stats, video.list`. Terms/Privacy URLs:
+`https://shalclip.com/api/auth/tiktok/callback/` (the env uses this one since 2026-11-29; the old github.io URI is still
+registered and also works, because the redirect page passes `?code&state` on) and scopes `user.info.basic, user.info.profile, user.info.stats, video.list`. Terms/Privacy URLs:
 `/terms`, `/privacy`. Put `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_REDIRECT_URI` in the VPS env. Sandbox mode
 works right away for listed test accounts; public use needs TikTok's app review.
 
