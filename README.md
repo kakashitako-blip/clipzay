@@ -1,6 +1,7 @@
 # ClipZay — Myanmar clipping marketplace
 
-**Live demo:** https://pichunter-tourist-conclusions-acceptable.trycloudflare.com (temporary Cloudflare quick-tunnel URL; it changes if the tunnel restarts)
+**Live site:** https://kakashitako-blip.github.io/clipzay/ — a permanent GitHub Pages link that forwards to the
+current Cloudflare tunnel. If the tunnel URL changes, run `sh deploy/update-link.sh` to repoint it.
 
 A middle platform between **campaign makers** (streamers, brands, musicians) and **clippers**.
 Brands post a budget plus a rate per 1,000 views. Clippers cut short videos, post them on
