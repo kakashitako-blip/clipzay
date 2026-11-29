@@ -16,7 +16,7 @@ export default async function Home() {
     <div className="space-y-14">
       <section className="grid items-center gap-10 pt-4 md:grid-cols-[1.2fr_1fr]">
         <div>
-          <span className="pill border-lime/40 text-lime">🇲🇲 Myanmar · TikTok · Facebook · YouTube</span>
+          <span className="pill border-lime/40 text-lime">🇲🇲 Myanmar · TikTok · YouTube Shorts</span>
           <h1 className="mt-4 text-4xl font-black leading-tight md:text-5xl">
             <span className="grad-text">{t("tagline")}</span>
           </h1>

@@ -6,10 +6,8 @@ import type { Key } from "@/lib/i18n";
 type T = (k: Key) => string;
 
 const PLATFORM_DOT: Record<Platform, string> = {
-  facebook: "#4b8bff",
-  tiktok: "#ff3b6b",
+  tiktok: "#25f4ee",
   youtube: "#ff4d3d",
-  instagram: "#d36bff",
 };
 
 export function PlatformChips({ csv }: { csv: string }) {

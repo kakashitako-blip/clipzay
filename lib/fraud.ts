@@ -7,18 +7,19 @@
 //   2. almost no comments on a big clip
 //   3. a sudden flat spike in the view curve
 //   4. views landing just above the payout cap (gaming the maximum)
-//   5. no engagement data at all (manual platforms where the clipper hid it)
+//   5. no engagement data at all (screenshot fallback where the clipper hid it)
+//   6. tiny account (TikTok follower count) with a huge clip — weak alone, adds up with others
+//   7. video deleted / made private after submitting (set in db.markUnavailable)
 
 import type { Platform } from "./config";
 
 export const RISK_THRESHOLD = Number(process.env.RISK_THRESHOLD ?? 60);
 
 // Rough floor of (likes + comments + shares) / views for real Myanmar audiences.
+// TikTok counts likes + comments + shares + saves.
 const MIN_ER: Record<Platform, number> = {
   tiktok: 0.015,
   youtube: 0.01,
-  instagram: 0.01,
-  facebook: 0.005,
 };
 
 export type Snapshot = { views: number; at: string };
@@ -28,6 +29,8 @@ export type RiskInput = {
   likes: number | null;
   comments: number | null;
   shares: number | null;
+  saves?: number | null;
+  followers?: number | null;
   snapshots: Snapshot[]; // oldest first
   capViews: number; // views at which the per-clip cap is reached
 };
@@ -48,7 +51,7 @@ export function scoreRisk(i: RiskInput): Risk {
     score += 15;
     flags.push("no_engagement_data");
   } else {
-    const er = (i.likes + (i.comments ?? 0) + (i.shares ?? 0)) / i.views;
+    const er = (i.likes + (i.comments ?? 0) + (i.shares ?? 0) + (i.saves ?? 0)) / i.views;
     const min = MIN_ER[i.platform];
     if (er < min / 3) {
       score += 45;
@@ -90,6 +93,12 @@ export function scoreRisk(i: RiskInput): Risk {
     }
   }
 
+  // 6. tiny account, huge clip. TikTok's For You page CAN do this legitimately, so it's a small weight.
+  if (i.followers !== null && i.followers !== undefined && i.followers < 200 && i.views >= 100_000) {
+    score += 10;
+    flags.push("tiny_account_viral");
+  }
+
   // 4. parked right above the cap
   if (i.capViews > 0 && i.views >= i.capViews && i.views <= i.capViews * 1.1) {
     score += 10;
@@ -106,5 +115,7 @@ export const FLAG_TEXT: Record<string, { en: string; my: string }> = {
   almost_no_comments: { en: "Almost no comments", my: "Comment မရှိသလောက်" },
   sudden_spike: { en: "Sudden view spike", my: "View ရုတ်တရက် တက်" },
   single_block_of_views: { en: "Most views arrived in one block", my: "View အများစု တစ်ခါတည်း ဝင်လာ" },
+  tiny_account_viral: { en: "Tiny account (<200 followers) with a huge clip", my: "Follower ၂၀၀ အောက် အကောင့်မှာ view အရမ်းများ" },
+  video_unavailable: { en: "Video deleted or made private", my: "ဗီဒီယို ဖျက်ထား / private လုပ်ထား" },
   just_over_cap: { en: "Views parked just over the payout cap", my: "View က ပေးငွေအများဆုံးအထက် နားမှာ ရပ်" },
 };

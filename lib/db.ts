@@ -94,6 +94,9 @@ export type Clip = {
   flags: string;
   frozen: number;
   cleared_views: number;
+  saves: number | null;
+  followers: number | null;
+  posted_at: string | null;
   clipper_name?: string;
   clipper_banned?: number;
   handle?: string;
@@ -294,6 +297,9 @@ function open(): DatabaseSync {
   addCol("view_reports", "likes", "INTEGER");
   addCol("view_reports", "comments", "INTEGER");
   addCol("ledger", "available_at", "TEXT"); // earnings unlock after the hold period
+  addCol("clips", "saves", "INTEGER");
+  addCol("clips", "followers", "INTEGER"); // poster's follower count (TikTok)
+  addCol("clips", "posted_at", "TEXT"); // when the video was posted (TikTok)
   return db;
 }
 
@@ -578,7 +584,16 @@ export function decideDeposit(id: number, approve: boolean, note: string) {
 }
 
 // ---------- clips ----------
-export function submitClip(clipperId: number, campaignId: number, socialAccountId: number, url: string, platform: Platform) {
+export type ClipMeta = { author?: string; postedAt?: Date; followers?: number | null };
+
+export function submitClip(
+  clipperId: number,
+  campaignId: number,
+  socialAccountId: number,
+  url: string,
+  platform: Platform,
+  meta: ClipMeta = {},
+) {
   tx(() => {
     if (getUser(clipperId)?.banned) fail("banned");
     const c = getCampaign(campaignId);
@@ -588,9 +603,13 @@ export function submitClip(clipperId: number, campaignId: number, socialAccountI
     if (!acct || acct.user_id !== clipperId) fail("not_found");
     if (acct.status !== "verified") fail("account_not_verified");
     if (acct.platform !== platform) fail("link_platform_mismatch");
-    // TikTok + Instagram links include the username — must be the clipper's own account.
-    if ((platform === "tiktok" || platform === "instagram") && !url.toLowerCase().includes(acct.handle.toLowerCase()))
-      fail("link_not_your_account");
+    // TikTok links include the username — must be the clipper's own verified account.
+    if (platform === "tiktok" && !url.toLowerCase().includes(`/@${acct.handle.toLowerCase()}/`)) fail("link_not_your_account");
+    // When TikTok told us who posted it, that must match too.
+    if (meta.author && meta.author.toLowerCase() !== acct.handle.toLowerCase()) fail("link_not_your_account");
+    // Old videos can't be recycled into a new campaign: must be posted after the campaign was created.
+    if (meta.postedAt && meta.postedAt.getTime() < Date.parse(c.created_at.replace(" ", "T") + "Z") - 3_600_000)
+      fail("clip_too_old");
     if (one("SELECT 1 FROM clips WHERE url = ?", url)) fail("clip_duplicate");
     const today = one<{ n: number }>(
       "SELECT COUNT(*) AS n FROM clips WHERE clipper_id = ? AND created_at > datetime('now','-1 day')",
@@ -598,12 +617,14 @@ export function submitClip(clipperId: number, campaignId: number, socialAccountI
     )!.n;
     if (today >= 30) fail("daily_limit");
     run(
-      "INSERT INTO clips (campaign_id, clipper_id, social_account_id, url, platform) VALUES (?,?,?,?,?)",
+      "INSERT INTO clips (campaign_id, clipper_id, social_account_id, url, platform, posted_at, followers) VALUES (?,?,?,?,?,?,?)",
       campaignId,
       clipperId,
       socialAccountId,
       url,
       platform,
+      meta.postedAt ? meta.postedAt.toISOString().replace("T", " ").slice(0, 19) : null,
+      meta.followers ?? null,
     );
   });
 }
@@ -688,7 +709,13 @@ export function reviewClip(clipId: number, reviewer: { id: number; role: Role },
   });
 }
 
-export type Engagement = { likes: number | null; comments: number | null; shares?: number | null };
+export type Engagement = {
+  likes: number | null;
+  comments: number | null;
+  shares?: number | null;
+  saves?: number | null;
+  followers?: number | null;
+};
 
 /**
  * New verified reading for a clip. Views only ever go up (a lower reading = flaky scrape, ignored).
@@ -702,10 +729,13 @@ export function setVerifiedViews(clipId: number, views: number, eng?: Engagement
     run("UPDATE clips SET last_checked_at = datetime('now') WHERE id = ?", clipId);
     if (eng) {
       run(
-        "UPDATE clips SET likes = COALESCE(?, likes), comments = COALESCE(?, comments), shares = COALESCE(?, shares) WHERE id = ?",
+        `UPDATE clips SET likes = COALESCE(?, likes), comments = COALESCE(?, comments), shares = COALESCE(?, shares),
+         saves = COALESCE(?, saves), followers = COALESCE(?, followers) WHERE id = ?`,
         eng.likes,
         eng.comments,
         eng.shares ?? null,
+        eng.saves ?? null,
+        eng.followers ?? null,
         clipId,
       );
     }
@@ -733,6 +763,8 @@ function rescore(clipId: number) {
     likes: k.likes,
     comments: k.comments,
     shares: k.shares,
+    saves: k.saves,
+    followers: k.followers,
     snapshots: listSnapshots(clipId),
     capViews: Math.ceil((c.max_per_clip * 1000) / c.rate_per_1k),
   });
@@ -740,6 +772,22 @@ function rescore(clipId: number) {
   const recheck = k.cleared_views === 0 || k.views > k.cleared_views * 2;
   const frozen = k.frozen || (recheck && r.score >= RISK_THRESHOLD) ? 1 : 0;
   run("UPDATE clips SET risk = ?, flags = ?, frozen = ? WHERE id = ?", r.score, r.flags.join(","), frozen, clipId);
+}
+
+// Video deleted or made private after it was submitted (classic move after bought views get noticed).
+export function markUnavailable(clipId: number) {
+  tx(() => {
+    const k = one<Clip>("SELECT * FROM clips WHERE id = ?", clipId);
+    if (!k || k.status !== "approved") return;
+    const flags = new Set(k.flags.split(",").filter(Boolean));
+    flags.add("video_unavailable");
+    run(
+      "UPDATE clips SET frozen = 1, risk = MAX(risk, ?), flags = ?, last_checked_at = datetime('now') WHERE id = ?",
+      RISK_THRESHOLD,
+      [...flags].join(","),
+      clipId,
+    );
+  });
 }
 
 // Human looked at a flagged clip and believes the views are real → unfreeze and pay.
@@ -790,7 +838,7 @@ export function markFraud(clipId: number, reviewer: { id: number; role: Role }, 
   });
 }
 
-// ---------- view reports (manual proof for Facebook / Instagram, or disputes) ----------
+// ---------- view reports (screenshot fallback when TikTok can't be read automatically, or disputes) ----------
 export function createViewReport(
   clipperId: number,
   clipId: number,
@@ -953,7 +1001,8 @@ export function campaignLeaderboard(campaignId: number) {
   return all<{ name: string; views: number; earned: number; clips: number }>(
     `SELECT u.display_name AS name, SUM(k.views) AS views, SUM(k.earned) AS earned, COUNT(*) AS clips
      FROM clips k JOIN users u ON u.id = k.clipper_id
-     WHERE k.campaign_id = ? AND k.status = 'approved' GROUP BY k.clipper_id ORDER BY views DESC LIMIT 10`,
+     WHERE k.campaign_id = ? AND k.status = 'approved' AND k.frozen = 0 -- flagged clips stay off the public board
+     GROUP BY k.clipper_id ORDER BY views DESC LIMIT 10`,
     campaignId,
   );
 }

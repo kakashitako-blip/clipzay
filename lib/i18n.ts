@@ -5,7 +5,7 @@ export type Lang = "my" | "en";
 const en = {
   tagline: "Get paid for every view your clips get",
   hero_sub:
-    "Streamers, brands and creators post a budget. Myanmar clippers cut short videos, post them on TikTok, Facebook and YouTube, and earn kyat per 1,000 views — paid to KBZPay or WavePay.",
+    "Streamers, brands and creators post a budget. Myanmar clippers cut short videos, post them on TikTok (or YouTube Shorts), and earn kyat per 1,000 views — paid to KBZPay or WavePay.",
   for_clippers: "For clippers",
   for_brands: "For streamers & brands",
   start_clipping: "Start clipping",
@@ -18,13 +18,13 @@ const en = {
   min_views: "min views",
   platforms: "Platforms",
   how_it_works: "How it works",
-  c_step1: "Sign up and link your TikTok / Facebook / YouTube account",
+  c_step1: "Sign up and link your TikTok account",
   c_step2: "Pick a campaign and download the source footage",
   c_step3: "Cut a short vertical clip and post it on your own account",
   c_step4: "Submit the link — earn for verified views, cash out to KBZPay / WavePay",
   b_step1: "Create a campaign: brief, footage link, rate per 1,000 views",
   b_step2: "Fund it with KBZPay / WavePay / bank transfer",
-  b_step3: "Clippers post your moments across Myanmar social media",
+  b_step3: "Clippers post your best moments all over Myanmar TikTok",
   b_step4: "You only pay for real views. Unused budget is refunded.",
   stat_paid: "Paid to clippers",
   stat_views: "Views delivered",
@@ -81,7 +81,7 @@ const en = {
   save: "Save",
   history: "History",
   report_views: "Update views",
-  report_views_help: "Facebook & Instagram views are checked by screenshot. Upload a screenshot that shows the view count.",
+  report_views_help: "Views are checked automatically from TikTok every hour. Only if a clip stops updating, upload a screenshot instead.",
   screenshot: "Screenshot",
   new_campaign: "New campaign",
   title: "Title",
@@ -136,7 +136,7 @@ const en = {
   risk: "Risk",
   fraud_notice:
     "Bought views, bots, view-for-view groups and paid boosts are not allowed. Earnings are held for 7 days and every clip is checked (likes & comments vs views, sudden spikes). Fake views = clip rejected, earnings taken back, account banned.",
-  insights_help: "Upload a screenshot of the video's Insights page (shows views, likes, comments and audience country).",
+  insights_help: "Use the video's TikTok Analytics screen (views, likes, comments and viewer locations).",
   footer: "ClipZay · Myanmar's clipping marketplace · Only clip content from campaigns you joined",
 } as const;
 
@@ -145,7 +145,7 @@ export type Key = keyof typeof en;
 const my: Record<Key, string> = {
   tagline: "သင့်ကလစ်တွေ ရတဲ့ view တိုင်းအတွက် ငွေရယူပါ",
   hero_sub:
-    "Streamer၊ brand နဲ့ creator တွေက budget တင်ထားပါတယ်။ မြန်မာ clipper တွေက ဗီဒီယိုတိုတွေ ဖြတ်ပြီး TikTok၊ Facebook၊ YouTube မှာ တင်၊ view ၁,၀၀၀ တိုင်းအတွက် ကျပ်ငွေ ရယူပါ — KBZPay / WavePay ဖြင့် ထုတ်ယူနိုင်ပါတယ်။",
+    "Streamer၊ brand နဲ့ creator တွေက budget တင်ထားပါတယ်။ မြန်မာ clipper တွေက ဗီဒီယိုတိုတွေ ဖြတ်ပြီး TikTok (သို့မဟုတ် YouTube Shorts) မှာ တင်၊ view ၁,၀၀၀ တိုင်းအတွက် ကျပ်ငွေ ရယူပါ — KBZPay / WavePay ဖြင့် ထုတ်ယူနိုင်ပါတယ်။",
   for_clippers: "Clipper များအတွက်",
   for_brands: "Streamer နှင့် Brand များအတွက်",
   start_clipping: "Clip စလုပ်မယ်",
@@ -158,13 +158,13 @@ const my: Record<Key, string> = {
   min_views: "အနည်းဆုံး view",
   platforms: "Platform များ",
   how_it_works: "ဘယ်လိုအလုပ်လုပ်လဲ",
-  c_step1: "အကောင့်ဖွင့်ပြီး သင့် TikTok / Facebook / YouTube ကို ချိတ်ပါ",
+  c_step1: "အကောင့်ဖွင့်ပြီး သင့် TikTok အကောင့်ကို ချိတ်ပါ",
   c_step2: "Campaign ရွေးပြီး မူရင်းဗီဒီယိုကို ဒေါင်းလုဒ်ဆွဲပါ",
   c_step3: "ဒေါင်လိုက် ကလစ်တို ဖြတ်ပြီး ကိုယ့်အကောင့်မှာ တင်ပါ",
   c_step4: "Link တင်ပါ — အတည်ပြုပြီး view အတွက် ငွေရ၊ KBZPay / WavePay သို့ ထုတ်ပါ",
   b_step1: "Campaign ဖန်တီးပါ — brief၊ ဗီဒီယို link၊ view ၁,၀၀၀ လျှင် နှုန်း",
   b_step2: "KBZPay / WavePay / ဘဏ်လွှဲ ဖြင့် ငွေဖြည့်ပါ",
-  b_step3: "Clipper တွေက သင့် moment တွေကို မြန်မာ social media တစ်ခွင် တင်ပေးပါမယ်",
+  b_step3: "Clipper တွေက သင့် moment တွေကို မြန်မာ TikTok တစ်ခွင် တင်ပေးပါမယ်",
   b_step4: "တကယ့် view အတွက်ပဲ ပေးရမယ်။ မသုံးတဲ့ budget ပြန်အမ်းပါတယ်။",
   stat_paid: "Clipper များသို့ ပေးပြီး",
   stat_views: "ရရှိခဲ့သော view",
@@ -221,7 +221,7 @@ const my: Record<Key, string> = {
   save: "သိမ်းမယ်",
   history: "မှတ်တမ်း",
   report_views: "View အသစ်တင်မယ်",
-  report_views_help: "Facebook နဲ့ Instagram view တွေကို screenshot ဖြင့် စစ်ပါတယ်။ View အရေအတွက် မြင်ရတဲ့ screenshot တင်ပါ။",
+  report_views_help: "View တွေကို TikTok ကနေ တစ်နာရီတစ်ခါ အလိုအလျောက် စစ်ပါတယ်။ ကလစ် update မဖြစ်တော့မှသာ screenshot တင်ပါ။",
   screenshot: "Screenshot",
   new_campaign: "Campaign အသစ်",
   title: "ခေါင်းစဉ်",
@@ -276,7 +276,7 @@ const my: Record<Key, string> = {
   risk: "Risk",
   fraud_notice:
     "View ဝယ်ခြင်း၊ bot၊ view-for-view group နဲ့ ပိုက်ဆံပေး boost လုပ်ခြင်း မပြုရ။ ရငွေကို ၇ ရက် ထိန်းထားပြီး ကလစ်တိုင်း စစ်ပါတယ် (view နဲ့ like/comment အချိုး၊ ရုတ်တရက် တက်တာ)။ View အတုဆိုရင် ကလစ်ပယ်၊ ရငွေပြန်ယူ၊ အကောင့် ban ပါမယ်။",
-  insights_help: "ဗီဒီယိုရဲ့ Insights စာမျက်နှာ screenshot တင်ပါ (view၊ like၊ comment နဲ့ ကြည့်သူနိုင်ငံ ပါရမယ်)။",
+  insights_help: "ဗီဒီယိုရဲ့ TikTok Analytics စာမျက်နှာကို သုံးပါ (view၊ like၊ comment နဲ့ ကြည့်သူ နေရာ ပါရမယ်)။",
   footer: "ClipZay · မြန်မာ့ Clipping ဈေးကွက် · ဝင်ထားတဲ့ Campaign က ဗီဒီယိုကိုသာ ဖြတ်ပါ",
 };
 
@@ -313,7 +313,9 @@ const errors: Record<string, { en: string; my: string }> = {
   link_not_your_account: { en: "That link isn't from your linked account", my: "ဒီ link က သင်ချိတ်ထားတဲ့ အကောင့်က မဟုတ်ပါ" },
   clip_duplicate: { en: "That clip was already submitted", my: "ဒီကလစ်ကို တင်ပြီးသားပါ" },
   daily_limit: { en: "Daily limit reached (30 clips)", my: "တစ်ရက်အကန့်အသတ် (ကလစ် ၃၀) ပြည့်ပါပြီ" },
-  bad_link: { en: "Paste a TikTok, Facebook, YouTube or Instagram link", my: "TikTok / Facebook / YouTube / Instagram link ထည့်ပါ" },
+  bad_link: { en: "Paste a TikTok video link (or a YouTube Shorts link)", my: "TikTok ဗီဒီယို link (သို့မဟုတ် YouTube Shorts link) ထည့်ပါ" },
+  clip_too_old: { en: "This video was posted before the campaign started — post a new clip", my: "ဒီဗီဒီယိုက Campaign မစခင် တင်ထားတာပါ — ကလစ်အသစ် တင်ပါ" },
+  tiktok_unavailable: { en: "TikTok says this video doesn't exist or is private — make it public first", my: "ဒီဗီဒီယို မရှိ သို့မဟုတ် private ဖြစ်နေပါတယ် — public အရင်လုပ်ပါ" },
   clip_rejected: { en: "This clip was rejected", my: "ဒီကလစ် ပယ်ချခံရပါတယ်" },
   views_must_increase: { en: "New view count must be higher than the current one", my: "View အသစ်က လက်ရှိထက် များရပါမယ်" },
   need_proof: { en: "Attach a screenshot", my: "Screenshot ပူးတွဲပါ" },

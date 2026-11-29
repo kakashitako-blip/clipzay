@@ -127,7 +127,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
               </div>
               <div>
                 <label className="label">{t("clip_link")}</label>
-                <input name="url" required className="input" placeholder="https://www.tiktok.com/@you/video/…" />
+                <input name="url" required className="input" placeholder="https://vm.tiktok.com/…  or  tiktok.com/@you/video/…" />
               </div>
               <Submit className="w-full">{t("submit")}</Submit>
             </ActionForm>

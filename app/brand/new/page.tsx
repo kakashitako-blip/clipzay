@@ -32,7 +32,7 @@ export default async function NewCampaign() {
           <div className="flex flex-wrap gap-2">
             {PLATFORMS.map((p) => (
               <label key={p} className="pill cursor-pointer gap-2 px-3 py-1.5 text-sm has-[:checked]:border-lime has-[:checked]:text-lime">
-                <input type="checkbox" name={`p_${p}`} defaultChecked={p !== "instagram"} className="accent-lime" />
+                <input type="checkbox" name={`p_${p}`} defaultChecked={p === "tiktok"} className="accent-lime" />
                 {PLATFORM_LABEL[p]}
               </label>
             ))}

@@ -15,7 +15,7 @@ const myanmar = Noto_Sans_Myanmar({ variable: "--font-myanmar", subsets: ["myanm
 
 export const metadata: Metadata = {
   title: "ClipZay — Myanmar clipping marketplace",
-  description: "Streamers and brands pay Myanmar clippers per 1,000 views on TikTok, Facebook and YouTube.",
+  description: "Streamers and brands pay Myanmar clippers per 1,000 views on TikTok and YouTube Shorts.",
 };
 
 function Logo() {

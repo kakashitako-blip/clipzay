@@ -11,7 +11,10 @@ type T = (k: Key) => string;
 // Risk 0–100 with a colour, plus engagement rate so a reviewer sees the evidence at a glance.
 export function RiskBadge({ k, lang }: { k: Clip; lang: "my" | "en" }) {
   const color = k.risk >= 60 ? "border-rose/50 text-rose" : k.risk >= 30 ? "border-amber-400/50 text-amber-300" : "border-line text-muted";
-  const er = k.likes !== null && k.views > 0 ? ((k.likes + (k.comments ?? 0) + (k.shares ?? 0)) / k.views) * 100 : null;
+  const er =
+    k.likes !== null && k.views > 0
+      ? ((k.likes + (k.comments ?? 0) + (k.shares ?? 0) + (k.saves ?? 0)) / k.views) * 100
+      : null;
   const flags = k.flags ? k.flags.split(",").filter(Boolean) : [];
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -20,9 +23,12 @@ export function RiskBadge({ k, lang }: { k: Clip; lang: "my" | "en" }) {
       </span>
       {er !== null && (
         <span className="text-muted">
-          ❤ {compact(k.likes ?? 0)} · 💬 {compact(k.comments ?? 0)} · ER {er.toFixed(1)}%
+          ❤ {compact(k.likes ?? 0)} · 💬 {compact(k.comments ?? 0)} · ↗ {compact(k.shares ?? 0)} · 🔖{" "}
+          {compact(k.saves ?? 0)} · ER {er.toFixed(1)}%
         </span>
       )}
+      {k.followers !== null && <span className="text-muted">· 👤 {compact(k.followers)}</span>}
+      {k.posted_at && <span className="text-muted">· 📅 {k.posted_at.slice(0, 10)}</span>}
       {flags.map((f) => (
         <span key={f} className="text-rose/90">
           ⚑ {FLAG_TEXT[f]?.[lang] ?? f}

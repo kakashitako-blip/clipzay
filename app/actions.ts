@@ -9,6 +9,7 @@ import { errText, getLang } from "@/lib/i18n";
 import { normalizeUrl, platformFromUrl, profileUrl, PAY_METHODS, PLATFORMS, type PayMethod, type Platform } from "@/lib/config";
 import { saveProof } from "@/lib/uploads";
 import { fetchViews, profileHasCode, refreshAutoViews } from "@/lib/views";
+import { fetchVideo, resolveVideoUrl } from "@/lib/tiktok";
 
 export type FormState = { error?: string; ok?: string };
 
@@ -107,16 +108,35 @@ export async function removeAccountAction(_: FormState, f: FormData): Promise<Fo
 // ---------- clipper: clips ----------
 export async function submitClipAction(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser("clipper");
+  if (await limited(`clip:${u.id}`, 20, 60_000)) return { error: errText("too_many", await getLang()) };
   return guard(async () => {
-    const url = normalizeUrl(s(f, "url"));
-    const platform = url ? platformFromUrl(url) : null;
-    if (!url || !platform) throw new Error("bad_link");
+    const raw = s(f, "url");
+    const platform = platformFromUrl(raw);
+    if (!platform) throw new Error("bad_link");
+
+    if (platform === "tiktok") {
+      // short links (vm.tiktok.com/…) → canonical @handle/video/ID, then read the video itself
+      const resolved = await resolveVideoUrl(raw);
+      if (!resolved) throw new Error("bad_link");
+      const v = await fetchVideo(resolved.url);
+      if (v === "missing") throw new Error("tiktok_unavailable");
+      db.submitClip(u.id, n(f, "campaign_id"), n(f, "account_id"), resolved.url, "tiktok", {
+        author: v?.author,
+        postedAt: v?.postedAt,
+        followers: v?.followers,
+      });
+      const clip = db.listClipsByClipper(u.id).find((k) => k.url === resolved.url);
+      if (clip && v) db.setVerifiedViews(clip.id, v.views, v);
+      return;
+    }
+
+    const url = normalizeUrl(raw);
+    if (!url) throw new Error("bad_link");
     db.submitClip(u.id, n(f, "campaign_id"), n(f, "account_id"), url, platform);
-    // grab a first view count right away where we can
     const clip = db.listClipsByClipper(u.id).find((k) => k.url === url);
     if (clip) {
       const v = await fetchViews(clip);
-      if (v !== null) db.setVerifiedViews(clip.id, v.views, v);
+      if (v && v !== "missing") db.setVerifiedViews(clip.id, v.views, v);
     }
   });
 }

@@ -6,14 +6,13 @@ export const MIN_WITHDRAW = Number(process.env.MIN_WITHDRAW ?? 5_000); // MMK
 export const HOLD_DAYS = Number(process.env.HOLD_DAYS ?? 7); // earnings locked this long so fraud can be caught before payout
 export const MIN_RATE = 100; // MMK per 1,000 views — floor so campaigns are worth clipping
 
-export const PLATFORMS = ["facebook", "tiktok", "youtube", "instagram"] as const;
+// TikTok is the main clip platform; YouTube Shorts is a secondary option (both are checked automatically).
+export const PLATFORMS = ["tiktok", "youtube"] as const;
 export type Platform = (typeof PLATFORMS)[number];
 
 export const PLATFORM_LABEL: Record<Platform, string> = {
-  facebook: "Facebook Reels",
   tiktok: "TikTok",
   youtube: "YouTube Shorts",
-  instagram: "Instagram Reels",
 };
 
 export const PAY_METHODS = ["kbzpay", "wavepay", "ayapay", "cbpay", "bank"] as const;
@@ -62,23 +61,30 @@ export function platformFromUrl(url: string): Platform | null {
   const is = (d: string) => host === d || host.endsWith(`.${d}`);
   if (is("tiktok.com")) return "tiktok";
   if (is("youtube.com") || host === "youtu.be") return "youtube";
-  if (is("facebook.com") || host === "fb.watch" || is("fb.com")) return "facebook";
-  if (is("instagram.com")) return "instagram";
   return null;
 }
 
 // Profile URL is built from the handle server-side (never fetched from user input).
 export function profileUrl(platform: Platform, handle: string): string {
   const h = encodeURIComponent(handle.replace(/^@/, ""));
-  return {
-    tiktok: `https://www.tiktok.com/@${h}`,
-    youtube: `https://www.youtube.com/@${h}`,
-    facebook: `https://www.facebook.com/${h}`,
-    instagram: `https://www.instagram.com/${h}`,
-  }[platform];
+  return platform === "tiktok" ? `https://www.tiktok.com/@${h}` : `https://www.youtube.com/@${h}`;
+}
+
+export function youtubeId(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (u.hostname === "youtu.be") return u.pathname.slice(1) || null;
+    const v = u.searchParams.get("v");
+    if (v) return v;
+    const m = u.pathname.match(/\/(shorts|embed|live)\/([\w-]{6,})/);
+    return m ? m[2] : null;
+  } catch {
+    return null;
+  }
 }
 
 // Strip tracking params so the same video can't be submitted twice with different query strings.
+// (TikTok links are canonicalised separately in lib/tiktok.ts — short links need a network call.)
 export function normalizeUrl(raw: string): string | null {
   let u: URL;
   try {
@@ -87,13 +93,12 @@ export function normalizeUrl(raw: string): string | null {
     return null;
   }
   if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+  const yt = platformFromUrl(u.href) === "youtube" ? youtubeId(u.href) : null;
+  if (yt) return `https://www.youtube.com/shorts/${yt}`;
   const host = u.hostname.toLowerCase().replace(/^(www\.|m\.|mobile\.|web\.)/, "");
   const keep = new URLSearchParams();
-  // YouTube watch links carry the id in ?v=; Facebook watch links in ?v= too.
   const v = u.searchParams.get("v");
   if (v) keep.set("v", v);
-  const story = u.searchParams.get("story_fbid");
-  if (story) keep.set("story_fbid", story);
   const qs = keep.toString();
   return `https://${host}${u.pathname.replace(/\/+$/, "")}${qs ? `?${qs}` : ""}`;
 }
