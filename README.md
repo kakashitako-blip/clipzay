@@ -1,7 +1,8 @@
 # ClipZay — Myanmar clipping marketplace
 
 **Live site:** https://kakashitako-blip.github.io/clipzay/ — a permanent GitHub Pages link that forwards to the
-current Cloudflare tunnel. If the tunnel URL changes, run `sh deploy/update-link.sh` to repoint it.
+current Cloudflare tunnel. The VPS repoints it automatically within ~2 min of a tunnel change
+(`clipzay-link.timer` → `deploy/update-link-vps.sh`, using a gh-pages deploy key). Manual fallback from a Mac: `sh deploy/update-link.sh`.
 
 A middle platform between **campaign makers** (streamers, brands, musicians) and **clippers**.
 Brands post a budget plus a rate per 1,000 views. Clippers cut short videos, post them on
