@@ -8,7 +8,8 @@
 //   3. a sudden flat spike in the view curve
 //   4. views landing just above the payout cap (gaming the maximum)
 //   5. no engagement data at all (screenshot fallback where the clipper hid it)
-//   6. tiny account (TikTok follower count) with a huge clip — weak alone, adds up with others
+//   6. tiny account (TikTok follower count) with a big clip — weak alone, adds up with others
+//   8. zero comments AND zero shares on 5K+ views
 //   7. video deleted / made private after submitting (set in db.markUnavailable)
 
 import type { Platform } from "./config";
@@ -63,6 +64,11 @@ export function scoreRisk(i: RiskInput): Risk {
     if (i.comments !== null && i.views >= 20_000 && i.comments / i.views < 0.0002) {
       score += 15;
       flags.push("almost_no_comments");
+    } else if (i.views >= 5_000 && i.comments === 0 && (i.shares ?? 0) === 0) {
+      // Nobody talked about it or passed it on. Real-world calibration (2026-11-29): a video
+      // boosted with official TikTok Promote had 9,263 views, 29 likes, 0 comments, 0 shares.
+      score += 15;
+      flags.push("no_comments_no_shares");
     }
   }
 
@@ -93,9 +99,10 @@ export function scoreRisk(i: RiskInput): Risk {
     }
   }
 
-  // 6. tiny account, huge clip. TikTok's For You page CAN do this legitimately, so it's a small weight.
-  if (i.followers !== null && i.followers !== undefined && i.followers < 200 && i.views >= 100_000) {
-    score += 10;
+  // 6. tiny account, big clip. TikTok's For You page CAN do this legitimately, so the weight is small;
+  //    it matters when it stacks with low engagement (bought views / Promote on a fresh account).
+  if (i.followers !== null && i.followers !== undefined && i.followers < 200 && i.views >= 5_000) {
+    score += i.views >= 100_000 ? 20 : 10;
     flags.push("tiny_account_viral");
   }
 
@@ -110,12 +117,16 @@ export function scoreRisk(i: RiskInput): Risk {
 
 export const FLAG_TEXT: Record<string, { en: string; my: string }> = {
   no_engagement_data: { en: "No likes/comments data", my: "Like/comment အချက်အလက် မရှိ" },
-  very_low_engagement: { en: "Very low likes/comments for the views", my: "View နဲ့ယှဉ်ရင် like/comment အလွန်နည်း" },
+  very_low_engagement: {
+    en: "Very low likes/comments for the views (typical of bought views or TikTok Promote)",
+    my: "View နဲ့ယှဉ်ရင် like/comment အလွန်နည်း (view ဝယ်ထား / TikTok Promote လုပ်ထားရင် ဒီလိုဖြစ်)",
+  },
+  no_comments_no_shares: { en: "0 comments and 0 shares", my: "Comment ၀၊ share ၀" },
   low_engagement: { en: "Low engagement", my: "Engagement နည်း" },
   almost_no_comments: { en: "Almost no comments", my: "Comment မရှိသလောက်" },
   sudden_spike: { en: "Sudden view spike", my: "View ရုတ်တရက် တက်" },
   single_block_of_views: { en: "Most views arrived in one block", my: "View အများစု တစ်ခါတည်း ဝင်လာ" },
-  tiny_account_viral: { en: "Tiny account (<200 followers) with a huge clip", my: "Follower ၂၀၀ အောက် အကောင့်မှာ view အရမ်းများ" },
+  tiny_account_viral: { en: "Tiny account (<200 followers) with a big clip", my: "Follower ၂၀၀ အောက် အကောင့်မှာ view များ" },
   video_unavailable: { en: "Video deleted or made private", my: "ဗီဒီယို ဖျက်ထား / private လုပ်ထား" },
   just_over_cap: { en: "Views parked just over the payout cap", my: "View က ပေးငွေအများဆုံးအထက် နားမှာ ရပ်" },
 };

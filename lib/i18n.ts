@@ -135,7 +135,7 @@ const en = {
   comments: "Comments",
   risk: "Risk",
   fraud_notice:
-    "Bought views, bots, view-for-view groups and paid boosts are not allowed. Earnings are held for 7 days and every clip is checked (likes & comments vs views, sudden spikes). Fake views = clip rejected, earnings taken back, account banned.",
+    "Bought views, bots, view-for-view groups and paid boosts (including TikTok Promote) are not allowed. Earnings are held for 7 days and every clip is checked (likes, comments & shares vs views, sudden spikes). Fake views = clip rejected, earnings taken back, account banned.",
   insights_help: "Use the video's TikTok Analytics screen (views, likes, comments and viewer locations).",
   footer: "ClipZay · Myanmar's clipping marketplace · Only clip content from campaigns you joined",
 } as const;
@@ -275,7 +275,7 @@ const my: Record<Key, string> = {
   comments: "Comment",
   risk: "Risk",
   fraud_notice:
-    "View ဝယ်ခြင်း၊ bot၊ view-for-view group နဲ့ ပိုက်ဆံပေး boost လုပ်ခြင်း မပြုရ။ ရငွေကို ၇ ရက် ထိန်းထားပြီး ကလစ်တိုင်း စစ်ပါတယ် (view နဲ့ like/comment အချိုး၊ ရုတ်တရက် တက်တာ)။ View အတုဆိုရင် ကလစ်ပယ်၊ ရငွေပြန်ယူ၊ အကောင့် ban ပါမယ်။",
+    "View ဝယ်ခြင်း၊ bot၊ view-for-view group နဲ့ ပိုက်ဆံပေး boost (TikTok Promote အပါအဝင်) လုပ်ခြင်း မပြုရ။ ရငွေကို ၇ ရက် ထိန်းထားပြီး ကလစ်တိုင်း စစ်ပါတယ် (view နဲ့ like/comment အချိုး၊ ရုတ်တရက် တက်တာ)။ View အတုဆိုရင် ကလစ်ပယ်၊ ရငွေပြန်ယူ၊ အကောင့် ban ပါမယ်။",
   insights_help: "ဗီဒီယိုရဲ့ TikTok Analytics စာမျက်နှာကို သုံးပါ (view၊ like၊ comment နဲ့ ကြည့်သူ နေရာ ပါရမယ်)။",
   footer: "ClipZay · မြန်မာ့ Clipping ဈေးကွက် · ဝင်ထားတဲ့ Campaign က ဗီဒီယိုကိုသာ ဖြတ်ပါ",
 };
