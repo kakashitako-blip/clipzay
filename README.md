@@ -64,6 +64,14 @@ The app is a persistent Node server plus a SQLite file, so it needs a disk. It w
 `deploy/` has the admin-creation script and the daily backup. The live box runs `clipzay.service` (next start on 127.0.0.1:3030),
 `shalclip-tunnel.service` (named cloudflared tunnel → shalclip.com), `clipzay-cron.timer` (TikTok view refresh every hour) and `clipzay-backup.timer` (daily, keeps 14).
 
+**Off-site backups (since 2026-11-29):** the same daily job then runs `deploy/offsite-backup.sh` (systemd drop-in
+`/etc/systemd/system/clipzay-backup.service.d/offsite.conf`): a consistent DB snapshot + `data/uploads` (proof
+screenshots) + watch files → one AES-256 encrypted archive → Cloudflare R2 bucket `shalclip-backups` (private,
+`daily/shalclip-YYYY-MM-DD.tar.gz.enc`, kept 30 days). rclone ≥ 1.76 (Ubuntu's 1.60 gets 501s from R2) with remote
+`r2` in `/root/.config/rclone/rclone.conf`; the R2 token can only read/write that one bucket. The encryption passphrase
+is `BACKUP_PASS` in `/root/.shalclip-backup.env` **and** in the local gitignored `ADMIN_LOGIN.txt` — without it the
+archives can't be opened. Restore steps are in the header of `deploy/offsite-backup.sh` (restore tested 2026-11-29).
+
 Redeploy: `rsync` the source (excluding node_modules/.next/data/.env*), then `npm ci && npm run build && systemctl restart clipzay`.
 
 ## TikTok login (official Login Kit)
