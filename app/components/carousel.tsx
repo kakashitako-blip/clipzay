@@ -71,7 +71,7 @@ export function ClipCarousel({
           const center = off === 0;
           return (
             <div
-              key={c.id}
+              key={`${c.id}-${k}`}
               role={center ? undefined : "button"}
               aria-label={center ? undefined : c.name}
               tabIndex={visible && !center ? 0 : -1}

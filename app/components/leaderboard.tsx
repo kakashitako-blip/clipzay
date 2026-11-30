@@ -47,7 +47,7 @@ export function LeaderRow({
   labels?: StatusLabels;
 }) {
   return (
-    <li className={`flex items-center gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 ${you ? "bg-lime/5" : ""}`}>
+    <li className={`reveal flex items-center gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 ${you ? "bg-lime/5" : ""}`}>
       <span className="w-6 shrink-0 text-center font-mono text-sm text-muted sm:w-7">{rank <= 3 ? MEDAL[rank - 1] : rank}</span>
       <Avatar l={l} size="h-9 w-9 text-sm" />
       <div className="min-w-0 flex-1">

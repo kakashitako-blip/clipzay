@@ -282,3 +282,165 @@ table.tbl td {
   opacity: 1;
   cursor: default;
 }
+
+/* ───────────── Motion layer (MOTION.md §3–4: quick in, soft landing, no bounce) ───────────── */
+
+/* page + tab transitions (React <ViewTransition>, next.config experimental.viewTransition) */
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-rise {
+  from {
+    translate: 0 14px;
+  }
+}
+@keyframes vt-slide {
+  from {
+    translate: var(--vt-x) 0;
+  }
+}
+@keyframes vt-slide-out {
+  to {
+    translate: var(--vt-x) 0;
+  }
+}
+/* the page outside <main> (footer, background) swaps instantly; only content animates */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+/* plain link: old page fades, new page fades up */
+::view-transition-old(.page-out) {
+  animation: 140ms ease-in both vt-fade-out;
+}
+::view-transition-new(.page-in) {
+  animation:
+    260ms var(--ease-out) 90ms both vt-fade-in,
+    420ms var(--ease-out) 90ms both vt-rise;
+}
+/* nav tab to the right → content travels left; to the left → right */
+::view-transition-old(.slide-fwd) {
+  --vt-x: -48px;
+  animation:
+    160ms ease-in both vt-fade-out,
+    320ms var(--ease-move) both vt-slide-out;
+}
+::view-transition-new(.slide-fwd) {
+  --vt-x: 48px;
+  animation:
+    240ms var(--ease-out) 110ms both vt-fade-in,
+    460ms var(--ease-out) both vt-slide;
+}
+::view-transition-old(.slide-back) {
+  --vt-x: 48px;
+  animation:
+    160ms ease-in both vt-fade-out,
+    320ms var(--ease-move) both vt-slide-out;
+}
+::view-transition-new(.slide-back) {
+  --vt-x: -48px;
+  animation:
+    240ms var(--ease-out) 110ms both vt-fade-in,
+    460ms var(--ease-out) both vt-slide;
+}
+/* same-route swaps (leaderboard period, campaign filters, demo toggle) */
+::view-transition-old(.swap-out) {
+  animation: 120ms ease-in both vt-fade-out;
+}
+::view-transition-new(.swap-in) {
+  animation:
+    220ms var(--ease-out) 60ms both vt-fade-in,
+    320ms var(--ease-out) 60ms both vt-rise;
+}
+/* header stays put while content moves */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+/* active tab pills glide to the new tab */
+::view-transition-group(nav-pill),
+::view-transition-group(nav-pill-m),
+::view-transition-group(lb-pill),
+::view-transition-group(sort-pill),
+::view-transition-group(plat-pill),
+::view-transition-group(demo-pill) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-move);
+  z-index: 101;
+}
+
+/* scroll reveal — pure CSS, progressive: browsers without scroll-driven animations just show content */
+@supports (animation-timeline: view()) {
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      translate: 0 22px;
+    }
+  }
+  .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+}
+
+/* interactive cards lift a little */
+a.card,
+.lift {
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+a.card:hover,
+.lift:hover {
+  transform: translate3d(0, -3px, 0);
+  box-shadow: 0 18px 40px -24px rgba(13, 22, 48, 0.35);
+}
+.btn-accent:hover,
+.btn-primary:hover {
+  transform: translate3d(0, -1px, 0);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+/* arrow in a CTA nudges forward on hover */
+.btn .arr,
+a:hover > .arr {
+  transition: translate var(--dur-base) var(--ease-out);
+}
+.btn:hover .arr,
+a:hover > .arr {
+  translate: 3px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+  .reveal {
+    animation: none !important;
+  }
+  a.card:hover,
+  .lift:hover,
+  .btn-accent:hover,
+  .btn-primary:hover {
+    transform: none;
+  }
+}

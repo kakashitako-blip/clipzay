@@ -9,6 +9,7 @@ import { SAMPLE_CAMPAIGNS } from "@/lib/campaign-sample";
 import { SAMPLE_LEADERS } from "@/lib/leaderboard-sample";
 import { Budget, Stat, Status } from "../../components/ui";
 import { ClipReviewList } from "../../components/review";
+import { SwapFade } from "../../components/client";
 
 /**
  * Internal pre-launch preview of the clipper and brand dashboards, filled with example data.
@@ -60,23 +61,27 @@ export default async function DemoDashboard({ searchParams }: { searchParams: Pr
   const view = v === "brand" ? "brand" : "clipper";
   const { t, lang } = await getT();
   const chip = (on: boolean) =>
-    `rounded-full px-4 py-1.5 text-sm transition ${on ? "bg-fg text-white" : "border border-line text-muted hover:text-fg"}`;
+    `relative isolate rounded-full px-4 py-1.5 text-sm transition-colors ${on ? "border border-transparent text-white" : "border border-line text-muted hover:text-fg"}`;
+  const pill = (on: boolean) =>
+    on ? <span aria-hidden className="absolute -inset-px -z-10 rounded-full bg-fg" style={{ viewTransitionName: "demo-pill" }} /> : null;
 
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">
           <Link href="/demo/dashboard" className={chip(view === "clipper")}>
-            ✂️ Clipper
+            {pill(view === "clipper")}✂️ Clipper
           </Link>
           <Link href="/demo/dashboard?v=brand" className={chip(view === "brand")}>
-            📣 Brand
+            {pill(view === "brand")}📣 Brand
           </Link>
         </div>
       </div>
       {/* every form control in the preview is inert */}
       <fieldset disabled className="demo-inert min-w-0 space-y-8">
-        {view === "clipper" ? <ClipperDemo t={t} lang={lang} /> : <BrandDemo t={t} lang={lang} />}
+        <SwapFade k={view}>
+          <div className="space-y-8">{view === "clipper" ? <ClipperDemo t={t} lang={lang} /> : <BrandDemo t={t} lang={lang} />}</div>
+        </SwapFade>
       </fieldset>
     </div>
   );

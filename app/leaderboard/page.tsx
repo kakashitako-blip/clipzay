@@ -8,6 +8,7 @@ import { Avatar, LeaderRow, StatusChip, type StatusLabels } from "../components/
 import { SAMPLE_LEADERS } from "@/lib/leaderboard-sample";
 import { Em } from "../components/ui";
 import { CountUp } from "../components/countup";
+import { SwapFade } from "../components/client";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Leaderboard — ShalClip" };
@@ -53,8 +54,11 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
               <Link
                 key={x}
                 href={`/leaderboard?p=${x}`}
-                className={`rounded-full px-4 py-1.5 transition ${x === period ? "bg-white text-fg" : "text-white/70 hover:text-white"}`}
+                className={`relative isolate rounded-full px-4 py-1.5 transition-colors duration-150 ${x === period ? "text-fg" : "text-white/70 hover:text-white"}`}
               >
+                {x === period && (
+                  <span aria-hidden className="absolute inset-0 -z-10 rounded-full bg-white" style={{ viewTransitionName: "lb-pill" }} />
+                )}
                 {label[x]}
               </Link>
             ))}
@@ -66,6 +70,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
             </div>
           )}
           {rows.length > 0 && (
+            <SwapFade k={`podium-${period}`}>
             <div className={`${sample ? "mt-6" : "mt-10"} grid grid-cols-3 items-end gap-2 sm:gap-4`}>
               {rows.slice(0, 3).map((l, i) => (
                 <div key={l.user_id} className={`min-w-0 rounded-[1.2rem] p-3 ring-1 sm:rounded-[1.4rem] sm:p-5 ${PODIUM_STYLE[i]}`}>
@@ -88,6 +93,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
                 </div>
               ))}
             </div>
+            </SwapFade>
           )}
         </div>
       </section>
@@ -112,6 +118,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
         )}
 
         {rows.length > 3 && (
+          <SwapFade k={`list-${period}`}>
           <div className={`card overflow-hidden ${sample ? "border-dashed" : ""}`}>
             <div className="flex items-center gap-3 border-b border-line px-4 py-2 text-xs text-muted">
               <span className="w-7 text-center">{t("lb_rank")}</span>
@@ -126,6 +133,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
               ))}
             </ol>
           </div>
+          </SwapFade>
         )}
         {sample && !DEMO_MODE && (
           <div className="card flex flex-wrap items-center justify-between gap-4 p-5">

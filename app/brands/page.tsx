@@ -61,7 +61,7 @@ export default async function Brands() {
             ["br_v3", "br_v3d", "🛡️"],
           ] as [Key, Key, string][]
         ).map(([h, p, icon]) => (
-          <div key={h} className="card flex flex-col gap-3 p-6">
+          <div key={h} className="reveal lift card flex flex-col gap-3 p-6">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-panel-2 text-xl">{icon}</span>
             <h2 className="text-lg font-semibold tracking-tight">{t(h)}</h2>
             <p className="text-sm leading-relaxed text-muted">{d(t(p))}</p>
@@ -73,7 +73,7 @@ export default async function Brands() {
         <h2 className="text-2xl font-semibold tracking-tight">{t("br_steps")}</h2>
         <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {(["b_step1", "b_step2", "b_step3", "b_step4"] as Key[]).map((k, i) => (
-            <li key={k} className="card flex flex-col gap-4 p-5">
+            <li key={k} className="reveal lift card flex flex-col gap-4 p-5">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-lime/10 font-mono text-sm font-medium text-lime">{i + 1}</span>
               <p className="text-sm leading-relaxed">{t(k)}</p>
             </li>

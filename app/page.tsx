@@ -69,9 +69,9 @@ export default async function Home() {
       {/* ---------- HERO (full bleed under the transparent header) ---------- */}
       <section className="grain relative left-1/2 -mt-8 w-screen -translate-x-1/2 overflow-hidden bg-night text-white">
         <div className="hero-drift absolute inset-0 grid grid-cols-3 opacity-60" aria-hidden>
-          {heroCovers.map((id) => (
+          {heroCovers.map((id, i) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={id} src={`/api/thumb/${id}`} alt="" className="h-full w-full scale-110 object-cover blur-[18px]" />
+            <img key={`${id}-${i}`} src={`/api/thumb/${id}`} alt="" className="h-full w-full scale-110 object-cover blur-[18px]" />
           ))}
         </div>
         <div
@@ -127,7 +127,7 @@ export default async function Home() {
         </div>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
           {/* dark card */}
-          <div className="grain flex min-h-[300px] flex-col overflow-hidden rounded-[1.6rem] bg-night p-6 text-white">
+          <div className="reveal lift grain flex min-h-[300px] flex-col overflow-hidden rounded-[1.6rem] bg-night p-6 text-white">
             <div className="flex items-center justify-between">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-lg">✂︎</span>
               <span className="flex items-center gap-2 text-[11px] text-white/60">
@@ -143,7 +143,7 @@ export default async function Home() {
             </Link>
           </div>
           {/* image card */}
-          <div className="relative min-h-[300px] overflow-hidden rounded-[1.6rem] bg-night">
+          <div className="reveal lift relative min-h-[300px] overflow-hidden rounded-[1.6rem] bg-night">
             {featured[1] && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={`/api/thumb/${featured[1].id}`} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -160,7 +160,7 @@ export default async function Home() {
             </Link>
           </div>
           {/* protection card */}
-          <div className="flex min-h-[300px] flex-col rounded-[1.6rem] bg-panel-2 p-6">
+          <div className="reveal lift flex min-h-[300px] flex-col rounded-[1.6rem] bg-panel-2 p-6">
             <div className="text-4xl font-semibold tracking-tight">3</div>
             <div className="mt-1 text-sm font-medium">{t("protect_title")}</div>
             <p className="mt-2 text-xs text-muted">{t("protect_sub")}</p>
@@ -192,7 +192,7 @@ export default async function Home() {
             ["KBZPay", t("s_pay")],
           ] as [React.ReactNode, string][]
         ).map(([big, small]) => (
-          <div key={small}>
+          <div key={small} className="reveal">
             <div className="text-3xl font-semibold tracking-tight sm:text-4xl">{big}</div>
             <div className="mt-1.5 text-xs text-muted">{small}</div>
           </div>
@@ -222,7 +222,7 @@ export default async function Home() {
                 ["⛔", "trust_6", "trust_6d"],
               ] as const
             ).map(([icon, title, desc], i) => (
-              <li key={title} className="rounded-[1.4rem] bg-white/[.06] p-5 ring-1 ring-white/10">
+              <li key={title} className="reveal rounded-[1.4rem] bg-white/[.06] p-5 ring-1 ring-white/10">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl">{icon}</span>
                   <span className="font-mono text-xs text-white/35">0{i + 1}</span>

@@ -4,6 +4,7 @@ import { getT } from "@/lib/i18n";
 import { PLATFORMS, PLATFORM_LABEL, type Platform } from "@/lib/config";
 import { CampaignCard, Empty, SampleNote } from "../components/ui";
 import { SAMPLE_CAMPAIGNS } from "@/lib/campaign-sample";
+import { SwapFade } from "../components/client";
 
 export const dynamic = "force-dynamic";
 
@@ -45,10 +46,19 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
     const qs = q.toString();
     return `/campaigns${qs ? `?${qs}` : ""}`;
   };
-  const chip = (active: boolean) =>
-    `whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs transition ${
-      active ? "bg-fg text-white" : "border border-line text-muted hover:border-lime/50 hover:text-fg"
-    }`;
+  // active chip's fill is a named view-transition element, so it glides between options
+  const chip = (href: string, active: boolean, vt: string, label: string) => (
+    <Link
+      key={href}
+      href={href}
+      className={`relative isolate whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs transition-colors duration-150 ${
+        active ? "border border-transparent text-white" : "border border-line text-muted hover:border-lime/50 hover:text-fg"
+      }`}
+    >
+      {active && <span aria-hidden className="absolute -inset-px -z-10 rounded-full bg-fg" style={{ viewTransitionName: vt }} />}
+      {label}
+    </Link>
+  );
   const sortLabel: Record<Sort, string> = {
     budget: t("sort_budget"),
     rate: t("sort_rate"),
@@ -73,32 +83,24 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
         <div className="mb-6 space-y-3">
           <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4">
             <span className="shrink-0 text-xs text-muted">{t("sort_by")}</span>
-            {SORTS.map((s) => (
-              <Link key={s} href={href({ sort: s })} className={chip(s === sort)}>
-                {sortLabel[s]}
-              </Link>
-            ))}
+            {SORTS.map((s) => chip(href({ sort: s }), s === sort, "sort-pill", sortLabel[s]))}
           </div>
           <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4">
             <span className="shrink-0 text-xs text-muted">{t("platform")}</span>
-            <Link href={href({ p: undefined })} className={chip(!platform)}>
-              {t("all_platforms")}
-            </Link>
-            {PLATFORMS.map((p) => (
-              <Link key={p} href={href({ p })} className={chip(p === platform)}>
-                {PLATFORM_LABEL[p]}
-              </Link>
-            ))}
+            {chip(href({ p: undefined }), !platform, "plat-pill", t("all_platforms"))}
+            {PLATFORMS.map((p) => chip(href({ p }), p === platform, "plat-pill", PLATFORM_LABEL[p]))}
           </div>
         </div>
       )}
 
       {list.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((c) => (
-            <CampaignCard key={c.id} c={c} t={t} />
-          ))}
-        </div>
+        <SwapFade k={`${sort}-${platform ?? "all"}`}>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {list.map((c) => (
+              <CampaignCard key={c.id} c={c} t={t} />
+            ))}
+          </div>
+        </SwapFade>
       ) : (
         <Empty>
           {all.length ? (

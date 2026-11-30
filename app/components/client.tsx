@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, ViewTransition } from "react";
 import { useFormStatus } from "react-dom";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -124,30 +124,69 @@ export function CopyCode({ code }: { code: string }) {
   );
 }
 
-/** Header nav with the current section highlighted. `mobile` = the scrollable row under the header. */
+/**
+ * Header nav with the current section highlighted. The active pill is a named view-transition element, so it
+ * glides to the new tab; the page slides in the direction of travel (tab to the right = forward).
+ * `mobile` = the scrollable row under the header.
+ */
 export function NavLinks({ items, mobile = false }: { items: [string, string][]; mobile?: boolean }) {
   const path = usePathname();
   const isActive = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
+  const current = items.findIndex(([href]) => isActive(href));
   return (
     <>
-      {items.map(([href, label]) => {
-        const active = isActive(href);
+      {items.map(([href, label], i) => {
+        const active = i === current;
+        const dir = current < 0 || i === current ? [] : [i > current ? "nav-forward" : "nav-back"];
         return (
           <Link
             key={href}
             href={href}
+            transitionTypes={dir}
             aria-current={active ? "page" : undefined}
-            className={`whitespace-nowrap rounded-full px-3 ${mobile ? "py-1" : "py-1.5"} transition-colors duration-150 ${
-              active
-                ? "bg-[var(--hdr-hover)] font-medium text-[var(--hdr-fg)]"
-                : "text-[var(--hdr-muted)] hover:bg-[var(--hdr-hover)] hover:text-[var(--hdr-fg)]"
+            className={`relative isolate whitespace-nowrap rounded-full px-3 ${mobile ? "py-1" : "py-1.5"} transition-colors duration-150 ${
+              active ? "font-medium text-[var(--hdr-fg)]" : "text-[var(--hdr-muted)] hover:bg-[var(--hdr-hover)] hover:text-[var(--hdr-fg)]"
             }`}
           >
+            {active && (
+              <span
+                aria-hidden
+                className="absolute inset-0 -z-10 rounded-full bg-[var(--hdr-hover)] ring-1 ring-[var(--hdr-line)]"
+                style={{ viewTransitionName: mobile ? "nav-pill-m" : "nav-pill" }}
+              />
+            )}
             {label}
           </Link>
         );
       })}
     </>
+  );
+}
+
+/**
+ * Wraps each page: on a route change the old page fades/slides out and the new one in (direction from the
+ * nav's transition types; plain links get a soft fade-up). Same-route updates (forms, filters) don't animate here.
+ */
+export function PageTransition({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
+  return (
+    <ViewTransition
+      key={path}
+      enter={{ "nav-forward": "slide-fwd", "nav-back": "slide-back", default: "page-in" }}
+      exit={{ "nav-forward": "slide-fwd", "nav-back": "slide-back", default: "page-out" }}
+      default="none"
+    >
+      <div>{children}</div>
+    </ViewTransition>
+  );
+}
+
+/** Crossfade for content that swaps within one route (tab/filter changes keyed by a search param). */
+export function SwapFade({ k, children }: { k: string; children: React.ReactNode }) {
+  return (
+    <ViewTransition key={k} enter="swap-in" exit="swap-out" default="none">
+      <div>{children}</div>
+    </ViewTransition>
   );
 }
 
@@ -163,7 +202,7 @@ export function HeaderFrame({ children }: { children: React.ReactNode }) {
           ? "absolute inset-x-0 top-0 z-30 [--hdr-fg:#fff] [--hdr-muted:rgba(255,255,255,.72)] [--hdr-line:rgba(255,255,255,.28)] [--hdr-hover:rgba(255,255,255,.12)]"
           : "sticky top-0 z-30 border-b border-line bg-white/85 backdrop-blur [--hdr-fg:var(--fg)] [--hdr-muted:var(--muted)] [--hdr-line:var(--line)] [--hdr-hover:var(--panel-2)]"
       }
-      style={{ color: "var(--hdr-fg)" }}
+      style={{ color: "var(--hdr-fg)", viewTransitionName: "site-header" }}
     >
       {children}
     </header>

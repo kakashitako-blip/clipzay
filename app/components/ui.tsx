@@ -113,7 +113,7 @@ export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
     </>
   );
   return (
-    <Link href={`/campaigns/${c.id}`} className="card group flex flex-col gap-3 p-5 transition hover:border-lime/50">
+    <Link href={`/campaigns/${c.id}`} className="reveal card group flex flex-col gap-3 p-5 hover:border-lime/50">
       {body}
     </Link>
   );

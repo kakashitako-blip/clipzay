@@ -18,7 +18,7 @@ function Steps({ title, keys, href, cta, t }: { title: string; keys: Key[]; href
       <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
       <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {keys.map((k, i) => (
-          <li key={k} className="card flex flex-col gap-4 p-5">
+          <li key={k} className="reveal lift card flex flex-col gap-4 p-5">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-lime/10 font-mono text-sm font-medium text-lime">{i + 1}</span>
             <p className="text-sm leading-relaxed">{t(k)}</p>
           </li>
@@ -84,7 +84,7 @@ export default async function HowItWorks() {
           <h2 className="mt-4 max-w-2xl text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl">{t("hw_trust")}</h2>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {([1, 2, 3, 4, 5, 6] as const).map((n) => (
-              <div key={n} className="rounded-[1.4rem] bg-white/[0.05] p-6 ring-1 ring-white/10">
+              <div key={n} className="reveal rounded-[1.4rem] bg-white/[0.05] p-6 ring-1 ring-white/10">
                 <div className="font-mono text-xs text-sky">0{n}</div>
                 <div className="mt-3 font-semibold">{t(`trust_${n}` as Key)}</div>
                 <p className="mt-2 text-[13px] leading-relaxed text-white/60">{t(`trust_${n}d` as Key)}</p>
