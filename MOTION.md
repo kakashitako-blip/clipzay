@@ -47,7 +47,9 @@ Feeling: **premium**. Calm confidence, expensive restraint. Never a scam ad.
   - Section title 30 → 48 px.
   - Body 15 px / 1.6 (Burmese 1.75).
   - Eyebrow pill 10 px, caps, +12% tracking.
-- **Video text sizes (1080×1920):** ASK ME. Proposed: headline 96–120 px, captions 64–80 px.
+- **Video text sizes (1080×1920), decided 2026-11-30:**
+  - Headline 110 px, Geist Bold or Noto Sans Myanmar Bold.
+  - Captions 72 px, at most 2 lines, inside the safe area.
 
 ## 3. Timing (in, hold, out)
 
@@ -65,10 +67,15 @@ Feeling: **premium**. Calm confidence, expensive restraint. Never a scam ad.
 - State changes 150–300 ms. Full-screen colour washes 400–800 ms.
 - Ambient drift 8–20 s. The 22 s hero sits just above that range, which is fine for "barely noticeable".
 
-**Video holds, caption on/off timing and cut rhythm:** ASK ME.
+**Captions, decided 2026-11-30 ("calm"):**
+- Each phrase appears as one block: fade-up 300 ms `cubic-bezier(.16,1,.3,1)`, rising 12 px.
+- Hold at least 1.2 s, exit as a 150 ms fade.
+- No word-by-word karaoke highlighting. The one key word or number may sit in a Shal Blue box.
+
+**Cut rhythm:** not set. Default to cutting on phrase ends, with shots no shorter than 1.5 s, and ask if a piece needs faster.
 
 ## 4. How things move
-- **Frame rate:** ASK ME (30 vs 60 fps for promos).
+- **Frame rate:** 30 fps for all promos and social video (decided 2026-11-30).
 - Movement is smooth and slow-settling: cards slide and tilt into a fanned stack (look A/B carousel), never bounce or overshoot.
 - **Depth comes from:**
   - soft shadows (`0 18px 50px -18px rgba(13,22,48,.55)`)
@@ -77,8 +84,10 @@ Feeling: **premium**. Calm confidence, expensive restraint. Never a scam ad.
 - **Handmade feel:** none in the frames. It is precise digital, not hand-drawn.
 
 ## 5. Texture and finish
-- Flat, clean surfaces. No grain is visible in the frames.
-- color-motion recommends 3–5% grain on dark gradients to stop banding. ASK ME before adding it.
+- Flat, clean surfaces.
+- **Grain, decided 2026-11-30:** 4% fine noise on dark grounds only (looks A and C, end cards). It stops gradient banding.
+  - Never on white or Mist grounds, never on text plates.
+  - The website's dark sections don't have it yet.
 - Glass only in look C (translucent tint + hairline ring). Everything else is opaque.
 - **Corners:**
   - pills 999 px

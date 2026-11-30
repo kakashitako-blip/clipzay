@@ -661,7 +661,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
         <ul>
           <li><b>Font:</b> Geist ExtraBold for English, Noto Sans Myanmar Bold for Burmese. In CapCut, pick the closest bold sans and stay with it.</li>
           <li><b>Box:</b> white box, navy text, 0.3 em radius. Key word or number gets a Shal Blue box with white text.</li>
-          <li><b>Size:</b> 64–80 px tall on 1080 width. Two lines at most, 3–5 words a line.</li>
+          <li><b>Size:</b> captions 72 px, headlines 110 px on 1080 width. Two lines at most, 3–5 words a line.</li>
+          <li><b>Timing:</b> whole phrase fades up in 300 ms, holds at least 1.2 s, leaves in 150 ms. No word-by-word karaoke.</li>
           <li><b>Position:</b> middle third of the frame, never under the TikTok caption.</li>
         </ul>
         <span class="lbl" style="margin-top:.6rem">Watermark &amp; end card</span>
@@ -765,14 +766,15 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
       <div class="box"><span class="lbl">Press · 80 ms</span><div class="ui-demo"><button class="btn b-primary" type="button">Press me</button></div><p>Buttons scale to 0.97 on tap (site). Money counts up on first view.</p></div>
     </div>
     <div class="box" style="margin-top:1rem">
-      <span class="lbl">Still open for video</span>
-      <ul>
-        <li>Frame rate for promos: 30 or 60 fps <span class="askme">ASK ME</span></li>
-        <li>Caption in / hold / out timing and cut rhythm <span class="askme">ASK ME</span></li>
-        <li>Video text sizes (proposed: headline 96–120 px, captions 64–80 px on 1080 width) <span class="askme">ASK ME</span></li>
-        <li>3–5% grain on dark gradients to stop banding (not on the site today) <span class="askme">ASK ME</span></li>
-      </ul>
-      <p>Until these are answered, MOTION.md tells any AI to stop and ask rather than pick its own values.</p>
+      <span class="lbl">Video rules (decided 30 Nov 2026)</span>
+      <table class="tokens">
+        <tr><td>Frame rate</td><td>30 fps</td></tr>
+        <tr><td>Captions</td><td>one phrase per block · 300 ms fade-up · hold ≥ 1.2 s · 150 ms out</td></tr>
+        <tr><td>Word-by-word highlight</td><td>no</td></tr>
+        <tr><td>Headline / caption size (1080 × 1920)</td><td>110 px / 72 px</td></tr>
+        <tr><td>Grain</td><td>4% on dark grounds only</td></tr>
+        <tr><td>Cut rhythm</td><td>on phrase ends, shots ≥ 1.5 s</td></tr>
+      </table>
     </div>
   </div>
 </section>

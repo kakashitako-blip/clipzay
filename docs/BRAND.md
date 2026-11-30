@@ -62,7 +62,7 @@ Export H.264 1080×1920 tagged Rec.709; judge in Chrome or on the phone, never Q
 
 ## Social & video (9:16, 1080×1920)
 - Safe area: 65 px left, 160 px right, 250 px top, 480 px bottom (TikTok UI covers right edge + bottom quarter).
-- Captions: Geist ExtraBold / Noto Sans Myanmar Bold, white box + navy text (0.3 em radius); key word/number in Shal Blue box with white text; 64–80 px, ≤2 lines, middle third.
+- Captions: Geist ExtraBold / Noto Sans Myanmar Bold, white box + navy text (0.3 em radius); key word/number in Shal Blue box with white text; 72 px (headlines 110 px), ≤2 lines, middle third.
 - Watermark: white mark + "ShalClip", top-left in safe area, 70% opacity.
 - End card 1.5 s: Night ground, centred lockup, URL in Geist Mono.
 - Post/cover: Mist ground, navy headline with one serif-italic blue word, rate in a navy pill.
@@ -82,4 +82,8 @@ Burmese first, spoken style, short sentences, exact numbers, say why + what next
 - From the site: card moves 500 ms `cubic-bezier(.2,.8,.2,1)`, hovers 150 ms, press scale 0.97 / 80 ms, hero drift 22 s.
 - color-motion defaults: enters ease-out `cubic-bezier(.16,1,.3,1)`, state changes 150–300 ms, colour washes 400–800 ms.
 - No bounce or overshoot. Respect reduced motion.
-- Still open (ASK ME in MOTION.md): video frame rate, caption timing, video text sizes, grain.
+- Video (decided 2026-11-30):
+  - 30 fps.
+  - Calm captions: one phrase per block, 300 ms fade-up, hold ≥1.2 s, 150 ms out, no word-by-word.
+  - Headline 110 px, captions 72 px on 1080×1920.
+  - 4% grain on dark grounds only.
