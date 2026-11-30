@@ -8,6 +8,7 @@ import { ClipCarousel, type CarouselClip } from "./components/carousel";
 import { LeaderRow } from "./components/leaderboard";
 import { CountUp } from "./components/countup";
 import { SAMPLE_LEADERS } from "@/lib/leaderboard-sample";
+import { SAMPLE_CAMPAIGNS } from "@/lib/campaign-sample";
 
 export const dynamic = "force-dynamic";
 
@@ -28,15 +29,19 @@ export default async function Home() {
   expireCampaigns();
   const { t, lang } = await getT();
   const s = platformStats();
-  const campaigns = listActiveCampaigns();
+  const liveCampaigns = listActiveCampaigns();
+  // before launch: labelled, non-joinable example campaigns (same as /campaigns)
+  const cSample = liveCampaigns.length === 0;
+  const campaigns = cSample ? SAMPLE_CAMPAIGNS : liveCampaigns;
   const realLeaders = leaderboard("month", 5);
   // before launch: same labelled example as /leaderboard
   const lbSample = realLeaders.length === 0;
   const leaders = lbSample ? SAMPLE_LEADERS.slice(0, 5) : realLeaders;
   const lbLabels = { trusted: t("lb_trusted"), fresh: t("lb_new"), trustedHint: t("lb_trusted_hint"), freshHint: t("lb_new_hint") };
-  const avgRate = campaigns.length
-    ? Math.round(campaigns.reduce((a, c) => a + c.rate_per_1k, 0) / campaigns.length)
-    : 1500;
+  // real campaigns only; before launch show the planned launch rate (≤ 1,000 Ks per 1K views)
+  const avgRate = liveCampaigns.length
+    ? Math.round(liveCampaigns.reduce((a, c) => a + c.rate_per_1k, 0) / liveCampaigns.length)
+    : 1000;
   const featured = await featuredClips();
   const clips: CarouselClip[] = featured.map((f) => ({
     id: f.id,
@@ -234,9 +239,15 @@ export default async function Home() {
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className="eyebrow">{t("live_campaigns")}</span>
-            <div className="mt-3 text-sm text-muted">
-              {s.live} · {mmk(s.earned)} {t("stat_paid").toLowerCase()} · {compact(s.views)} {t("views")}
-            </div>
+            {cSample ? (
+              <div className="mt-3">
+                <span className="pill border-warn/40 bg-warn/10 text-warn">{t("lb_sample_badge")}</span>
+              </div>
+            ) : (
+              <div className="mt-3 text-sm text-muted">
+                {s.live} · {mmk(s.earned)} {t("stat_paid").toLowerCase()} · {compact(s.views)} {t("views")}
+              </div>
+            )}
           </div>
           <Link href="/campaigns" className="text-sm font-medium hover:underline">
             {t("view_all")} →

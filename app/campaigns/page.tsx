@@ -2,7 +2,8 @@ import Link from "next/link";
 import { expireCampaigns, listActiveCampaigns, type Campaign } from "@/lib/db";
 import { getT } from "@/lib/i18n";
 import { PLATFORMS, PLATFORM_LABEL, type Platform } from "@/lib/config";
-import { CampaignCard, Empty } from "../components/ui";
+import { CampaignCard, Empty, SampleNote } from "../components/ui";
+import { SAMPLE_CAMPAIGNS } from "@/lib/campaign-sample";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,10 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
   const platform = PLATFORMS.includes(sp.p as Platform) ? (sp.p as Platform) : null;
   const { t } = await getT();
 
-  const all = listActiveCampaigns();
+  const live = listActiveCampaigns();
+  // before launch: labelled, non-joinable examples so people see what campaigns will look like
+  const sample = live.length === 0;
+  const all = sample ? SAMPLE_CAMPAIGNS : live;
   const list = all
     .filter((c) => !platform || c.platforms.split(",").includes(platform))
     .sort(SORTERS[sort]);
@@ -62,6 +66,8 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
           </span>
         )}
       </div>
+
+      {sample && <SampleNote t={t} text={t("cs_note")} />}
 
       {all.length > 0 && (
         <div className="mb-6 space-y-3">

@@ -80,11 +80,15 @@ export function Budget({ c, t }: { c: Campaign; t: T }) {
 }
 
 export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
-  return (
-    <Link href={`/campaigns/${c.id}`} className="card group flex flex-col gap-3 p-5 transition hover:border-lime/50">
+  const sample = c.id < 0; // launch-preview example (lib/campaign-sample.ts): labelled, not joinable
+  const body = (
+    <>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="text-xs text-muted">{c.brand_name}</div>
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+            {c.brand_name}
+            {sample && <span className="pill border-warn/40 bg-warn/10 py-0 text-[10px] text-warn">{t("ex_label")}</span>}
+          </div>
           <h3 className="mt-0.5 font-bold leading-snug group-hover:text-lime">{c.title}</h3>
         </div>
         <div className="shrink-0 text-right">
@@ -106,7 +110,24 @@ export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
           )}
         </div>
       </div>
+    </>
+  );
+  return sample ? (
+    <div className="card flex flex-col gap-3 p-5">{body}</div>
+  ) : (
+    <Link href={`/campaigns/${c.id}`} className="card group flex flex-col gap-3 p-5 transition hover:border-lime/50">
+      {body}
     </Link>
+  );
+}
+
+/** Banner above launch-preview content: says plainly that it's an example. */
+export function SampleNote({ t, text }: { t: T; text: string }) {
+  return (
+    <div className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl border border-warn/30 bg-warn/[0.06] px-4 py-3 text-sm">
+      <span className="pill border-warn/40 bg-white text-warn">{t("lb_sample_badge")}</span>
+      <span className="text-fg/80">{text}</span>
+    </div>
   );
 }
 
