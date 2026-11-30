@@ -2,7 +2,7 @@ import type { Leader } from "./db";
 
 /**
  * Launch-preview rows shown ONLY while the real leaderboard is empty, always under an "Example" label.
- * Fictional names, no handles or avatars (so nobody's real account is implied).
+ * Fictional names, no handles. Avatars are AI-generated faces of people who do not exist (OpenArt, Nano Banana 2), never real people's photos.
  * Numbers follow the launch economics: ~1,000 Ks per 1K views, per-clip caps, new clippers capped until trusted.
  */
 const rows: [string, number, number, number, boolean][] = [
@@ -27,6 +27,6 @@ export const SAMPLE_LEADERS: Leader[] = rows.map(([display_name, clips, views, e
   views,
   earned,
   handle: null,
-  avatar_url: null,
+  avatar_url: `/sample-avatars/${i + 1}.webp`,
   trusted,
 }));

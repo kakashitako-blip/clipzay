@@ -7,6 +7,7 @@ import { CampaignCard, Em, Empty, Words } from "./components/ui";
 import { ClipCarousel, type CarouselClip } from "./components/carousel";
 import { LeaderRow } from "./components/leaderboard";
 import { CountUp } from "./components/countup";
+import { SAMPLE_LEADERS } from "@/lib/leaderboard-sample";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,11 @@ export default async function Home() {
   const { t, lang } = await getT();
   const s = platformStats();
   const campaigns = listActiveCampaigns();
-  const leaders = leaderboard("month", 5);
+  const realLeaders = leaderboard("month", 5);
+  // before launch: same labelled example as /leaderboard
+  const lbSample = realLeaders.length === 0;
+  const leaders = lbSample ? SAMPLE_LEADERS.slice(0, 5) : realLeaders;
+  const lbLabels = { trusted: t("lb_trusted"), fresh: t("lb_new"), trustedHint: t("lb_trusted_hint"), freshHint: t("lb_new_hint") };
   const avgRate = campaigns.length
     ? Math.round(campaigns.reduce((a, c) => a + c.rate_per_1k, 0) / campaigns.length)
     : 1500;
@@ -254,7 +259,10 @@ export default async function Home() {
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div>
               <span className="eyebrow">{t("lb_eyebrow")}</span>
-              <div className="mt-3 text-sm text-muted">{t("lb_month")}</div>
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">
+                {t("lb_month")}
+                {lbSample && <span className="pill border-warn/40 bg-warn/10 text-warn">{t("lb_sample_badge")}</span>}
+              </div>
             </div>
             <Link href="/leaderboard" className="text-sm font-medium hover:underline">
               {t("lb_see_all")} →
@@ -262,9 +270,10 @@ export default async function Home() {
           </div>
           <ol className="card divide-y divide-line overflow-hidden">
             {leaders.map((l, i) => (
-              <LeaderRow key={l.user_id} l={l} rank={i + 1} />
+              <LeaderRow key={l.user_id} l={l} rank={i + 1} labels={lbLabels} />
             ))}
           </ol>
+          {lbSample && <p className="mt-3 text-xs text-muted">{t("lb_sample_note")}</p>}
         </section>
       )}
 
