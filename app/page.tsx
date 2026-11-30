@@ -71,7 +71,7 @@ export default async function Home() {
         <div className="hero-drift absolute inset-0 grid grid-cols-3 opacity-60" aria-hidden>
           {heroCovers.map((id, i) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={`${id}-${i}`} src={`/api/thumb/${id}`} alt="" className="h-full w-full scale-110 object-cover blur-[18px]" />
+            <img key={`${id}-${i}`} src={`/api/thumb/${id}`} alt="" loading="lazy" decoding="async" className="h-full w-full scale-110 object-cover blur-[18px]" />
           ))}
         </div>
         <div
@@ -146,7 +146,7 @@ export default async function Home() {
           <div className="reveal lift relative min-h-[300px] overflow-hidden rounded-[1.6rem] bg-night">
             {featured[1] && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={`/api/thumb/${featured[1].id}`} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={`/api/thumb/${featured[1].id}`} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
             <span className="absolute left-1/2 top-4 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/25 px-5 py-2 text-sm font-medium text-white backdrop-blur-md">

@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   experimental: {
     // page / tab transitions via React <ViewTransition> (see app/components/client.tsx PageTransition)
     viewTransition: true,
+    // keep visited tabs in the client cache for 30 s so going back is instant (server actions still revalidate)
+    staleTimes: { dynamic: 30 },
     // payment / view-count screenshots are uploaded through server actions
     serverActions: { bodySizeLimit: "6mb" },
   },

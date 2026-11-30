@@ -4,7 +4,7 @@ import { compact, mmk } from "@/lib/config";
 export function Avatar({ l, size }: { l: Leader; size: string }) {
   return l.avatar_url ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={l.avatar_url} alt="" referrerPolicy="no-referrer" className={`${size} shrink-0 rounded-full object-cover`} />
+    <img src={l.avatar_url} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className={`${size} shrink-0 rounded-full object-cover`} />
   ) : (
     <span className={`${size} flex shrink-0 items-center justify-center rounded-full bg-lime font-semibold text-white`}>
       {l.display_name.trim().charAt(0).toUpperCase() || "?"}
