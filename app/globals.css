@@ -276,3 +276,9 @@ table.tbl td {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* demo dashboard preview (DEMO_MODE only): controls are disabled but should look live */
+.demo-inert :disabled {
+  opacity: 1;
+  cursor: default;
+}

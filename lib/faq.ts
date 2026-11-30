@@ -6,7 +6,7 @@ type QA = { q: string; a: string };
 export type FaqGroup = { id: string; title: string; items: QA[] };
 
 const ks = (n: number) => `${n.toLocaleString("en-US")} Ks`;
-const DAY_MY: Record<string, string> = {
+export const DAY_MY: Record<string, string> = {
   Monday: "တနင်္လာ",
   Tuesday: "အင်္ဂါ",
   Wednesday: "ဗုဒ္ဓဟူး",

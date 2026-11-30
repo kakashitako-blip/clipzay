@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { usePathname } from "next/navigation";
+import Link from "next/link";
 import type { FormState } from "../actions";
 
 type Action = (s: FormState, f: FormData) => Promise<FormState>;
@@ -120,6 +121,33 @@ export function CopyCode({ code }: { code: string }) {
     >
       {code} ⧉
     </button>
+  );
+}
+
+/** Header nav with the current section highlighted. `mobile` = the scrollable row under the header. */
+export function NavLinks({ items, mobile = false }: { items: [string, string][]; mobile?: boolean }) {
+  const path = usePathname();
+  const isActive = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
+  return (
+    <>
+      {items.map(([href, label]) => {
+        const active = isActive(href);
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={`whitespace-nowrap rounded-full px-3 ${mobile ? "py-1" : "py-1.5"} transition-colors duration-150 ${
+              active
+                ? "bg-[var(--hdr-hover)] font-medium text-[var(--hdr-fg)]"
+                : "text-[var(--hdr-muted)] hover:bg-[var(--hdr-hover)] hover:text-[var(--hdr-fg)]"
+            }`}
+          >
+            {label}
+          </Link>
+        );
+      })}
+    </>
   );
 }
 

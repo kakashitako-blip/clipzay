@@ -7,7 +7,7 @@ import { getT, type Key } from "@/lib/i18n";
 import { balance, listSocialAccounts } from "@/lib/db";
 import { DEMO_MODE, mmk } from "@/lib/config";
 import { setLangAction, signOutAction } from "./actions";
-import { AccountMenu, HeaderFrame, LangToggle } from "./components/client";
+import { AccountMenu, HeaderFrame, LangToggle, NavLinks } from "./components/client";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -44,10 +44,17 @@ function Logo() {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   const { lang, t } = await getT();
-  const nav: [string, string][] = [["/campaigns", t("campaigns")], ["/leaderboard", t("lb_title")], ["/help", t("help")]];
-  if (user) nav.push(["/dashboard", t("dashboard")]);
-  if (user?.role === "clipper") nav.push(["/dashboard/wallet", t("wallet")]);
-  if (user?.role === "admin") nav.push(["/admin", t("admin")]);
+  // Wallet / admin / profile live in the account menu; the top nav stays the public site map.
+  const nav: [string, string][] = [
+    ["/", t("home")],
+    ["/campaigns", t("campaigns")],
+    ["/leaderboard", t("lb_title")],
+    ["/how-it-works", t("nav_how")],
+    ["/brands", t("nav_brands")],
+    ["/help", t("help")],
+  ];
+  if (user) nav.push([user.role === "admin" ? "/admin" : "/dashboard", t(user.role === "admin" ? "admin" : "dashboard")]);
+  else if (DEMO_MODE) nav.push(["/demo/dashboard", t("dashboard")]);
 
   return (
     <html
@@ -60,18 +67,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/">
               <Logo />
             </Link>
-            <nav className="mx-auto hidden gap-1 text-[13px] lg:flex">
-              {nav.map(([href, label]) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="whitespace-nowrap rounded-full px-3 py-1.5 text-[var(--hdr-muted)] transition hover:bg-[var(--hdr-hover)] hover:text-[var(--hdr-fg)]"
-                >
-                  {label}
-                </Link>
-              ))}
+            <nav className="mx-auto hidden gap-0.5 text-[13px] xl:flex">
+              <NavLinks items={nav} />
             </nav>
-            <div className="ml-auto flex items-center gap-2 lg:ml-0">
+            <div className="ml-auto flex items-center gap-2 xl:ml-0">
               <LangToggle lang={lang} onSet={setLangAction} />
               {user ? (
                 <>
@@ -113,30 +112,52 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               )}
             </div>
           </div>
-          <nav className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2 text-[13px] lg:hidden">
-            {nav.map(([href, label]) => (
-              <Link key={href} href={href} className="whitespace-nowrap rounded-full px-3 py-1 text-[var(--hdr-muted)]">
-                {label}
-              </Link>
-            ))}
+          <nav className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2 text-[13px] xl:hidden">
+            <NavLinks items={nav} mobile />
           </nav>
         </HeaderFrame>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
-        <footer className="border-t border-line px-4 py-8 text-center text-xs text-muted">
-          <div className="mb-2">
-            <Logo />
+        <footer className="border-t border-line bg-panel-2/60 px-4 pb-8 pt-14 text-sm">
+          <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+            <div className="space-y-4">
+              <Link href="/">
+                <Logo />
+              </Link>
+              <p className="max-w-xs text-[13px] leading-relaxed text-muted">{t("ft_tagline")}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {["TikTok", "YouTube Shorts", "KBZPay", "WavePay"].map((x) => (
+                  <span key={x} className="pill border-line bg-white text-[10px] text-muted">
+                    {x}
+                  </span>
+                ))}
+              </div>
+            </div>
+            {(
+              [
+                [t("ft_product"), [["/campaigns", t("campaigns")], ["/leaderboard", t("lb_title")], ["/how-it-works", t("nav_how")], ["/brands", t("nav_brands")]]],
+                [t("ft_support"), [["/help", t("help")], ["/help#money", "FAQ"], ["/signup", t("signup")], ["/login", t("login")]]],
+                [t("ft_legal"), [["/terms", t("terms")], ["/privacy", t("privacy")]]],
+              ] as [string, [string, string][]][]
+            ).map(([head, links]) => (
+              <div key={head}>
+                <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">{head}</div>
+                <ul className="mt-4 space-y-2.5">
+                  {links.map(([href, label]) => (
+                    <li key={href}>
+                      <Link href={href} className="text-[13px] text-muted transition-colors hover:text-fg">
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
-          {t("footer")}
-          <div className="mt-3 flex justify-center gap-4">
-            <Link href="/help" className="hover:text-fg">
-              {t("help")}
-            </Link>
-            <Link href="/terms" className="hover:text-fg">
-              {t("terms")}
-            </Link>
-            <Link href="/privacy" className="hover:text-fg">
-              {t("privacy")}
-            </Link>
+          <div className="mx-auto mt-12 flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-xs text-muted">
+            <span>
+              © {new Date().getFullYear()} ShalClip. {t("ft_rights")}
+            </span>
+            <span>{t("ft_made")} 🇲🇲</span>
           </div>
         </footer>
       </body>
