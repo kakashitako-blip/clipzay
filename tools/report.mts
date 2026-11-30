@@ -1,6 +1,6 @@
 // Scores the fake-view experiment recordings with ShalClip's real risk rules.
 // usage (from the Mac):
-//   ssh root@161.97.124.27 cat /root/clipzay/data/watch.csv | node tools/report.mts
+//   ssh root@161.97.124.27 cat /srv/clipzay/data/watch.csv | node tools/report.mts
 import { readFileSync } from "node:fs";
 import { scoreRisk, RISK_THRESHOLD, type Snapshot } from "../lib/fraud.ts";
 

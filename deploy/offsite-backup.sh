@@ -10,12 +10,15 @@
 #   → clipzay.db + uploads/ ; stop clipzay, copy clipzay.db into data/ (delete the old -wal/-shm), start clipzay.
 set -e
 . /root/.shalclip-backup.env          # BACKUP_PASS, R2 remote is configured in rclone.conf as "r2"
-DIR=/root/clipzay/data
+export RCLONE_CONFIG=/root/.config/rclone/rclone.conf   # explicit: systemd runs this with the clipzay user's HOME
+DIR=/srv/clipzay/data
 DAY=$(date +%F)
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-node -e 'const {DatabaseSync}=require("node:sqlite");new DatabaseSync(process.argv[1]).exec(`VACUUM INTO '"'"'${process.argv[2]}'"'"'`)' "$DIR/clipzay.db" "$TMP/clipzay.db"
+# today's consistent snapshot from backup.sh (which runs as the clipzay user, so root never opens the live DB
+# and can't leave root-owned -wal/-shm files the app can't write)
+cp "$DIR/backups/clipzay-$DAY.db" "$TMP/clipzay.db"
 cp -r "$DIR/uploads" "$TMP/uploads"
 cp "$DIR"/watch.* "$TMP/" 2>/dev/null || true
 

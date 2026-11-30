@@ -4,7 +4,7 @@
 # Only pushes when the tunnel URL changed.
 set -e
 
-DIR=/root/clipzay-link
+DIR=/srv/clipzay-link
 export GIT_SSH_COMMAND="ssh -i /root/.ssh/clipzay_pages -o IdentitiesOnly=yes"
 REPO=git@github.com:kakashitako-blip/clipzay.git
 

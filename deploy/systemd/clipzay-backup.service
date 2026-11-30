@@ -1,0 +1,12 @@
+[Unit]
+Description=ShalClip daily DB backup (local snapshot + encrypted off-site copy to R2)
+OnFailure=clipzay-alert@%n.service
+
+[Service]
+Type=oneshot
+User=clipzay
+Group=clipzay
+# snapshot as the app user (never leaves root-owned -wal/-shm files)...
+ExecStart=/bin/sh /srv/clipzay/deploy/backup.sh
+# ...then "+" = run as root: needs the R2 credentials and backup passphrase in /root
+ExecStart=+/bin/sh /srv/clipzay/deploy/offsite-backup.sh

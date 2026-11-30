@@ -1,0 +1,15 @@
+[Unit]
+Description=ShalClip fake-view experiment recorder (reads public TikTok pages)
+
+[Service]
+Type=oneshot
+User=clipzay
+Group=clipzay
+WorkingDirectory=/srv/clipzay
+Environment=DATA_DIR=/srv/clipzay/data
+ExecStart=/usr/bin/node /srv/clipzay/tools/watch.mjs
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/clipzay/data
+ProtectHome=yes
+PrivateTmp=yes

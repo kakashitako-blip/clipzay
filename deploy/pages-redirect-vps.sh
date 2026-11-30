@@ -3,7 +3,7 @@
 # (keeps path, query and hash, so old shared links and deep links still land on the right page).
 # Replaces the old quick-tunnel forwarder (update-link-vps.sh / clipzay-link.timer), retired 2026-11-29.
 set -e
-DIR=/root/clipzay-link
+DIR=/srv/clipzay-link
 export GIT_SSH_COMMAND="ssh -i /root/.ssh/clipzay_pages -o IdentitiesOnly=yes"
 cd "$DIR"
 git fetch -q origin gh-pages && git reset -q --hard origin/gh-pages

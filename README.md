@@ -72,7 +72,13 @@ screenshots) + watch files → one AES-256 encrypted archive → Cloudflare R2 b
 is `BACKUP_PASS` in `/root/.shalclip-backup.env` **and** in the local gitignored `ADMIN_LOGIN.txt` — without it the
 archives can't be opened. Restore steps are in the header of `deploy/offsite-backup.sh` (restore tested 2026-11-29).
 
-Redeploy: `rsync` the source (excluding node_modules/.next/data/.env*), then `npm ci && npm run build && systemctl restart clipzay`.
+The app lives in `/srv/clipzay` and runs as the unprivileged `clipzay` user (since 2026-11-30): code is root-owned and
+read-only to it; only `data/` and `.next/cache` are writable (systemd `ProtectSystem=strict`). The env file is root:clipzay 640
+(the app sees those values in its environment anyway). A failed backup sends a Telegram alert (`deploy/alert.sh`, settings in
+`/root/.clipzay-alert.env`).
+
+Redeploy: `deploy/deploy.sh` (rsync the source excluding node_modules/.next/data/.env*, then on the VPS
+`npm ci && npm run build`, fix ownership, `systemctl restart clipzay`).
 
 ## TikTok login (official Login Kit)
 
@@ -93,7 +99,7 @@ works right away for listed test accounts; public use needs TikTok's app review.
 `data/watch.txt`. Score the recordings with the real rules:
 
 ```bash
-ssh root@161.97.124.27 cat /root/clipzay/data/watch.csv | node tools/report.mts
+ssh root@161.97.124.27 cat /srv/clipzay/data/watch.csv | node tools/report.mts
 ```
 
 Stop it: `systemctl disable --now clipzay-watch.timer`.

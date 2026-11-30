@@ -1,0 +1,6 @@
+[Unit]
+Description=Telegram alert: %i failed
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /srv/clipzay/deploy/alert.sh %i

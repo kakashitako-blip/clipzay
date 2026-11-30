@@ -1,0 +1,33 @@
+[Unit]
+Description=ShalClip (Next.js) on 127.0.0.1:3030
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=clipzay
+Group=clipzay
+WorkingDirectory=/srv/clipzay
+# root:clipzay 640 — Next also reads it itself at startup (the values are in process.env either way)
+EnvironmentFile=/srv/clipzay/.env.production.local
+Environment=HOME=/srv/clipzay/data
+ExecStart=/srv/clipzay/node_modules/.bin/next start -p 3030 -H 127.0.0.1
+Restart=always
+RestartSec=5
+UMask=0077
+# sandbox: the app can only write its data and Next's cache
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/clipzay/data /srv/clipzay/.next/cache
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

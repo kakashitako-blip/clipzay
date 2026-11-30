@@ -2,7 +2,7 @@
 
 Before ShalClip opens to the public:
 
-1. **Turn off demo mode.** Remove `DEMO_MODE=1` from `/root/clipzay/.env.production.local` on the VPS, then `systemctl restart clipzay`.
+1. **Turn off demo mode.** Remove `DEMO_MODE=1` from `/srv/clipzay/.env.production.local` on the VPS, then `systemctl restart clipzay`.
    - While it's on, the example campaigns and clippers show with no "Example" label, and the site is noindex.
    - Check afterwards: view the page source and confirm `<meta name="robots" content="noindex…">` is gone.
 2. **Decide what happens to the examples** (`lib/campaign-sample.ts`, `lib/leaderboard-sample.ts`, `public/sample-avatars/`).
