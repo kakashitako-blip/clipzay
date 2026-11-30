@@ -195,18 +195,63 @@ export function SwapFade({ k, children }: { k: string; children: React.ReactNode
 export function HeaderFrame({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const overHero = path === "/";
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    // boolean state: React skips re-renders while the value doesn't change, so no rAF throttle needed
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [path]);
+  // Homepage: transparent over the hero, then a white bar once you scroll. Other pages: white bar, shadow when scrolled.
+  const transparent = overHero && !scrolled;
   return (
     <header
-      className={
-        overHero
-          ? "absolute inset-x-0 top-0 z-30 [--hdr-fg:#fff] [--hdr-muted:rgba(255,255,255,.72)] [--hdr-line:rgba(255,255,255,.28)] [--hdr-hover:rgba(255,255,255,.12)]"
-          : "sticky top-0 z-30 border-b border-line bg-white/85 backdrop-blur [--hdr-fg:var(--fg)] [--hdr-muted:var(--muted)] [--hdr-line:var(--line)] [--hdr-hover:var(--panel-2)]"
-      }
+      className={`${overHero ? "fixed" : "sticky"} inset-x-0 top-0 z-30 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-out ${
+        transparent
+          ? "border-transparent bg-transparent [--hdr-fg:#fff] [--hdr-muted:rgba(255,255,255,.72)] [--hdr-line:rgba(255,255,255,.28)] [--hdr-hover:rgba(255,255,255,.12)]"
+          : `border-line bg-white/85 backdrop-blur-md [--hdr-fg:var(--fg)] [--hdr-muted:var(--muted)] [--hdr-line:var(--line)] [--hdr-hover:var(--panel-2)] ${
+              scrolled ? "shadow-[0_8px_30px_-18px_rgba(13,22,48,0.35)]" : ""
+            }`
+      }`}
       style={{ color: "var(--hdr-fg)", viewTransitionName: "site-header" }}
     >
       {children}
+      {/* thin scroll-progress line (CSS scroll-driven; hidden where unsupported) */}
+      <span aria-hidden className="scroll-progress" />
     </header>
   );
+}
+
+/**
+ * Scroll-reveal fallback for browsers without CSS scroll-driven animations (older Safari/Firefox):
+ * elements below the fold start hidden and rise in when they enter the viewport. Content above the
+ * fold, no-JS visitors and reduced-motion users always see everything.
+ */
+export function ScrollReveal() {
+  const path = usePathname();
+  useEffect(() => {
+    if (CSS.supports("animation-timeline: view()") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const els = [...document.querySelectorAll<HTMLElement>(".reveal")].filter((el) => el.getBoundingClientRect().top > window.innerHeight * 0.92);
+    els.forEach((el) => {
+      const i = [...(el.parentElement?.children ?? [])].indexOf(el);
+      el.style.transitionDelay = `${(i % 4) * 70}ms`;
+      el.classList.add("io-hidden");
+    });
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.remove("io-hidden");
+          io.unobserve(e.target);
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [path]);
+  return null;
 }
 
 // Avatar + name button in the header. Opens a small menu showing who is logged in, with profile/account links and log out.

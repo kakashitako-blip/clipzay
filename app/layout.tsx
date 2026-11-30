@@ -7,7 +7,7 @@ import { getT, type Key } from "@/lib/i18n";
 import { balance, listSocialAccounts } from "@/lib/db";
 import { DEMO_MODE, mmk } from "@/lib/config";
 import { setLangAction, signOutAction } from "./actions";
-import { AccountMenu, HeaderFrame, LangToggle, NavLinks, PageTransition } from "./components/client";
+import { AccountMenu, HeaderFrame, LangToggle, NavLinks, PageTransition, ScrollReveal } from "./components/client";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -118,6 +118,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </HeaderFrame>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
           <PageTransition>{children}</PageTransition>
+          <ScrollReveal />
         </main>
         <footer className="border-t border-line bg-panel-2/60 px-4 pb-8 pt-14 text-sm">
           <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">

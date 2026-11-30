@@ -81,7 +81,7 @@ export default async function Home() {
               "radial-gradient(70% 55% at 50% 0%, rgba(47,98,255,.45), transparent 70%), linear-gradient(180deg, rgba(11,18,38,.35) 0%, rgba(11,18,38,.55) 55%, rgba(11,18,38,.95) 100%)",
           }}
         />
-        <div className="relative mx-auto flex min-h-[600px] max-w-4xl flex-col items-center justify-center px-5 pb-20 pt-32 text-center sm:min-h-[680px]">
+        <div className="hero-parallax relative mx-auto flex min-h-[600px] max-w-4xl flex-col items-center justify-center px-5 pb-20 pt-32 text-center sm:min-h-[680px]">
           <span className="rise rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-white/85 backdrop-blur">
             🇲🇲 Myanmar · TikTok · YouTube Shorts
           </span>

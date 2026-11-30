@@ -444,3 +444,82 @@ a:hover > .arr {
     transform: none;
   }
 }
+
+/* ───────────── Scroll motion ───────────── */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px; /* anchors land below the sticky header */
+}
+/* fallback reveal (components/client.tsx ScrollReveal) for browsers without scroll-driven animations */
+.reveal.io-hidden {
+  opacity: 0;
+  translate: 0 22px;
+}
+.reveal {
+  /* keeps the hover-lift transitions (a.card / .lift) alongside the fallback reveal */
+  transition:
+    opacity 600ms var(--ease-out),
+    translate 700ms var(--ease-out),
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+.scroll-progress {
+  display: none;
+}
+@supports (animation-timeline: view()) {
+  /* stagger: later cards in a row start a beat later */
+  .reveal:nth-child(4n + 2) {
+    animation-range: entry 4% entry 60%;
+  }
+  .reveal:nth-child(4n + 3) {
+    animation-range: entry 8% entry 65%;
+  }
+  .reveal:nth-child(4n + 4) {
+    animation-range: entry 12% entry 70%;
+  }
+  /* hero copy drifts up and fades as you scroll past it */
+  @keyframes hero-out {
+    to {
+      opacity: 0.1;
+      translate: 0 -70px;
+    }
+  }
+  .hero-parallax {
+    animation: hero-out linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 560px;
+  }
+  /* reading progress under the header */
+  @keyframes progress-grow {
+    from {
+      scale: 0 1;
+    }
+  }
+  .scroll-progress {
+    display: block;
+    position: absolute;
+    inset: auto 0 -1px 0;
+    height: 2px;
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg in oklch, var(--lime), var(--violet));
+    animation: progress-grow linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal.io-hidden {
+    opacity: 1;
+    translate: none;
+  }
+  .hero-parallax,
+  .scroll-progress {
+    animation: none !important;
+  }
+  .scroll-progress {
+    display: none;
+  }
+}
