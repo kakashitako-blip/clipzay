@@ -9,8 +9,8 @@ ssh "$HOST" "set -e; cd $APP
   chown -R root:root $APP --from=501 2>/dev/null || true   # rsync keeps the Mac uid
   H=\$(sha256sum package-lock.json | cut -c1-64)   # reinstall only when the lockfile changed
   if [ \"\$H\" != \"\$(cat node_modules/.lockhash 2>/dev/null)\" ]; then npm ci --no-audit --no-fund 2>&1 | tail -1; echo \$H > node_modules/.lockhash; fi
-  npm run build 2>&1 | grep -E 'Compiled|rror' || true
-  test -f .next/BUILD_ID
+  npm run build > /tmp/clipzay-build.log 2>&1 || { tail -25 /tmp/clipzay-build.log; exit 1; }
+  grep -m1 Compiled /tmp/clipzay-build.log
   mkdir -p .next/cache && chown -R clipzay:clipzay .next/cache data
   chmod 700 data; chown root:clipzay .env.production.local; chmod 640 .env.production.local
   systemctl restart clipzay && sleep 3 && systemctl is-active clipzay
