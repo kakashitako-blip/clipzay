@@ -9,7 +9,7 @@
   --panel-2: #f3f5fa;
   --line: #e4e7ef;
   --fg: #0d1630; /* navy ink */
-  --muted: #6a7290;
+  --muted: #626a88; /* oklch(.53 .048 273): ≥4.5:1 on white AND on panel-2 (old #6a7290 was 4.35 on panel-2) */
   --lime: #2f62ff; /* brand accent (electric blue) */
   --violet: #7b5cff;
   --rose: #e2335f;
@@ -48,6 +48,15 @@ body {
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.01em;
+}
+/* Burmese highlight words: never italic (see <Em> in components/ui.tsx) */
+.em-my {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--lime);
+}
+.em-my-dark {
+  color: #8fa9ff; /* oklch(.75 .128 270): Shal Blue lifted for dark grounds, 8.2:1 on Night */
 }
 
 .card {
@@ -155,7 +164,7 @@ body {
 .bar > span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--lime), var(--violet));
+  background: linear-gradient(90deg in oklch, var(--lime), var(--violet));
 }
 table.tbl {
   width: 100%;

@@ -5,6 +5,12 @@ import type { Key } from "@/lib/i18n";
 
 type T = (k: Key) => string;
 
+/** Headline highlight. English → serif italic; Burmese → brand-blue bold (the serif has no Myanmar glyphs and fake italics break the script). See docs/BRAND.md. */
+export function Em({ children, dark = false }: { children: string; dark?: boolean }) {
+  if (/[က-႟]/.test(children)) return <span className={dark ? "em-my em-my-dark" : "em-my"}>{children}</span>;
+  return <span className="serif">{children}</span>;
+}
+
 const PLATFORM_DOT: Record<Platform, string> = {
   tiktok: "#25f4ee",
   youtube: "#ff4d3d",

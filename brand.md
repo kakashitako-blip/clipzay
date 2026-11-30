@@ -1,0 +1,26 @@
+# Brand
+
+## Name and what we do
+ShalClip (ရှယ် = Burmese slang for "awesome"). Myanmar's clipping marketplace: brands and streamers fund campaigns, clippers post short clips on TikTok and YouTube Shorts and earn kyat for every 1,000 real views.
+
+## Audience
+Two people watch. Clippers: 18–30, phone + CapCut, want visible, fair income. Brands and streamers: want proof they paid for real views.
+
+## What we promote (with the real link)
+Joining as a clipper or opening a campaign at https://shalclip.com (domain on registrar hold since 2026-11-29; temporary public link https://kakashitako-blip.github.io/clipzay/ forwards to the live site until it is lifted).
+
+## The feeling
+Premium. Trustworthy and expensive-looking in the first second, never loud.
+
+## Assets
+Colours (typed in `app/globals.css`, the source of truth):
+- Shal Blue #2F62FF (accent) · Ink Navy #0D1630 (text) · Night #0B1226 (dark ground) · White #FFFFFF (page)
+- Violet #7B5CFF (gradient partner only) · Mist #F3F5FA · Line #E4E7EF · Muted #626A88
+- Light Blue #8FA9FF (Shal Blue on dark grounds) · Rose #E2335F (error) · Green #047857 (paid) · Amber #D97706 (pending)
+
+Fonts (Google Fonts): Geist, Instrument Serif Italic, Noto Sans Myanmar, Geist Mono.
+
+Logo files: `public/brand/shalclip-mark.svg`, `public/brand/shalclip-mark-white.svg`, `public/brand/shalclip-lockup.svg`, app icon `public/icon.png`.
+
+## Never
+Look like a scam ad.

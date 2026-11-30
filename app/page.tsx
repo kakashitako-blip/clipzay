@@ -3,7 +3,7 @@ import { expireCampaigns, leaderboard, listActiveCampaigns, platformStats } from
 import { getT } from "@/lib/i18n";
 import { compact, mmk } from "@/lib/config";
 import { featuredClips } from "@/lib/featured";
-import { CampaignCard, Empty } from "./components/ui";
+import { CampaignCard, Em, Empty } from "./components/ui";
 import { ClipCarousel, type CarouselClip } from "./components/carousel";
 import { LeaderRow } from "./components/leaderboard";
 
@@ -66,7 +66,7 @@ export default async function Home() {
             🇲🇲 Myanmar · TikTok · YouTube Shorts
           </span>
           <h1 className="mt-6 text-[2.6rem] font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
-            {t("hero_pre")} <span className="serif">{t("hero_em")}</span>
+            {t("hero_pre")} <Em dark>{t("hero_em")}</Em>
             <br />
             {t("hero_post")}
           </h1>
@@ -89,7 +89,7 @@ export default async function Home() {
       <section className="text-center">
         <span className="eyebrow">{t("trending")}</span>
         <h2 className="mx-auto mt-5 max-w-2xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
-          {t("trend_pre")} <span className="serif">{t("trend_em")}</span> {t("trend_post")}
+          {t("trend_pre")} <Em>{t("trend_em")}</Em> {t("trend_post")}
         </h2>
         <div className="mt-12">
           <ClipCarousel clips={clips} watchLabel={t("watch")} viewAllLabel={t("view_all")} />
@@ -182,7 +182,7 @@ export default async function Home() {
             <div>
               <span className="eyebrow text-white/60">{t("trust_eyebrow")}</span>
               <h2 className="mt-4 text-3xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
-                {t("trust_pre")} <span className="serif italic">{t("trust_em")}</span>
+                {t("trust_pre")} <Em dark>{t("trust_em")}</Em>
               </h2>
             </div>
             <p className="text-sm leading-relaxed text-white/65">{t("trust_sub")}</p>

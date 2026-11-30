@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getT } from "@/lib/i18n";
 import { faq } from "@/lib/faq";
+import { Em } from "../components/ui";
 
 export const metadata: Metadata = { title: "Help & FAQ — ShalClip" };
 
@@ -15,7 +16,7 @@ export default async function Help() {
       <div className="text-center">
         <span className="eyebrow">{t("faq_eyebrow")}</span>
         <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">
-          <span className="serif italic">{t("faq_title")}</span>
+          <Em>{t("faq_title")}</Em>
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-sm text-muted">{t("faq_sub")}</p>
         <div className="mt-5 flex flex-wrap justify-center gap-2 text-sm">

@@ -5,6 +5,7 @@ import { currentUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
 import { compact, mmk } from "@/lib/config";
 import { Avatar, LeaderRow } from "../components/leaderboard";
+import { Em } from "../components/ui";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Leaderboard — ShalClip" };
@@ -32,7 +33,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
         <div className="mx-auto max-w-4xl text-center">
           <span className="eyebrow text-white/60">{t("lb_eyebrow")}</span>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
-            <span className="serif italic">{t("lb_title")}</span>
+            <Em dark>{t("lb_title")}</Em>
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm text-white/60">{t("lb_sub")}</p>
 

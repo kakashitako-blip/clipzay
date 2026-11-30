@@ -1,0 +1,114 @@
+# MOTION.md — ShalClip
+
+Read this in full before designing, generating or animating anything for ShalClip.
+Built from four frames of the live site in `examples/` (home.png, campaigns.png, leaderboard.png, help.png) plus the values the site's code actually uses. Colours in `brand.md` win over anything sampled from a frame. Where the frames can't tell, it says **ASK ME**.
+
+Feeling: **premium**. Calm confidence, expensive restraint. Never a scam ad.
+
+## The three looks (pick by job, never mix inside one shot)
+
+| Look | Seen in | Use it for |
+|---|---|---|
+| **A · Night stage** | home.png hero | Video openers, ads, hero sections, end cards |
+| **B · Daylight ledger** | campaigns.png, help.png | Product UI, explainers, numbers, how-it-works |
+| **C · Podium glass** | leaderboard.png | Celebrations: payouts, ranks, milestones |
+
+- **A:** Night ground, a blurred collage of creator covers behind a top-down Shal Blue glow, white type, one serif-italic word, white pill CTA.
+- **B:** White ground, hairline cards, big mono numbers in Shal Blue, a blue→violet progress bar.
+- **C:** Night ground, translucent cards tinted gold, silver or bronze, a Shal Blue avatar disc, white mono money.
+
+## 1. Colours
+
+| Hex | Name | Job |
+|---|---|---|
+| #2F62FF | Shal Blue | The one accent: logo, key number, one CTA, avatar discs, highlight words on light grounds |
+| #0D1630 | Ink Navy | All text on light, primary buttons, caption text |
+| #0B1226 | Night | Ground of looks A and C, end cards |
+| #FFFFFF | White | Ground of look B; type and CTAs on looks A and C |
+| #8FA9FF | Light Blue | Shal Blue on dark grounds (highlight words, small accents). OKLCH .75 .128 270 |
+| #7B5CFF | Violet | Only as the end of the progress gradient |
+| #F3F5FA | Mist | Panels, chips, inputs, the dot-meter track |
+| #E4E7EF | Line | 1 px hairlines on cards and tables |
+| #626A88 | Muted | Captions, labels (4.9:1 on Mist, 5.3:1 on White) |
+| #E2335F | Rose | Reject / error only |
+| #047857 · #D97706 | Green · Amber | Paid · pending, status only |
+| #25F4EE · #FF4D3D | TikTok cyan · YouTube red | 6 px platform dots only |
+| #FCD34D · #E2E8F0 · #FB923C | Gold · Silver · Bronze | Look C card tints at 20–25% → 5% white, ring at 40–50% |
+
+- **Hero glow:** `radial-gradient(70% 55% at 50% 0%, rgba(47,98,255,.45), transparent 70%)` over a Night fade (35% → 55% → 95%).
+- **Progress gradient:** `linear-gradient(90deg in oklch, #2F62FF, #7B5CFF)`. Always interpolate in OKLCH, never raw sRGB.
+- **OKLCH audit (2026-11-30):** every neutral sits in hue 267–273, Shal Blue is 265. Keep any new neutral inside that band with chroma ≤ 0.05.
+
+## 2. Fonts and sizes
+- **Geist** 600/700 for headlines and UI. **Noto Sans Myanmar** 400/600/700 for every Burmese character. **Geist Mono** for money, views and counts. **Instrument Serif Italic** 400 for one English highlight word.
+- **Burmese highlight words** are never italic. Use Shal Blue (or Light Blue on dark) in bold.
+- **Web sizes:**
+  - Hero 42 px (phone) → 72 px (desktop), line-height 1.05, tracking −2%.
+  - Section title 30 → 48 px.
+  - Body 15 px / 1.6 (Burmese 1.75).
+  - Eyebrow pill 10 px, caps, +12% tracking.
+- **Video text sizes (1080×1920):** ASK ME. Proposed: headline 96–120 px, captions 64–80 px.
+
+## 3. Timing (in, hold, out)
+
+**From the code:**
+
+| What | Value |
+|---|---|
+| Carousel card move | 500 ms `cubic-bezier(.2,.8,.2,1)` |
+| Hovers and colour changes | 150 ms |
+| Button press | scale 0.97 for 80 ms |
+| Hero background drift | 22 s ease-in-out loop |
+
+**color-motion defaults (use until told otherwise):**
+- Enters ease-out `cubic-bezier(.16,1,.3,1)`.
+- State changes 150–300 ms. Full-screen colour washes 400–800 ms.
+- Ambient drift 8–20 s. The 22 s hero sits just above that range, which is fine for "barely noticeable".
+
+**Video holds, caption on/off timing and cut rhythm:** ASK ME.
+
+## 4. How things move
+- **Frame rate:** ASK ME (30 vs 60 fps for promos).
+- Movement is smooth and slow-settling: cards slide and tilt into a fanned stack (look A/B carousel), never bounce or overshoot.
+- **Depth comes from:**
+  - soft shadows (`0 18px 50px -18px rgba(13,22,48,.55)`)
+  - phone-shaped cards (radius 26 px, 9:16) leaning a few degrees
+  - blur behind, sharp in front
+- **Handmade feel:** none in the frames. It is precise digital, not hand-drawn.
+
+## 5. Texture and finish
+- Flat, clean surfaces. No grain is visible in the frames.
+- color-motion recommends 3–5% grain on dark gradients to stop banding. ASK ME before adding it.
+- Glass only in look C (translucent tint + hairline ring). Everything else is opaque.
+- **Corners:**
+  - pills 999 px
+  - cards 22 px
+  - clip cards 26 px
+  - inputs 13 px
+- **Video grade (Shal Grade):** for ShalClip's own footage only.
+  - Order: exposure/white balance → contrast → saturation → split-tone → unify.
+  - Cool navy shadows (225° at ≤ 15%), skin protected, a faint warm lift in highlights (40° at ≤ 5%).
+  - Export H.264 tagged Rec.709 and judge it in Chrome, not QuickTime.
+
+## 6. Five things ShalClip motion must never do
+1. **Look like a scam ad.**
+   - No piles of cash or coins.
+   - No flashing red/yellow.
+   - No "earn lakhs from home" income claims.
+   - No fake countdown timers.
+2. **Look like a CapCut template.**
+   - No neon, glitch, RGB split, shake or lens-flare packs.
+   - No more than one effect per shot.
+3. **Slant Burmese.** No fake italics or a serif on Myanmar text, and no Burmese squeezed below 1.6 line-height.
+4. **Bend the brand colours.**
+   - No rainbow gradients.
+   - No gradient or glow on the logo.
+   - No second loud accent next to Shal Blue.
+5. **Put real creators' faces in our own ads without permission.** The covers in home.png are demo placeholders only.
+
+## 7. One example done right: 12 s promo "Clip it. Get paid."
+
+1. **0.0–2.5 s (look A).** Night ground, the blurred cover collage drifting slowly, the Shal Blue glow breathing at the top. "ကလစ်လုပ်" sets in white Noto Sans Myanmar Bold, then the English word *moments* fades up in serif italic below it. Ease-out, about 300 ms each.
+2. **2.5–6.0 s (look B).** A wipe to white. A campaign card slides up 24 px and settles. **1,000 Ks / 1K views** counts up in Geist Mono Shal Blue. The progress bar fills blue→violet over 1.2 s.
+3. **6.0–9.0 s (look C).** Back to Night. Three podium cards rise in the order 2, 1, 3, staggered 80 ms. The gold card sits highest, and the white mono money counts to 326,250 Ks.
+4. **9.0–12.0 s (end card).** Night ground, the lockup centred, "shalclip.com" in Geist Mono at 70% white. The white pill CTA "Clip စလုပ်မယ်" fades in. Hold for 1.5 s, no music sting.
