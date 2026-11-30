@@ -1,32 +1,48 @@
 import Link from "next/link";
 import { getT } from "@/lib/i18n";
+import { HOLD_DAYS } from "@/lib/config";
 import { signInAction } from "../actions";
-import { ActionForm, Submit } from "../components/client";
+import { ActionForm, PasswordInput, Submit } from "../components/client";
+import { AuthShell, Field, fieldInput, Icon, StagePanel } from "../components/auth";
 
 export default async function Login() {
   const { t } = await getT();
   return (
-    <div className="mx-auto max-w-sm">
-      <div className="card p-6">
-        <h1 className="text-2xl font-black">{t("login")}</h1>
-        <ActionForm action={signInAction} className="mt-5 space-y-3">
-          <div>
-            <label className="label">{t("username")}</label>
-            <input name="username" required autoComplete="username" className="input" />
-          </div>
-          <div>
-            <label className="label">{t("password")}</label>
-            <input name="password" type="password" required autoComplete="current-password" className="input" />
-          </div>
-          <Submit className="w-full">{t("login")}</Submit>
+    <AuthShell
+      panel={
+        <StagePanel
+          eyebrow={t("pl_eyebrow")}
+          pre={t("pl_pre")}
+          em={t("pl_em")}
+          items={[
+            [t("pc_1"), t("pc_1d")],
+            [t("pc_2"), t("pc_2d")],
+            [t("pc_3"), t("pc_3d").replace("{d}", String(HOLD_DAYS))],
+          ]}
+        />
+      }
+    >
+      <div className="flex h-full flex-col justify-center">
+        <h1 className="text-3xl font-semibold tracking-tight">{t("li_title")}</h1>
+        <p className="mt-1.5 text-sm text-muted">{t("li_sub")}</p>
+        <ActionForm action={signInAction} className="mt-7 space-y-5">
+          <Field id="username" label={t("username")} icon="at">
+            <input id="username" name="username" required autoComplete="username" autoCapitalize="none" spellCheck={false} className={fieldInput} />
+          </Field>
+          <Field id="password" label={t("password")} icon="lock">
+            <PasswordInput id="password" name="password" autoComplete="current-password" className={fieldInput} showLabel={t("pw_show")} hideLabel={t("pw_hide")} />
+          </Field>
+          <Submit variant="accent" className="h-12 w-full text-[15px]">
+            {t("login")} <Icon name="arrow" />
+          </Submit>
         </ActionForm>
+        <p className="mt-8 border-t border-line pt-6 text-center text-sm text-muted">
+          {t("no_account")}{" "}
+          <Link href="/signup" className="font-semibold text-lime hover:underline">
+            {t("signup")}
+          </Link>
+        </p>
       </div>
-      <p className="mt-4 text-center text-sm text-muted">
-        {t("no_account")}{" "}
-        <Link href="/signup" className="text-lime hover:underline">
-          {t("signup")}
-        </Link>
-      </p>
-    </div>
+    </AuthShell>
   );
 }

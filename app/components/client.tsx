@@ -47,7 +47,7 @@ export function Submit({
   className = "",
 }: {
   children: React.ReactNode;
-  variant?: "primary" | "ghost" | "danger";
+  variant?: "primary" | "accent" | "ghost" | "danger";
   name?: string;
   value?: string;
   className?: string;
@@ -57,6 +57,40 @@ export function Submit({
     <button name={name} value={value} disabled={pending} className={`btn btn-${variant} ${className}`}>
       {pending ? "…" : children}
     </button>
+  );
+}
+
+/** Password input with show/hide, for use inside <Field>. */
+export function PasswordInput({
+  id,
+  name,
+  autoComplete,
+  minLength,
+  className,
+  showLabel,
+  hideLabel,
+}: {
+  id: string;
+  name: string;
+  autoComplete: string;
+  minLength?: number;
+  className: string;
+  showLabel: string;
+  hideLabel: string;
+}) {
+  const [show, setShow] = useState(false);
+  return (
+    <>
+      <input id={id} name={name} type={show ? "text" : "password"} required minLength={minLength} autoComplete={autoComplete} className={className} />
+      <button
+        type="button"
+        onClick={() => setShow((s) => !s)}
+        aria-pressed={show}
+        className="mr-2 shrink-0 rounded-full px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-line/60 hover:text-fg"
+      >
+        {show ? hideLabel : showLabel}
+      </button>
+    </>
   );
 }
 

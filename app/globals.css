@@ -158,6 +158,26 @@ body {
 .btn-primary:hover {
   filter: brightness(1.25);
 }
+/* the single most important action on a page (MOTION.md: Shal Blue = one CTA) */
+.btn-accent {
+  background: var(--lime);
+  color: #fff;
+  box-shadow: 0 10px 24px -12px rgba(47, 98, 255, 0.7);
+}
+.btn-accent:hover {
+  filter: brightness(1.08);
+}
+
+/* signup: stage panel follows the chosen role, no JS */
+.su .for-brand {
+  display: none;
+}
+.su:has(input[name="role"][value="brand"]:checked) .for-brand {
+  display: flex;
+}
+.su:has(input[name="role"][value="brand"]:checked) .for-clipper {
+  display: none;
+}
 .btn-white {
   background: #fff;
   color: var(--fg);
