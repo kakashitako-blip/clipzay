@@ -1320,6 +1320,8 @@ export type Leader = {
   earned: number;
   handle: string | null;
   avatar_url: string | null;
+  /** passed NEW_CLIPPER_CLIPS clips through the earnings hold (same rule as clipperTrust) */
+  trusted: boolean;
 };
 
 /**
@@ -1328,7 +1330,7 @@ export type Leader = {
  */
 export function leaderboard(period: LeaderPeriod, limit = 50): Leader[] {
   const since = period === "week" ? "-7 days" : period === "month" ? "-30 days" : "-100 years";
-  return all<Leader>(
+  return all<Omit<Leader, "trusted">>(
     `SELECT u.id AS user_id, u.display_name, u.username,
             COUNT(c.id) AS clips, COALESCE(SUM(c.views), 0) AS views, COALESCE(SUM(c.earned), 0) AS earned,
             (SELECT s.handle FROM social_accounts s WHERE s.user_id = u.id AND s.status = 'verified' AND s.platform = 'tiktok'
@@ -1343,5 +1345,5 @@ export function leaderboard(period: LeaderPeriod, limit = 50): Leader[] {
       LIMIT ?`,
     since,
     limit,
-  );
+  ).map((r) => ({ ...r, trusted: clipperTrust(r.user_id).trusted }));
 }

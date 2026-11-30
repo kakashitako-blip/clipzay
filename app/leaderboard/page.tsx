@@ -3,8 +3,9 @@ import Link from "next/link";
 import { leaderboard, type LeaderPeriod } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
-import { compact, mmk } from "@/lib/config";
-import { Avatar, LeaderRow } from "../components/leaderboard";
+import { compact } from "@/lib/config";
+import { Avatar, LeaderRow, StatusChip, type StatusLabels } from "../components/leaderboard";
+import { SAMPLE_LEADERS } from "@/lib/leaderboard-sample";
 import { Em } from "../components/ui";
 import { CountUp } from "../components/countup";
 
@@ -27,6 +28,15 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
   const top = all.slice(0, 50);
   const myIndex = user ? all.findIndex((l) => l.user_id === user.id) : -1;
   const label = { week: t("lb_week"), month: t("lb_month"), all: t("lb_all") };
+  // Before launch the board is empty: show a clearly labelled example so people see what they're competing for.
+  const sample = top.length === 0;
+  const rows = sample ? SAMPLE_LEADERS : top;
+  const labels: StatusLabels = {
+    trusted: t("lb_trusted"),
+    fresh: t("lb_new"),
+    trustedHint: t("lb_trusted_hint"),
+    freshHint: t("lb_new_hint"),
+  };
 
   return (
     <div className="space-y-6">
@@ -50,9 +60,14 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
             ))}
           </div>
 
-          {top.length > 0 && (
-            <div className="mt-10 grid grid-cols-3 items-end gap-2 sm:gap-4">
-              {top.slice(0, 3).map((l, i) => (
+          {sample && (
+            <div className="mt-8">
+              <span className="pill border-amber-300/50 bg-amber-300/10 text-amber-200">{t("lb_sample_badge")}</span>
+            </div>
+          )}
+          {rows.length > 0 && (
+            <div className={`${sample ? "mt-6" : "mt-10"} grid grid-cols-3 items-end gap-2 sm:gap-4`}>
+              {rows.slice(0, 3).map((l, i) => (
                 <div key={l.user_id} className={`min-w-0 rounded-[1.2rem] p-3 ring-1 sm:rounded-[1.4rem] sm:p-5 ${PODIUM_STYLE[i]}`}>
                   <div className="text-2xl sm:text-3xl">{["🥇", "🥈", "🥉"][i]}</div>
                   <div className="mt-3 flex justify-center">
@@ -63,6 +78,9 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
                     {user?.id === l.user_id && <span className="ml-1 text-xs text-lime">({t("lb_you")})</span>}
                   </div>
                   {l.handle && <div className="truncate text-[11px] text-white/50 sm:text-xs">@{l.handle}</div>}
+                  <div className="mt-2 flex justify-center">
+                    <StatusChip trusted={l.trusted} labels={labels} dark />
+                  </div>
                   <div className="mt-2 font-mono text-sm font-semibold sm:mt-3 sm:text-xl"><CountUp value={l.earned} suffix=" Ks" /></div>
                   <div className="mt-1 text-[10px] text-white/50 sm:text-xs">
                     {compact(l.views)} {t("lb_views").toLowerCase()} · {l.clips} {t("lb_clips").toLowerCase()}
@@ -93,31 +111,31 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
           </div>
         )}
 
-        {top.length === 0 ? (
-          <div className="card p-10 text-center">
-            <div className="text-4xl">🏆</div>
-            <p className="mt-3 text-sm text-muted">{t("lb_empty")}</p>
-            <Link href="/campaigns" className="btn btn-primary mt-5">
+        {rows.length > 3 && (
+          <div className={`card overflow-hidden ${sample ? "border-dashed" : ""}`}>
+            <div className="flex items-center gap-3 border-b border-line px-4 py-2 text-xs text-muted">
+              <span className="w-7 text-center">{t("lb_rank")}</span>
+              <span className="flex-1 pl-12">{t("lb_clipper")}</span>
+              <span className="hidden w-14 text-right sm:block">{t("lb_clips")}</span>
+              <span className="w-12 text-right sm:w-16">{t("lb_views")}</span>
+              <span className="w-20 text-right sm:w-24">{t("lb_earned")}</span>
+            </div>
+            <ol className="divide-y divide-line">
+              {rows.slice(3).map((l, i) => (
+                <LeaderRow key={l.user_id} l={l} rank={i + 4} you={user?.id === l.user_id} youLabel={t("lb_you")} labels={labels} />
+              ))}
+            </ol>
+          </div>
+        )}
+        {sample && (
+          <div className="card flex flex-wrap items-center justify-between gap-4 p-5">
+            <p className="min-w-0 flex-1 basis-64 text-sm text-muted">
+              <span className="font-semibold text-fg">{t("lb_sample_badge")}.</span> {t("lb_sample_note")}
+            </p>
+            <Link href="/campaigns" className="btn btn-primary">
               {t("lb_join")}
             </Link>
           </div>
-        ) : (
-          top.length > 3 && (
-            <div className="card overflow-hidden">
-              <div className="flex items-center gap-3 border-b border-line px-4 py-2 text-xs text-muted">
-                <span className="w-7 text-center">{t("lb_rank")}</span>
-                <span className="flex-1 pl-12">{t("lb_clipper")}</span>
-                <span className="hidden w-14 text-right sm:block">{t("lb_clips")}</span>
-                <span className="w-12 text-right sm:w-16">{t("lb_views")}</span>
-                <span className="w-20 text-right sm:w-24">{t("lb_earned")}</span>
-              </div>
-              <ol className="divide-y divide-line">
-                {top.slice(3).map((l, i) => (
-                  <LeaderRow key={l.user_id} l={l} rank={i + 4} you={user?.id === l.user_id} youLabel={t("lb_you")} />
-                ))}
-              </ol>
-            </div>
-          )
         )}
       </div>
     </div>

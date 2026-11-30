@@ -14,8 +14,38 @@ export function Avatar({ l, size }: { l: Leader; size: string }) {
 
 const MEDAL = ["🥇", "🥈", "🥉"];
 
+export type StatusLabels = { trusted: string; fresh: string; trustedHint: string; freshHint: string };
+
+/** Trusted = passed the new-clipper rule (clips through the 7-day hold); New = still under the new-clipper cap. */
+export function StatusChip({ trusted, labels, dark = false }: { trusted: boolean; labels: StatusLabels; dark?: boolean }) {
+  const cls = trusted
+    ? dark
+      ? "border-emerald-300/40 text-emerald-300"
+      : "border-ok/35 text-ok"
+    : dark
+      ? "border-white/25 text-white/60"
+      : "border-line text-muted";
+  return (
+    <span title={trusted ? labels.trustedHint : labels.freshHint} className={`pill shrink-0 py-0 text-[10px] ${cls}`}>
+      {trusted ? `✓ ${labels.trusted}` : labels.fresh}
+    </span>
+  );
+}
+
 /** One leaderboard row (rank 4+, the home-page teaser, and the "your rank" bar). */
-export function LeaderRow({ l, rank, you, youLabel }: { l: Leader; rank: number; you?: boolean; youLabel?: string }) {
+export function LeaderRow({
+  l,
+  rank,
+  you,
+  youLabel,
+  labels,
+}: {
+  l: Leader;
+  rank: number;
+  you?: boolean;
+  youLabel?: string;
+  labels?: StatusLabels;
+}) {
   return (
     <li className={`flex items-center gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 ${you ? "bg-lime/5" : ""}`}>
       <span className="w-6 shrink-0 text-center font-mono text-sm text-muted sm:w-7">{rank <= 3 ? MEDAL[rank - 1] : rank}</span>
@@ -24,6 +54,7 @@ export function LeaderRow({ l, rank, you, youLabel }: { l: Leader; rank: number;
         <div className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
           <span className="min-w-0 truncate">{l.display_name}</span>
           {you && <span className="shrink-0 rounded-full bg-lime px-1.5 py-0.5 text-[10px] font-semibold text-white">{youLabel}</span>}
+          {labels && <StatusChip trusted={l.trusted} labels={labels} />}
         </div>
         {l.handle && <div className="truncate text-xs text-muted">@{l.handle}</div>}
       </div>
