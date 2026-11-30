@@ -70,7 +70,7 @@ export default async function Brands() {
       </section>
 
       <section>
-        <h2 className="text-2xl font-semibold tracking-tight">{t("br_steps")}</h2>
+        <h2 className="reveal text-2xl font-semibold tracking-tight">{t("br_steps")}</h2>
         <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {(["b_step1", "b_step2", "b_step3", "b_step4"] as Key[]).map((k, i) => (
             <li key={k} className="reveal lift card flex flex-col gap-4 p-5">
@@ -85,7 +85,7 @@ export default async function Brands() {
       <section className="grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:items-center">
         <div>
           <span className="eyebrow">{t("br_price")}</span>
-          <h2 className="mt-4 text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl">
+          <h2 className="reveal mt-4 text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl">
             {FEE_PCT}% <Em>{t("br_p1")}</Em>
           </h2>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
@@ -118,7 +118,7 @@ export default async function Brands() {
         />
         <div className="relative flex flex-wrap items-center justify-between gap-6">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("hw_cta")}</h2>
+            <h2 className="reveal text-2xl font-semibold tracking-tight sm:text-3xl">{t("hw_cta")}</h2>
             <p className="mt-1 text-sm text-white/60">{t("pb_1")} · {t("pb_1d")}</p>
           </div>
           <Link href="/signup?role=brand" className="btn btn-white px-7 py-3.5">

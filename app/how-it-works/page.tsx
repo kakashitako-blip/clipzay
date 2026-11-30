@@ -15,7 +15,7 @@ function Band({ children }: { children: React.ReactNode }) {
 function Steps({ title, keys, href, cta, t }: { title: string; keys: Key[]; href: string; cta: string; t: (k: Key) => string }) {
   return (
     <div>
-      <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
+      <h2 className="reveal text-2xl font-semibold tracking-tight">{title}</h2>
       <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {keys.map((k, i) => (
           <li key={k} className="reveal lift card flex flex-col gap-4 p-5">
@@ -57,7 +57,7 @@ export default async function HowItWorks() {
 
       {/* earnings timeline: a real sequence, so it's numbered */}
       <section>
-        <h2 className="text-2xl font-semibold tracking-tight">{t("hw_money")}</h2>
+        <h2 className="reveal text-2xl font-semibold tracking-tight">{t("hw_money")}</h2>
         <ol className="relative mt-8 grid gap-6 md:grid-cols-5 md:gap-3">
           <span aria-hidden className="absolute left-[18px] top-2 h-[calc(100%-1rem)] w-px bg-line md:left-0 md:top-[18px] md:h-px md:w-full" />
           {money.map(([h, d], i) => (
@@ -81,7 +81,7 @@ export default async function HowItWorks() {
       <Band>
         <div className="mx-auto max-w-6xl">
           <span className="eyebrow bg-white/10 text-white/60">{t("trust_eyebrow")}</span>
-          <h2 className="mt-4 max-w-2xl text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl">{t("hw_trust")}</h2>
+          <h2 className="reveal mt-4 max-w-2xl text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl">{t("hw_trust")}</h2>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {([1, 2, 3, 4, 5, 6] as const).map((n) => (
               <div key={n} className="reveal rounded-[1.4rem] bg-white/[0.05] p-6 ring-1 ring-white/10">
@@ -98,7 +98,7 @@ export default async function HowItWorks() {
 
       <section className="card flex flex-wrap items-center justify-between gap-6 p-8 sm:p-10">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">{t("hw_cta")}</h2>
+          <h2 className="reveal text-2xl font-semibold tracking-tight">{t("hw_cta")}</h2>
           <p className="mt-1 text-sm text-muted">{t("su_sub")}</p>
         </div>
         <div className="flex flex-wrap gap-3">

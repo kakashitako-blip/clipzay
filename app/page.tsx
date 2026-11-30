@@ -110,7 +110,7 @@ export default async function Home() {
       {/* ---------- TRENDING CLIPS CAROUSEL ---------- */}
       <section className="text-center">
         <span className="eyebrow">{t("trending")}</span>
-        <h2 className="mx-auto mt-5 max-w-2xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
+        <h2 className="reveal mx-auto mt-5 max-w-2xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
           <Words text={t("trend_pre")} /> <Em>{t("trend_em")}</Em> <Words text={t("trend_post")} />
         </h2>
         <div className="mt-12">
@@ -205,7 +205,7 @@ export default async function Home() {
           <div className="grid items-end gap-6 md:grid-cols-[1.1fr_1fr]">
             <div>
               <span className="eyebrow text-white/60">{t("trust_eyebrow")}</span>
-              <h2 className="mt-4 text-3xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
+              <h2 className="reveal mt-4 text-3xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
                 <Words text={t("trust_pre")} /> <Em dark>{t("trust_em")}</Em>
               </h2>
             </div>
@@ -245,7 +245,7 @@ export default async function Home() {
 
       {/* ---------- LIVE CAMPAIGNS ---------- */}
       <section>
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div className="reveal mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className="eyebrow">{t("live_campaigns")}</span>
             {cSample && !DEMO_MODE ? (
@@ -276,7 +276,7 @@ export default async function Home() {
       {/* ---------- TOP CLIPPERS ---------- */}
       {leaders.length > 0 && (
         <section>
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div className="reveal mb-6 flex flex-wrap items-end justify-between gap-3">
             <div>
               <span className="eyebrow">{t("lb_eyebrow")}</span>
               <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">
@@ -305,7 +305,7 @@ export default async function Home() {
             [t("for_brands"), ["b_step1", "b_step2", "b_step3", "b_step4"], "/signup?role=brand", t("launch_campaign")],
           ] as const
         ).map(([title, steps, href, cta]) => (
-          <div key={href} className="card p-7">
+          <div key={href} className="reveal lift card p-7">
             <span className="eyebrow">{t("how_it_works")}</span>
             <h3 className="mt-4 text-2xl font-semibold tracking-tight">{title}</h3>
             <ol className="mt-5 space-y-3">
