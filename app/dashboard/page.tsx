@@ -20,6 +20,7 @@ import { reportViewsAction, submitProofAction } from "../actions";
 import { ActionForm, Submit } from "../components/client";
 import { Budget, Empty, ExtLink, Stat, Status } from "../components/ui";
 import { ClipReviewList, FlaggedList, ViewReportList } from "../components/review";
+import { AppealBox } from "../components/appeal";
 
 export const dynamic = "force-dynamic";
 
@@ -188,6 +189,7 @@ export default async function Dashboard() {
                         {k.campaign_title} · {PLATFORM_LABEL[k.platform]}
                       </div>
                       {k.reject_reason && <div className="text-xs text-rose">{k.reject_reason}</div>}
+                      <AppealBox k={k} t={t} />
                     </td>
                     <td>
                       {k.status === "approved" && k.frozen ? <Status s="pending" t={() => t("flagged")} /> : <Status s={k.status} t={t} />}

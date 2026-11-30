@@ -284,6 +284,16 @@ export async function submitProofAction(_: FormState, f: FormData): Promise<Form
   });
 }
 
+export async function appealAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("clipper");
+  return guard(() => db.submitAppeal(u.id, n(f, "clip_id"), s(f, "text")));
+}
+
+export async function decideAppealAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("admin");
+  return guard(() => db.decideAppeal(n(f, "id"), u, s(f, "decision") === "overturn", s(f, "note")));
+}
+
 export async function decideViewReportAction(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser("brand");
   return guard(() => db.decideViewReport(n(f, "id"), u, s(f, "decision") === "accept", n(f, "views") || undefined));

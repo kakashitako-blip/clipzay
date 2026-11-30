@@ -36,7 +36,7 @@ function Logo() {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   const { lang, t } = await getT();
-  const nav: [string, string][] = [["/campaigns", t("campaigns")], ["/leaderboard", t("lb_title")], ["/#how", t("how_it_works")]];
+  const nav: [string, string][] = [["/campaigns", t("campaigns")], ["/leaderboard", t("lb_title")], ["/help", t("help")]];
   if (user) nav.push(["/dashboard", t("dashboard")]);
   if (user?.role === "clipper") nav.push(["/dashboard/wallet", t("wallet")]);
   if (user?.role === "admin") nav.push(["/admin", t("admin")]);
@@ -44,7 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html
       lang={lang}
-      className={`${geist.variable} ${geistMono.variable} ${serif.variable} ${myanmar.variable} antialiased`}
+      className={`${geist.variable} ${geistMono.variable} ${serif.variable} ${myanmar.variable} overflow-x-clip antialiased`}
     >
       <body className="flex min-h-screen flex-col overflow-x-clip font-sans">
         <HeaderFrame>
@@ -70,7 +70,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   {user.role === "clipper" && (
                     <Link
                       href="/dashboard/wallet"
-                      className="hidden whitespace-nowrap rounded-full border border-[var(--hdr-line)] px-3 py-1 font-mono text-xs lg:inline-flex"
+                      className="hidden whitespace-nowrap rounded-full border border-[var(--hdr-line)] px-3 py-1 font-mono text-xs xl:inline-flex"
                     >
                       {mmk(balance(user.id))}
                     </Link>
@@ -120,6 +120,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
           {t("footer")}
           <div className="mt-3 flex justify-center gap-4">
+            <Link href="/help" className="hover:text-fg">
+              {t("help")}
+            </Link>
             <Link href="/terms" className="hover:text-fg">
               {t("terms")}
             </Link>

@@ -122,6 +122,11 @@ export type Clip = {
   proof_requested_at: string | null;
   proof_files: string | null;
   proof_note: string | null;
+  appeal_status: "open" | "upheld" | "overturned" | null;
+  appeal_text: string | null;
+  appeal_at: string | null;
+  appeal_note: string | null;
+  appeal_decided_at: string | null;
   clipper_name?: string;
   clipper_banned?: number;
   handle?: string;
@@ -335,6 +340,12 @@ function open(): DatabaseSync {
   addCol("clips", "proof_requested_at", "TEXT");
   addCol("clips", "proof_files", "TEXT"); // comma-separated upload names
   addCol("clips", "proof_note", "TEXT"); // clipper's explanation
+  // appeals: a clipper can contest a rejection once; an admin decides
+  addCol("clips", "appeal_status", "TEXT"); // null | 'open' | 'upheld' | 'overturned'
+  addCol("clips", "appeal_text", "TEXT");
+  addCol("clips", "appeal_at", "TEXT");
+  addCol("clips", "appeal_note", "TEXT"); // admin's answer
+  addCol("clips", "appeal_decided_at", "TEXT");
   // official TikTok login (Login Kit): ownership proven by TikTok itself; tokens are AES-GCM sealed
   addCol("social_accounts", "verified_via", "TEXT"); // 'bio' | 'admin' | 'tiktok_login'
   addCol("social_accounts", "open_id", "TEXT");
@@ -1118,6 +1129,48 @@ export function submitProof(clipperId: number, clipId: number, files: string[], 
     clipId,
   );
 }
+// ---------- appeals (clipper contests a rejection; only an admin decides) ----------
+export function submitAppeal(clipperId: number, clipId: number, text: string) {
+  const k = getClip(clipId);
+  if (!k || k.clipper_id !== clipperId) fail("not_found");
+  if (k.status !== "rejected") fail("already_decided");
+  if (k.appeal_status) fail("appeal_used");
+  if (text.trim().length < 10) fail("appeal_short");
+  run(
+    "UPDATE clips SET appeal_status = 'open', appeal_text = ?, appeal_at = datetime('now') WHERE id = ?",
+    text.trim().slice(0, 1000),
+    clipId,
+  );
+}
+export function listOpenAppeals(): Clip[] {
+  return all(`${CLIP_SELECT} WHERE k.appeal_status = 'open' ORDER BY k.appeal_at`);
+}
+/**
+ * Overturn = the clip becomes approved and is credited for its current views (if the campaign is still live).
+ * Uphold = the rejection stays. Either way the clipper sees the admin's note. Bans are lifted separately.
+ */
+export function decideAppeal(clipId: number, admin: { id: number; role: Role }, overturn: boolean, note: string) {
+  if (admin.role !== "admin") fail("not_found");
+  tx(() => {
+    const k = getClip(clipId);
+    if (!k || k.appeal_status !== "open") fail("already_decided");
+    run(
+      `UPDATE clips SET appeal_status = ?, appeal_note = ?, appeal_decided_at = datetime('now'),
+       status = CASE WHEN ? THEN 'approved' ELSE status END,
+       reject_reason = CASE WHEN ? THEN NULL ELSE reject_reason END,
+       frozen = 0, cleared_views = CASE WHEN ? THEN views ELSE cleared_views END
+       WHERE id = ?`,
+      overturn ? "overturned" : "upheld",
+      note.trim().slice(0, 600) || null,
+      overturn ? 1 : 0,
+      overturn ? 1 : 0,
+      overturn ? 1 : 0,
+      clipId,
+    );
+    if (overturn) creditClip(clipId);
+  });
+}
+
 /** Clipper's clips that are paused for review (and whether proof is being asked for). */
 export function listClipsUnderReview(clipperId: number): Clip[] {
   return all(

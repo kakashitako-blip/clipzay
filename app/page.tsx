@@ -175,6 +175,50 @@ export default async function Home() {
         ))}
       </section>
 
+      {/* ---------- TRUST: HOW FAKE VIEWS ARE CAUGHT ---------- */}
+      <section className="relative left-1/2 w-screen -translate-x-1/2 bg-night px-4 py-16 text-white sm:py-20">
+        <div className="mx-auto max-w-6xl">
+          <div className="grid items-end gap-6 md:grid-cols-[1.1fr_1fr]">
+            <div>
+              <span className="eyebrow text-white/60">{t("trust_eyebrow")}</span>
+              <h2 className="mt-4 text-3xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
+                {t("trust_pre")} <span className="serif italic">{t("trust_em")}</span>
+              </h2>
+            </div>
+            <p className="text-sm leading-relaxed text-white/65">{t("trust_sub")}</p>
+          </div>
+          <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {(
+              [
+                ["🔐", "trust_1", "trust_1d"],
+                ["📡", "trust_2", "trust_2d"],
+                ["📈", "trust_3", "trust_3d"],
+                ["🧑‍⚖️", "trust_4", "trust_4d"],
+                ["⏳", "trust_5", "trust_5d"],
+                ["⛔", "trust_6", "trust_6d"],
+              ] as const
+            ).map(([icon, title, desc], i) => (
+              <li key={title} className="rounded-[1.4rem] bg-white/[.06] p-5 ring-1 ring-white/10">
+                <div className="flex items-center justify-between">
+                  <span className="text-2xl">{icon}</span>
+                  <span className="font-mono text-xs text-white/35">0{i + 1}</span>
+                </div>
+                <h3 className="mt-4 font-semibold">{t(title)}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-white/60">{t(desc)}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+            <Link href="/signup?role=brand" className="btn btn-white px-6 py-3">
+              {t("launch_campaign")}
+            </Link>
+            <Link href="/help#clips" className="text-white/70 hover:text-white">
+              {t("trust_more")} →
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* ---------- LIVE CAMPAIGNS ---------- */}
       <section>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">

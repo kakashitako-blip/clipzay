@@ -4,6 +4,7 @@ import {
   listAllCampaigns,
   listDeposits,
   listFlaggedClips,
+  listOpenAppeals,
   listPendingClips,
   listPendingViewReports,
   listWithdrawals,
@@ -23,6 +24,7 @@ import {
 import { ActionForm, Submit } from "../components/client";
 import { Empty, ExtLink, ProofLink, Stat, Status } from "../components/ui";
 import { ClipReviewList, FlaggedList, ViewReportList } from "../components/review";
+import { AppealList } from "../components/appeal";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +46,7 @@ export default async function Admin() {
   const { t, lang } = await getT();
   const s = platformStats();
   const flagged = listFlaggedClips();
+  const appeals = listOpenAppeals();
   const deposits = listDeposits({ status: "pending" });
   const withdrawals = listWithdrawals({ status: "pending" });
   const accounts = pendingSocialAccounts();
@@ -68,6 +71,10 @@ export default async function Admin() {
 
       <Section title={`🚩 ${t("flagged_clips")}`} count={flagged.length}>
         <FlaggedList clips={flagged} t={t} lang={lang} isAdmin />
+      </Section>
+
+      <Section title={`⚖️ ${t("appeals")}`} count={appeals.length}>
+        <AppealList clips={appeals} t={t} />
       </Section>
 
       <Section title={`💳 ${t("deposits")}`} count={deposits.length}>
