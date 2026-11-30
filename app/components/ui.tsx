@@ -80,7 +80,7 @@ export function Budget({ c, t }: { c: Campaign; t: T }) {
 }
 
 export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
-  const sample = c.id < 0; // launch-preview example (lib/campaign-sample.ts): labelled, not joinable
+  const sample = c.id < 0; // launch-preview example (lib/campaign-sample.ts): labelled; its detail page is viewable but not joinable
   const body = (
     <>
       <div className="flex items-start justify-between gap-3">
@@ -112,9 +112,7 @@ export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
       </div>
     </>
   );
-  return sample ? (
-    <div className="card flex flex-col gap-3 p-5">{body}</div>
-  ) : (
+  return (
     <Link href={`/campaigns/${c.id}`} className="card group flex flex-col gap-3 p-5 transition hover:border-lime/50">
       {body}
     </Link>
