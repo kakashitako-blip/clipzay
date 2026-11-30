@@ -7,3 +7,4 @@ data
 next-env.d.ts
 ADMIN_LOGIN.txt
 .claude
+.audit

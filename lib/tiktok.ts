@@ -59,15 +59,46 @@ export async function resolveVideoUrl(raw: string): Promise<{ url: string; handl
     return null;
   }
   if (!isTikTokHost(u.hostname)) return null;
+  if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+  u.protocol = "https:"; // never fetch TikTok over plain http
   let parsed = parseVideoUrl(u.href);
-  if (!parsed) {
-    const r = await get(u.href, 10_000); // short link → follow redirects
-    if (!r) return null;
-    const final = new URL(r.url);
-    if (!isTikTokHost(final.hostname)) return null;
-    parsed = parseVideoUrl(final.href);
-  }
+  if (!parsed) parsed = await followTikTokRedirects(u.href); // short link
   return parsed ? { ...parsed, url: canonicalVideoUrl(parsed.handle, parsed.id) } : null;
+}
+
+/**
+ * Follows a TikTok short link one hop at a time, checking EVERY Location before requesting it:
+ * https only, TikTok hosts only, at most 5 hops. (fetch's redirect:"follow" would request every hop
+ * — including off-site ones — before we could check the final host.)
+ */
+async function followTikTokRedirects(start: string): Promise<{ handle: string; id: string } | null> {
+  let url = start;
+  for (let hop = 0; hop < 5; hop++) {
+    let r: Response;
+    try {
+      r = await fetch(url, {
+        headers: { "user-agent": UA, "accept-language": "en-US,en;q=0.9" },
+        redirect: "manual",
+        cache: "no-store",
+        signal: AbortSignal.timeout(10_000),
+      });
+    } catch {
+      return null;
+    }
+    const loc = r.headers.get("location");
+    if (r.status < 300 || r.status >= 400 || !loc) return parseVideoUrl(url);
+    let next: URL;
+    try {
+      next = new URL(loc, url);
+    } catch {
+      return null;
+    }
+    if (next.protocol !== "https:" || !isTikTokHost(next.hostname)) return null;
+    const parsed = parseVideoUrl(next.href);
+    if (parsed) return parsed; // the canonical video URL is in the redirect — no need to fetch it
+    url = next.href;
+  }
+  return null;
 }
 
 function scope(html: string): Record<string, unknown> | null {

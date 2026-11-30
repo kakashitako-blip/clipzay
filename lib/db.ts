@@ -741,7 +741,7 @@ export function decideDeposit(id: number, approve: boolean, note: string) {
 }
 
 // ---------- clips ----------
-export type ClipMeta = { author?: string; postedAt?: Date; followers?: number | null };
+export type ClipMeta = { author?: string; postedAt?: Date; followers?: number | null; ownerUnchecked?: boolean };
 
 export function submitClip(
   clipperId: number,
@@ -762,8 +762,9 @@ export function submitClip(
     if (acct.platform !== platform) fail("link_platform_mismatch");
     // TikTok links include the username — must be the clipper's own verified account.
     if (platform === "tiktok" && !url.toLowerCase().includes(`/@${acct.handle.toLowerCase()}/`)) fail("link_not_your_account");
-    // When TikTok told us who posted it, that must match too.
-    if (meta.author && meta.author.toLowerCase() !== acct.handle.toLowerCase()) fail("link_not_your_account");
+    // When TikTok / YouTube told us who posted it, that must match too.
+    const bare = (h: string) => h.trim().replace(/^@/, "").toLowerCase();
+    if (meta.author && bare(meta.author) !== bare(acct.handle)) fail("link_not_your_account");
     // Old videos can't be recycled into a new campaign: must be posted after the campaign was created.
     if (meta.postedAt && meta.postedAt.getTime() < Date.parse(c.created_at.replace(" ", "T") + "Z") - 3_600_000)
       fail("clip_too_old");
@@ -783,6 +784,9 @@ export function submitClip(
       meta.postedAt ? meta.postedAt.toISOString().replace("T", " ").slice(0, 19) : null,
       meta.followers ?? null,
     );
+    // Owner couldn't be read automatically (e.g. YouTube page blocked): keep a sticky flag so the
+    // reviewer checks the channel by hand before approving.
+    if (meta.ownerUnchecked) run("UPDATE clips SET flags = 'owner_unchecked' WHERE url = ?", url);
   });
 }
 
@@ -982,7 +986,9 @@ function rescore(clipId: number) {
   const frozen = k.frozen || (recheck && r.score >= RISK_THRESHOLD) ? 1 : 0;
   // flags set outside the score (deleted video, purged views) stay until a human clears them
   const sticky = k.flags.split(",").filter((f) => f === "video_unavailable" || f === "views_dropped");
-  const flags = [...new Set([...r.flags, ...sticky])];
+  // "owner_unchecked" is a reviewer note (channel not auto-verified) — kept, but doesn't raise risk
+  const notes = k.flags.split(",").filter((f) => f === "owner_unchecked");
+  const flags = [...new Set([...r.flags, ...sticky, ...notes])];
   const risk = sticky.length ? Math.max(r.score, RISK_THRESHOLD) : r.score;
   run("UPDATE clips SET risk = ?, flags = ?, frozen = ? WHERE id = ?", risk, flags.join(","), frozen, clipId);
 }
@@ -1030,6 +1036,12 @@ export function markFraud(clipId: number, reviewer: { id: number; role: Role }, 
     if (!k) fail("not_found");
     const c = getCampaign(k.campaign_id)!;
     if (reviewer.role !== "admin" && c.brand_id !== reviewer.id) fail("not_found");
+    if (reviewer.role !== "admin") {
+      // Brands may only confirm fake views on a clip that is under review (approved + frozen), and
+      // never re-open a clip a ShalClip admin already decided on appeal — the admin's decision is final.
+      if (k.appeal_status === "overturned" || k.appeal_status === "upheld") fail("appeal_decided");
+      if (k.status !== "approved" || !k.frozen) fail("not_flagged");
+    }
     if (k.earned > 0) {
       run(
         "INSERT INTO ledger (user_id, amount, kind, campaign_id, clip_id, note) VALUES (?,?,'clawback',?,?,?)",

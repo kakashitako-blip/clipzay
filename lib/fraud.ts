@@ -169,5 +169,9 @@ export const FLAG_TEXT: Record<string, { en: string; my: string }> = {
   single_block_of_views: { en: "Most views arrived in one block", my: "View အများစု တစ်ခါတည်း ဝင်လာ" },
   tiny_account_viral: { en: "Tiny account (<200 followers) with a big clip", my: "Follower ၂၀၀ အောက် အကောင့်မှာ view များ" },
   video_unavailable: { en: "Video deleted or made private", my: "ဗီဒီယို ဖျက်ထား / private လုပ်ထား" },
+  owner_unchecked: {
+    en: "Channel owner couldn't be checked automatically — confirm it's the clipper's channel before approving",
+    my: "Channel ပိုင်ရှင်ကို အလိုအလျောက် မစစ်နိုင်ပါ — approve မလုပ်ခင် clipper ရဲ့ channel ဟုတ်မဟုတ် ကိုယ်တိုင်စစ်ပါ",
+  },
   just_over_cap: { en: "Views parked just over the payout cap", my: "View က ပေးငွေအများဆုံးအထက် နားမှာ ရပ်" },
 };

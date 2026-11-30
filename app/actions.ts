@@ -8,7 +8,7 @@ import { changePassword, currentUser, requireUser, signIn, signOut, signUp } fro
 import { errText, getLang } from "@/lib/i18n";
 import { normalizeUrl, platformFromUrl, profileUrl, PAY_METHODS, PLATFORMS, type PayMethod, type Platform } from "@/lib/config";
 import { saveProof } from "@/lib/uploads";
-import { fetchViews, profileHasCode, refreshAutoViews } from "@/lib/views";
+import { fetchViews, profileHasCode, refreshAutoViews, youtubeOwner } from "@/lib/views";
 import { fetchVideo, resolveVideoUrl } from "@/lib/tiktok";
 import { queryVideos } from "@/lib/tiktok-auth";
 import { accessTokenFor } from "@/lib/tiktok-session";
@@ -122,6 +122,10 @@ export async function submitClipAction(_: FormState, f: FormData): Promise<FormS
       const resolved = await resolveVideoUrl(raw);
       if (!resolved) throw new Error("bad_link");
       const accountId = n(f, "account_id");
+      // The account must be the caller's own BEFORE its stored TikTok tokens are touched
+      // (otherwise anyone could make us unseal/refresh another user's tokens).
+      const own = db.getSocialAccount(accountId);
+      if (!own || own.user_id !== u.id) throw new Error("not_found");
 
       // Logged in with TikTok → ask TikTok's official API. It only returns the user's OWN videos,
       // so a missing answer means "not your video" (or private/deleted).
@@ -158,7 +162,13 @@ export async function submitClipAction(_: FormState, f: FormData): Promise<FormS
 
     const url = normalizeUrl(raw);
     if (!url) throw new Error("bad_link");
-    db.submitClip(u.id, n(f, "campaign_id"), n(f, "account_id"), url, platform);
+    // YouTube: the Short must be on the clipper's own verified channel. If the owner can be read and
+    // it doesn't match, db.submitClip rejects it; if it can't be read, the clip is flagged for a human.
+    const owner = platform === "youtube" ? await youtubeOwner(url) : null;
+    db.submitClip(u.id, n(f, "campaign_id"), n(f, "account_id"), url, platform, {
+      author: owner ?? undefined,
+      ownerUnchecked: platform === "youtube" && !owner,
+    });
     const clip = db.listClipsByClipper(u.id).find((k) => k.url === url);
     if (clip) {
       const v = await fetchViews(clip);

@@ -123,6 +123,9 @@ export function ClipReviewList({
               {showCampaign && <> · {k.campaign_title}</>}
             </div>
             {k.views > 0 && <RiskBadge k={k} lang={lang} />}
+            {k.views === 0 && k.flags.includes("owner_unchecked") && (
+              <div className="mt-1 text-xs text-warn">⚑ {FLAG_TEXT.owner_unchecked[lang]}</div>
+            )}
           </div>
           <ActionForm action={reviewClipAction} compact className="flex flex-wrap items-center gap-2">
             <input type="hidden" name="id" value={k.id} />

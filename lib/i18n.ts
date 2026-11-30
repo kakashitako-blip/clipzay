@@ -793,6 +793,8 @@ const errors: Record<string, { en: string; my: string }> = {
   account_not_verified: { en: "Verify that account first", my: "အဲဒီအကောင့်ကို အရင် အတည်ပြုပါ" },
   link_platform_mismatch: { en: "The link doesn't match the selected account's platform", my: "Link နဲ့ ရွေးထားတဲ့အကောင့် platform မကိုက်ပါ" },
   link_not_your_account: { en: "That link isn't from your linked account", my: "ဒီ link က သင်ချိတ်ထားတဲ့ အကောင့်က မဟုတ်ပါ" },
+  appeal_decided: { en: "A ShalClip admin already decided this clip on appeal — only an admin can change it", my: "ဒီကလစ်ကို ShalClip admin က appeal မှာ ဆုံးဖြတ်ပြီးပါပြီ — admin ကပဲ ပြောင်းလို့ရပါတယ်" },
+  not_flagged: { en: "Only clips under review (flagged) can be marked as fake", my: "စစ်ဆေးနေဆဲ (flag ထားတဲ့) ကလစ်ကိုပဲ view အတုလို့ သတ်မှတ်လို့ရပါတယ်" },
   clip_duplicate: { en: "That clip was already submitted", my: "ဒီကလစ်ကို တင်ပြီးသားပါ" },
   daily_limit: { en: "Daily limit reached (30 clips)", my: "တစ်ရက်အကန့်အသတ် (ကလစ် ၃၀) ပြည့်ပါပြီ" },
   bad_link: { en: "Paste a TikTok video link (or a YouTube Shorts link)", my: "TikTok ဗီဒီယို link (သို့မဟုတ် YouTube Shorts link) ထည့်ပါ" },

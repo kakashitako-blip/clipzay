@@ -7,9 +7,7 @@ import {
   deleteOtherSessions,
   deleteSession,
   getAuthByUsername,
-  getUser,
   setPasswordHash,
-  setRole,
   userBySession,
   type Role,
   type User,
@@ -29,9 +27,14 @@ function verifyPassword(pw: string, stored: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+/**
+ * ADMIN_USERS is an allow-list, never a way to BECOME admin: the admin role is only ever set in the
+ * database by deploy/create-admin.mjs (or the dev seed). An account counts as admin only when its DB role
+ * is admin AND its username is listed — so removing a name from ADMIN_USERS revokes it, and signing up
+ * with a listed name gets an ordinary account.
+ */
 function admins(): Set<string> {
   return new Set(
-    // In production only names in ADMIN_USERS are admins (pre-create those accounts so nobody can sign up as one).
     (process.env.ADMIN_USERS ?? (process.env.NODE_ENV === "production" ? "" : "admin"))
       .split(",")
       .map((s) => s.trim().toLowerCase())
@@ -41,7 +44,10 @@ function admins(): Set<string> {
 
 export async function currentUser(): Promise<User | null> {
   const t = (await cookies()).get(COOKIE)?.value;
-  return t ? (userBySession(t) ?? null) : null;
+  const u = t ? (userBySession(t) ?? null) : null;
+  // a DB admin whose name was removed from ADMIN_USERS loses admin powers immediately
+  if (u?.role === "admin" && !admins().has(u.username.toLowerCase())) return { ...u, role: "brand" };
+  return u;
 }
 
 export async function requireUser(...roles: Role[]): Promise<User> {
@@ -73,17 +79,13 @@ export async function signUp(input: {
   if (input.password.length < 8) return "bad_password";
   if (input.displayName.trim().length < 2) return "bad_display";
   if (getAuthByUsername(username)) return "username_taken";
-  let u = createUser({
+  const u = createUser({
     username,
     displayName: input.displayName.trim().slice(0, 40),
     passwordHash: hashPassword(input.password),
     role: input.role,
     phone: input.phone.trim() || undefined,
   });
-  if (admins().has(username.toLowerCase())) {
-    setRole(u.id, "admin");
-    u = getUser(u.id)!;
-  }
   await startSession(u.id);
   return null;
 }
@@ -91,7 +93,6 @@ export async function signUp(input: {
 export async function signIn(username: string, password: string): Promise<string | null> {
   const a = getAuthByUsername(username.trim());
   if (!a || !verifyPassword(password, a.password_hash)) return "wrong_login";
-  if (admins().has(username.trim().toLowerCase())) setRole(a.id, "admin");
   await startSession(a.id);
   return null;
 }

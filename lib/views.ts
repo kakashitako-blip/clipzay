@@ -28,10 +28,12 @@ async function youtubeViews(url: string): Promise<Reading | null> {
   const key = process.env.YT_API_KEY;
   const id = youtubeId(url);
   if (!key || !id) return null;
-  const r = await fetch(
-    `https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${encodeURIComponent(id)}&key=${key}`,
-    { cache: "no-store" },
-  );
+  // key in a header, not the query string, so it stays out of proxy/access logs
+  const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${encodeURIComponent(id)}`, {
+    headers: { "X-Goog-Api-Key": key },
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  });
   if (!r.ok) return null;
   const j = (await r.json()) as {
     items?: { statistics?: { viewCount?: string; likeCount?: string; commentCount?: string } }[];
@@ -41,6 +43,48 @@ async function youtubeViews(url: string): Promise<Reading | null> {
   if (!Number.isFinite(n)) return null;
   const num = (v?: string) => (v === undefined ? null : Number(v));
   return { views: n, likes: num(st?.likeCount), comments: num(st?.commentCount), shares: null };
+}
+
+/**
+ * Who owns a YouTube video, as a bare lowercase @handle (no "@"), or null if it can't be read.
+ * With YT_API_KEY: official Data API (video → channel → customUrl). Without: the public Shorts page,
+ * fetched from a fixed youtube.com URL built from the parsed video id (never a user-supplied URL).
+ */
+export async function youtubeOwner(url: string): Promise<string | null> {
+  const id = youtubeId(url);
+  if (!id) return null;
+  const bare = (h: string) => decodeURIComponent(h).replace(/^@/, "").toLowerCase();
+  try {
+    const key = process.env.YT_API_KEY;
+    if (key) {
+      const api = (path: string) =>
+        fetch(`https://www.googleapis.com/youtube/v3/${path}`, {
+          headers: { "X-Goog-Api-Key": key },
+          cache: "no-store",
+          signal: AbortSignal.timeout(10_000),
+        }).then((r) => (r.ok ? r.json() : null));
+      const v = (await api(`videos?part=snippet&id=${encodeURIComponent(id)}`)) as { items?: { snippet?: { channelId?: string } }[] } | null;
+      const ch = v?.items?.[0]?.snippet?.channelId;
+      if (ch) {
+        const c = (await api(`channels?part=snippet&id=${encodeURIComponent(ch)}`)) as { items?: { snippet?: { customUrl?: string } }[] } | null;
+        const custom = c?.items?.[0]?.snippet?.customUrl;
+        if (custom) return bare(custom);
+      }
+    }
+    const r = await fetch(`https://www.youtube.com/shorts/${encodeURIComponent(id)}`, {
+      headers: { "user-agent": UA, "accept-language": "en-US,en;q=0.9" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!r.ok) return null;
+    const html = (await r.text()).slice(0, 2_000_000);
+    const m =
+      html.match(/"ownerProfileUrl":"https?:\\?\/\\?\/www\.youtube\.com\\?\/@([^"\\]+)"/) ??
+      html.match(/"canonicalBaseUrl":"\\?\/@([^"\\]+)"/);
+    return m ? bare(m[1]) : null;
+  } catch {
+    return null;
+  }
 }
 
 async function tiktokViews(url: string): Promise<Reading | "missing" | null> {
