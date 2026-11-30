@@ -34,7 +34,7 @@ export function ActionForm({
           {state.error}
         </p>
       )}
-      {state.ok && !compact && <p className="mt-2 text-sm text-emerald-600">{state.ok}</p>}
+      {state.ok && !compact && <p className="mt-2 text-sm text-ok">{state.ok}</p>}
     </form>
   );
 }

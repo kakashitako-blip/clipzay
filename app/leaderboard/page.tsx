@@ -6,6 +6,7 @@ import { getT } from "@/lib/i18n";
 import { compact, mmk } from "@/lib/config";
 import { Avatar, LeaderRow } from "../components/leaderboard";
 import { Em } from "../components/ui";
+import { CountUp } from "../components/countup";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Leaderboard — ShalClip" };
@@ -29,7 +30,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
 
   return (
     <div className="space-y-6">
-      <section className="relative left-1/2 -mt-8 w-screen -translate-x-1/2 bg-night px-4 pb-12 pt-12 text-white">
+      <section className="grain relative left-1/2 -mt-8 w-screen -translate-x-1/2 bg-night px-4 pb-12 pt-12 text-white">
         <div className="mx-auto max-w-4xl text-center">
           <span className="eyebrow text-white/60">{t("lb_eyebrow")}</span>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
@@ -62,7 +63,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
                     {user?.id === l.user_id && <span className="ml-1 text-xs text-lime">({t("lb_you")})</span>}
                   </div>
                   {l.handle && <div className="truncate text-[11px] text-white/50 sm:text-xs">@{l.handle}</div>}
-                  <div className="mt-2 font-mono text-sm font-semibold sm:mt-3 sm:text-xl">{mmk(l.earned)}</div>
+                  <div className="mt-2 font-mono text-sm font-semibold sm:mt-3 sm:text-xl"><CountUp value={l.earned} suffix=" Ks" /></div>
                   <div className="mt-1 text-[10px] text-white/50 sm:text-xs">
                     {compact(l.views)} {t("lb_views").toLowerCase()} · {l.clips} {t("lb_clips").toLowerCase()}
                   </div>

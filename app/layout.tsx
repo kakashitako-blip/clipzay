@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif, Noto_Sans_Myanmar } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
@@ -17,7 +17,13 @@ const myanmar = Noto_Sans_Myanmar({ variable: "--font-myanmar", subsets: ["myanm
 export const metadata: Metadata = {
   title: "ShalClip — Myanmar clipping marketplace",
   description: "Streamers and brands pay Myanmar clippers per 1,000 views on TikTok and YouTube Shorts.",
+  // absolute URLs for the share image; behind the tunnel the request host is localhost
+  metadataBase: new URL(process.env.SITE_URL ?? "https://shalclip.com"),
+  openGraph: { siteName: "ShalClip", type: "website" },
 };
+
+// Browser bar / phone status bar in the brand's Night (MOTION.md look A)
+export const viewport: Viewport = { themeColor: "#0b1226" };
 
 function Logo() {
   return (

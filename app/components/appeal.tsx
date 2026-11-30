@@ -10,7 +10,7 @@ type T = (k: Key) => string;
 /** Clipper side: appeal a rejected clip once, then see the outcome. */
 export function AppealBox({ k, t }: { k: Clip; t: T }) {
   if (k.appeal_status === "open")
-    return <div className="mt-1 text-xs text-amber-600">⏳ {t("appeal_open")}</div>;
+    return <div className="mt-1 text-xs text-warn">⏳ {t("appeal_open")}</div>;
   if (k.appeal_status === "upheld" || k.appeal_status === "overturned")
     return (
       <div className={`mt-1 text-xs ${k.appeal_status === "overturned" ? "text-lime" : "text-muted"}`}>

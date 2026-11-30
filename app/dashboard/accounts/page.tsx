@@ -42,7 +42,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
       <h1 className="text-3xl font-semibold tracking-tight">{t("accounts")}</h1>
 
       {msg && (
-        <div className={`rounded-2xl px-4 py-3 text-sm ${msg.good ? "bg-emerald-50 text-emerald-700" : "bg-rose/5 text-rose"}`}>
+        <div className={`rounded-2xl px-4 py-3 text-sm ${msg.good ? "bg-ok/10 text-ok" : "bg-rose/5 text-rose"}`}>
           {t(msg.key)}
         </div>
       )}

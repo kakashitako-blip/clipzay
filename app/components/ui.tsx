@@ -5,6 +5,21 @@ import type { Key } from "@/lib/i18n";
 
 type T = (k: Key) => string;
 
+/** Headline text that only wraps at spaces. Burmese has no spaces inside words, so browsers otherwise break mid-word (အကောင်း|ဆုံး). */
+export function Words({ text }: { text: string }) {
+  const parts = text.split(" ");
+  return (
+    <>
+      {parts.map((w, i) => (
+        <span key={i} className="whitespace-nowrap">
+          {w}
+          {i < parts.length - 1 ? " " : ""}
+        </span>
+      ))}
+    </>
+  );
+}
+
 /** Headline highlight. English → serif italic; Burmese → brand-blue bold (the serif has no Myanmar glyphs and fake italics break the script). See docs/BRAND.md. */
 export function Em({ children, dark = false }: { children: string; dark?: boolean }) {
   if (/[က-႟]/.test(children)) return <span className={dark ? "em-my em-my-dark" : "em-my"}>{children}</span>;
@@ -30,14 +45,14 @@ export function PlatformChips({ csv }: { csv: string }) {
 }
 
 const STATUS_STYLE: Record<string, string> = {
-  pending: "border-amber-400/40 text-amber-600",
+  pending: "border-warn/40 text-warn",
   approved: "border-lime/40 text-lime",
   verified: "border-lime/40 text-lime",
   accepted: "border-lime/40 text-lime",
   paid: "border-lime/40 text-lime",
   active: "border-lime/40 text-lime",
   rejected: "border-rose/40 text-rose",
-  paused: "border-amber-400/40 text-amber-600",
+  paused: "border-warn/40 text-warn",
   ended: "border-line text-muted",
   draft: "border-violet/50 text-violet",
 };

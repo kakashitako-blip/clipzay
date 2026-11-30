@@ -14,6 +14,16 @@
   --violet: #7b5cff;
   --rose: #e2335f;
   --night: #0b1226; /* dark cards / hero */
+  --sky: #8fa9ff; /* Shal Blue lifted for dark grounds (8.2:1 on Night) */
+  --ok: #047857; /* paid / approved */
+  --warn: #d97706; /* pending / under review */
+
+  /* Motion tokens — MOTION.md §3 */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* enters */
+  --ease-move: cubic-bezier(0.2, 0.8, 0.2, 1); /* things that travel (cards, carousel) */
+  --dur-fast: 150ms; /* hovers, colour changes */
+  --dur-base: 300ms; /* enters, captions */
+  --dur-slow: 500ms; /* card moves */
 }
 
 @theme inline {
@@ -28,6 +38,9 @@
   --color-violet: var(--violet);
   --color-rose: var(--rose);
   --color-night: var(--night);
+  --color-sky: var(--sky);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
   --font-sans: var(--font-geist), var(--font-myanmar), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-serif: var(--font-serif-display), var(--font-myanmar), Georgia, serif;
@@ -40,6 +53,42 @@ body {
 }
 :lang(my) body {
   line-height: 1.75;
+}
+::selection {
+  background: rgba(47, 98, 255, 0.18);
+}
+:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+.bg-night :focus-visible {
+  outline-color: var(--sky);
+}
+
+/* 4% grain on dark grounds only (MOTION.md §5) — stops gradient banding */
+.grain {
+  position: relative;
+  isolation: isolate;
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* entrance: quick in, soft landing, no bounce. Ends fully visible; skipped for reduced motion. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+}
+.rise {
+  animation: rise var(--dur-slow) var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
 }
 
 /* serif italic highlight words inside headlines, e.g. Discover <em class="serif">Top Creator</em> Clips */
@@ -56,7 +105,7 @@ body {
   color: var(--lime);
 }
 .em-my-dark {
-  color: #8fa9ff; /* oklch(.75 .128 270): Shal Blue lifted for dark grounds, 8.2:1 on Night */
+  color: var(--sky);
 }
 
 .card {
@@ -92,7 +141,8 @@ body {
   padding: 0.6rem 1.15rem;
   font-weight: 600;
   font-size: 0.875rem;
-  transition: transform 0.08s, filter 0.15s, background 0.15s, border-color 0.15s;
+  transition: transform 80ms var(--ease-out), filter var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
   white-space: nowrap;
 }
 .btn:active {
@@ -198,7 +248,8 @@ table.tbl td {
   animation: drift 22s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-drift {
+  .hero-drift,
+  .rise {
     animation: none;
   }
 }

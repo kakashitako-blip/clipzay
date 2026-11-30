@@ -108,7 +108,7 @@ export default async function Dashboard() {
       )}
 
       {underReview.length > 0 && (
-        <section className="space-y-3 rounded-[1.4rem] border border-amber-400/50 bg-amber-50 p-5">
+        <section className="space-y-3 rounded-[1.4rem] border border-warn/50 bg-warn/10 p-5">
           <p className="text-sm font-medium text-amber-800">⚠️ {t("review_banner").replace("{n}", String(underReview.length))}</p>
           {underReview.map((k) => (
             <div key={k.id} className="rounded-xl bg-white p-4 text-sm">
@@ -134,7 +134,7 @@ export default async function Dashboard() {
                   </ActionForm>
                 </>
               )}
-              {k.proof_status === "submitted" && <p className="mt-2 text-xs text-emerald-700">✓ {t("proof_waiting")}</p>}
+              {k.proof_status === "submitted" && <p className="mt-2 text-xs text-ok">✓ {t("proof_waiting")}</p>}
             </div>
           ))}
         </section>

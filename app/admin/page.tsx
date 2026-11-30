@@ -32,7 +32,7 @@ function Section({ title, count, children }: { title: string; count?: number; ch
   return (
     <section className="card p-5">
       <h2 className="mb-2 font-bold">
-        {title} {count !== undefined && <span className={count ? "text-amber-600" : "text-muted"}>({count})</span>}
+        {title} {count !== undefined && <span className={count ? "text-warn" : "text-muted"}>({count})</span>}
       </h2>
       {children}
     </section>
@@ -125,7 +125,7 @@ export default async function Admin() {
                     @{w.username} · {w.created_at}
                   </div>
                   {w.banned === 1 && <span className="pill mt-1 border-rose/50 text-rose">⛔ {t("badge_banned")}</span>}
-                  {w.under_review === 1 && <span className="pill mt-1 border-amber-400/60 text-amber-600">⚠️ {t("badge_review")}</span>}
+                  {w.under_review === 1 && <span className="pill mt-1 border-warn/60 text-warn">⚠️ {t("badge_review")}</span>}
                 </div>
                 <ActionForm action={decideWithdrawalAction} compact className="flex flex-wrap gap-2">
                   <input type="hidden" name="id" value={w.id} />
@@ -215,7 +215,7 @@ export default async function Admin() {
                       {due > 0 ? (
                         <ActionForm action={refundAction} compact className="flex items-center justify-end gap-2">
                           <input type="hidden" name="id" value={c.id} />
-                          <span className="font-mono text-amber-600">{mmk(due)}</span>
+                          <span className="font-mono text-warn">{mmk(due)}</span>
                           <Submit variant="ghost" className="px-2 py-1 text-xs">
                             {t("refund")}
                           </Submit>

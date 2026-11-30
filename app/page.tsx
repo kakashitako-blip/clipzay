@@ -3,9 +3,10 @@ import { expireCampaigns, leaderboard, listActiveCampaigns, platformStats } from
 import { getT } from "@/lib/i18n";
 import { compact, mmk } from "@/lib/config";
 import { featuredClips } from "@/lib/featured";
-import { CampaignCard, Em, Empty } from "./components/ui";
+import { CampaignCard, Em, Empty, Words } from "./components/ui";
 import { ClipCarousel, type CarouselClip } from "./components/carousel";
 import { LeaderRow } from "./components/leaderboard";
+import { CountUp } from "./components/countup";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ function Dots({ on, total = 12 }: { on: number; total?: number }) {
 
 export default async function Home() {
   expireCampaigns();
-  const { t } = await getT();
+  const { t, lang } = await getT();
   const s = platformStats();
   const campaigns = listActiveCampaigns();
   const leaders = leaderboard("month", 5);
@@ -47,7 +48,7 @@ export default async function Home() {
   return (
     <div className="space-y-24 pb-8">
       {/* ---------- HERO (full bleed under the transparent header) ---------- */}
-      <section className="relative left-1/2 -mt-8 w-screen -translate-x-1/2 overflow-hidden bg-night text-white">
+      <section className="grain relative left-1/2 -mt-8 w-screen -translate-x-1/2 overflow-hidden bg-night text-white">
         <div className="hero-drift absolute inset-0 grid grid-cols-3 opacity-60" aria-hidden>
           {heroCovers.map((id) => (
             // eslint-disable-next-line @next/next/no-img-element
@@ -62,16 +63,18 @@ export default async function Home() {
           }}
         />
         <div className="relative mx-auto flex min-h-[600px] max-w-4xl flex-col items-center justify-center px-5 pb-20 pt-32 text-center sm:min-h-[680px]">
-          <span className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-white/85 backdrop-blur">
+          <span className="rise rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-white/85 backdrop-blur">
             🇲🇲 Myanmar · TikTok · YouTube Shorts
           </span>
-          <h1 className="mt-6 text-[2.6rem] font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
-            {t("hero_pre")} <Em dark>{t("hero_em")}</Em>
+          <h1
+            className={`rise mt-6 font-semibold leading-[1.05] tracking-tight [--d:80ms] sm:text-6xl lg:text-7xl ${lang === "my" ? "text-[2.1rem]" : "text-[2.6rem]"}`}
+          >
+            <Words text={t("hero_pre")} /> <Em dark>{t("hero_em")}</Em>
             <br />
-            {t("hero_post")}
+            <Words text={t("hero_post")} />
           </h1>
-          <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">{t("hero_sub")}</p>
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <p className="rise mt-6 max-w-xl text-sm leading-relaxed text-white/75 [--d:160ms] sm:text-base">{t("hero_sub")}</p>
+          <div className="rise mt-9 flex flex-wrap justify-center gap-3 [--d:240ms]">
             <Link href="/signup?role=clipper" className="btn btn-white px-7 py-3.5">
               {t("start_clipping")}
             </Link>
@@ -89,7 +92,7 @@ export default async function Home() {
       <section className="text-center">
         <span className="eyebrow">{t("trending")}</span>
         <h2 className="mx-auto mt-5 max-w-2xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
-          {t("trend_pre")} <Em>{t("trend_em")}</Em> {t("trend_post")}
+          <Words text={t("trend_pre")} /> <Em>{t("trend_em")}</Em> <Words text={t("trend_post")} />
         </h2>
         <div className="mt-12">
           <ClipCarousel clips={clips} watchLabel={t("watch")} viewAllLabel={t("view_all")} />
@@ -105,7 +108,7 @@ export default async function Home() {
         </div>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
           {/* dark card */}
-          <div className="flex min-h-[300px] flex-col rounded-[1.6rem] bg-night p-6 text-white">
+          <div className="grain flex min-h-[300px] flex-col overflow-hidden rounded-[1.6rem] bg-night p-6 text-white">
             <div className="flex items-center justify-between">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-lg">✂︎</span>
               <span className="flex items-center gap-2 text-[11px] text-white/60">
@@ -162,12 +165,14 @@ export default async function Home() {
 
       {/* ---------- BIG STATS ROW ---------- */}
       <section className="grid grid-cols-2 gap-y-10 border-y border-line py-12 text-center md:grid-cols-4">
-        {[
-          [avgRate.toLocaleString("en-US"), t("s_rate")],
-          [t("hourly"), t("s_hourly")],
-          [t("days7"), t("s_hold")],
-          ["KBZPay", t("s_pay")],
-        ].map(([big, small]) => (
+        {(
+          [
+            [<CountUp key="r" value={avgRate} />, t("s_rate")],
+            [t("hourly"), t("s_hourly")],
+            [t("days7"), t("s_hold")],
+            ["KBZPay", t("s_pay")],
+          ] as [React.ReactNode, string][]
+        ).map(([big, small]) => (
           <div key={small}>
             <div className="text-3xl font-semibold tracking-tight sm:text-4xl">{big}</div>
             <div className="mt-1.5 text-xs text-muted">{small}</div>
@@ -176,13 +181,13 @@ export default async function Home() {
       </section>
 
       {/* ---------- TRUST: HOW FAKE VIEWS ARE CAUGHT ---------- */}
-      <section className="relative left-1/2 w-screen -translate-x-1/2 bg-night px-4 py-16 text-white sm:py-20">
+      <section className="grain relative left-1/2 w-screen -translate-x-1/2 bg-night px-4 py-16 text-white sm:py-20">
         <div className="mx-auto max-w-6xl">
           <div className="grid items-end gap-6 md:grid-cols-[1.1fr_1fr]">
             <div>
               <span className="eyebrow text-white/60">{t("trust_eyebrow")}</span>
               <h2 className="mt-4 text-3xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
-                {t("trust_pre")} <Em dark>{t("trust_em")}</Em>
+                <Words text={t("trust_pre")} /> <Em dark>{t("trust_em")}</Em>
               </h2>
             </div>
             <p className="text-sm leading-relaxed text-white/65">{t("trust_sub")}</p>
