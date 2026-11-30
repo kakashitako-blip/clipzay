@@ -131,19 +131,29 @@ export function CopyCode({ code }: { code: string }) {
  */
 export function NavLinks({ items, mobile = false }: { items: [string, string][]; mobile?: boolean }) {
   const path = usePathname();
+  // Tab the user just clicked: highlight it at once instead of after the server round trip
+  // (the VPS is far from Myanmar/Vietnam, so a page can take a second to arrive). Cleared when the route lands.
+  const [clicked, setClicked] = useState<{ href: string; from: string } | null>(null);
   const isActive = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
-  const current = items.findIndex(([href]) => isActive(href));
+  const routeIndex = items.findIndex(([href]) => isActive(href));
+  const pending = clicked && clicked.from === path ? items.findIndex(([href]) => href === clicked.href) : -1;
+  const current = pending >= 0 ? pending : routeIndex;
+  useEffect(() => setClicked(null), [path]); // route landed (or back/forward): drop the optimistic tab
   return (
     <>
       {items.map(([href, label], i) => {
         const active = i === current;
-        const dir = current < 0 || i === current ? [] : [i > current ? "nav-forward" : "nav-back"];
+        const dir = routeIndex < 0 || i === routeIndex ? [] : [i > routeIndex ? "nav-forward" : "nav-back"];
         return (
           <Link
             key={href}
             href={href}
             transitionTypes={dir}
-            aria-current={active ? "page" : undefined}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; // new tab/window
+              if (i !== routeIndex) setClicked({ href, from: path });
+            }}
+            aria-current={i === routeIndex ? "page" : undefined}
             className={`relative isolate whitespace-nowrap rounded-full px-3 ${mobile ? "py-1" : "py-1.5"} transition-colors duration-150 ${
               active ? "font-medium text-[var(--hdr-fg)]" : "text-[var(--hdr-muted)] hover:bg-[var(--hdr-hover)] hover:text-[var(--hdr-fg)]"
             }`}

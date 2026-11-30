@@ -147,7 +147,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <ul className="mt-4 space-y-2.5">
                   {links.map(([href, label]) => (
                     <li key={href}>
-                      <Link href={href} className="text-[13px] text-muted transition-colors hover:text-fg">
+                      <Link href={href} prefetch={false} className="text-[13px] text-muted transition-colors hover:text-fg">
                         {label}
                       </Link>
                     </li>
