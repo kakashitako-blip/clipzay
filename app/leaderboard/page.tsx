@@ -3,7 +3,7 @@ import Link from "next/link";
 import { leaderboard, type LeaderPeriod } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
-import { compact } from "@/lib/config";
+import { compact, DEMO_MODE } from "@/lib/config";
 import { Avatar, LeaderRow, StatusChip, type StatusLabels } from "../components/leaderboard";
 import { SAMPLE_LEADERS } from "@/lib/leaderboard-sample";
 import { Em } from "../components/ui";
@@ -60,7 +60,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
             ))}
           </div>
 
-          {sample && (
+          {sample && !DEMO_MODE && (
             <div className="mt-8">
               <span className="pill border-amber-300/50 bg-amber-300/10 text-amber-200">{t("lb_sample_badge")}</span>
             </div>
@@ -127,7 +127,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
             </ol>
           </div>
         )}
-        {sample && (
+        {sample && !DEMO_MODE && (
           <div className="card flex flex-wrap items-center justify-between gap-4 p-5">
             <p className="min-w-0 flex-1 basis-64 text-sm text-muted">
               <span className="font-semibold text-fg">{t("lb_sample_badge")}.</span> {t("lb_sample_note")}

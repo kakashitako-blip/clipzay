@@ -109,3 +109,9 @@ export function normalizeUrl(raw: string): string | null {
   const qs = keep.toString();
   return `https://${host}${u.pathname.replace(/\/+$/, "")}${qs ? `?${qs}` : ""}`;
 }
+
+/**
+ * DEMO_MODE=1 (VPS env) = internal look-and-feel preview before launch: example campaigns/clippers show
+ * WITHOUT "Example" labels and the whole site is noindex. Must be OFF at launch (see docs/LAUNCH.md).
+ */
+export const DEMO_MODE = process.env.DEMO_MODE === "1";

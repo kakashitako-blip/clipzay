@@ -5,7 +5,7 @@ import "./globals.css";
 import { currentUser } from "@/lib/session";
 import { getT, type Key } from "@/lib/i18n";
 import { balance, listSocialAccounts } from "@/lib/db";
-import { mmk } from "@/lib/config";
+import { DEMO_MODE, mmk } from "@/lib/config";
 import { setLangAction, signOutAction } from "./actions";
 import { AccountMenu, HeaderFrame, LangToggle } from "./components/client";
 
@@ -20,6 +20,8 @@ export const metadata: Metadata = {
   // absolute URLs for the share image; behind the tunnel the request host is localhost
   metadataBase: new URL(process.env.SITE_URL ?? "https://shalclip.com"),
   openGraph: { siteName: "ShalClip", type: "website" },
+  // pre-launch demo data must never be indexed
+  ...(DEMO_MODE ? { robots: { index: false, follow: false } } : {}),
 };
 
 // Browser bar / phone status bar in the brand's Night (MOTION.md look A)

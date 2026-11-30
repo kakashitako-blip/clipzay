@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { expireCampaigns, leaderboard, listActiveCampaigns, platformStats } from "@/lib/db";
 import { getT } from "@/lib/i18n";
-import { compact, mmk } from "@/lib/config";
+import { compact, DEMO_MODE, mmk } from "@/lib/config";
 import { featuredClips } from "@/lib/featured";
 import { CampaignCard, Em, Empty, Words } from "./components/ui";
 import { ClipCarousel, type CarouselClip } from "./components/carousel";
@@ -33,6 +33,15 @@ export default async function Home() {
   // before launch: labelled, non-joinable example campaigns (same as /campaigns)
   const cSample = liveCampaigns.length === 0;
   const campaigns = cSample ? SAMPLE_CAMPAIGNS : liveCampaigns;
+  // internal demo (DEMO_MODE, pre-launch only): headline numbers come from the example data
+  const stats =
+    DEMO_MODE && cSample
+      ? {
+          live: SAMPLE_CAMPAIGNS.length,
+          earned: SAMPLE_LEADERS.reduce((a, l) => a + l.earned, 0),
+          views: SAMPLE_LEADERS.reduce((a, l) => a + l.views, 0),
+        }
+      : { live: s.live, earned: s.earned, views: s.views };
   const realLeaders = leaderboard("month", 5);
   // before launch: same labelled example as /leaderboard
   const lbSample = realLeaders.length === 0;
@@ -239,13 +248,13 @@ export default async function Home() {
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className="eyebrow">{t("live_campaigns")}</span>
-            {cSample ? (
+            {cSample && !DEMO_MODE ? (
               <div className="mt-3">
                 <span className="pill border-warn/40 bg-warn/10 text-warn">{t("lb_sample_badge")}</span>
               </div>
             ) : (
               <div className="mt-3 text-sm text-muted">
-                {s.live} · {mmk(s.earned)} {t("stat_paid").toLowerCase()} · {compact(s.views)} {t("views")}
+                {stats.live} · {mmk(stats.earned)} {t("stat_paid").toLowerCase()} · {compact(stats.views)} {t("views")}
               </div>
             )}
           </div>
@@ -272,7 +281,7 @@ export default async function Home() {
               <span className="eyebrow">{t("lb_eyebrow")}</span>
               <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">
                 {t("lb_month")}
-                {lbSample && <span className="pill border-warn/40 bg-warn/10 text-warn">{t("lb_sample_badge")}</span>}
+                {lbSample && !DEMO_MODE && <span className="pill border-warn/40 bg-warn/10 text-warn">{t("lb_sample_badge")}</span>}
               </div>
             </div>
             <Link href="/leaderboard" className="text-sm font-medium hover:underline">
@@ -284,7 +293,7 @@ export default async function Home() {
               <LeaderRow key={l.user_id} l={l} rank={i + 1} labels={lbLabels} />
             ))}
           </ol>
-          {lbSample && <p className="mt-3 text-xs text-muted">{t("lb_sample_note")}</p>}
+          {lbSample && !DEMO_MODE && <p className="mt-3 text-xs text-muted">{t("lb_sample_note")}</p>}
         </section>
       )}
 

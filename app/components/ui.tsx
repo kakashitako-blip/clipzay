@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { compact, mmk, PLATFORM_LABEL, type Platform } from "@/lib/config";
+import { compact, DEMO_MODE, mmk, PLATFORM_LABEL, type Platform } from "@/lib/config";
 import type { Campaign } from "@/lib/db";
 import type { Key } from "@/lib/i18n";
 
@@ -87,7 +87,7 @@ export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
         <div>
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
             {c.brand_name}
-            {sample && <span className="pill border-warn/40 bg-warn/10 py-0 text-[10px] text-warn">{t("ex_label")}</span>}
+            {sample && !DEMO_MODE && <span className="pill border-warn/40 bg-warn/10 py-0 text-[10px] text-warn">{t("ex_label")}</span>}
           </div>
           <h3 className="mt-0.5 font-bold leading-snug group-hover:text-lime">{c.title}</h3>
         </div>
@@ -123,6 +123,7 @@ export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
 
 /** Banner above launch-preview content: says plainly that it's an example. */
 export function SampleNote({ t, text }: { t: T; text: string }) {
+  if (DEMO_MODE) return null;
   return (
     <div className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl border border-warn/30 bg-warn/[0.06] px-4 py-3 text-sm">
       <span className="pill border-warn/40 bg-white text-warn">{t("lb_sample_badge")}</span>
