@@ -176,18 +176,22 @@ export async function refreshAutoViews(): Promise<{ checked: number; updated: nu
 // Bio check for account verification.
 // "unreadable" = TikTok didn't show the profile to our server (it hides small accounts from
 // data-centre IPs, status 10221) — an admin verifies those by hand.
-export async function profileHasCode(profileUrl: string, code: string): Promise<"yes" | "no" | "unreadable"> {
+// "yes" also returns the platform's user id when known (TikTok), so it can be pinned to the account.
+export async function profileHasCode(
+  profileUrl: string,
+  code: string,
+): Promise<{ result: "yes"; uid: string | null } | { result: "no" | "unreadable" }> {
   try {
     const u = new URL(profileUrl);
     if (isTikTokHost(u.hostname)) {
       const p = await fetchProfile(u.pathname.replace(/^\/@/, ""));
-      if (!p) return "unreadable";
-      return p.bio.includes(code) ? "yes" : "no";
+      if (!p) return { result: "unreadable" };
+      return p.bio.includes(code) ? { result: "yes", uid: p.id } : { result: "no" };
     }
     const r = await fetch(profileUrl, { headers: { "user-agent": UA }, cache: "no-store", signal: AbortSignal.timeout(15_000) });
-    if (!r.ok) return "unreadable";
-    return (await r.text()).includes(code) ? "yes" : "no";
+    if (!r.ok) return { result: "unreadable" };
+    return (await r.text()).slice(0, 3_000_000).includes(code) ? { result: "yes", uid: null } : { result: "no" };
   } catch {
-    return "unreadable";
+    return { result: "unreadable" };
   }
 }

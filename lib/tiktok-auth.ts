@@ -106,7 +106,9 @@ export async function queryVideos(access: string, ids: string[]): Promise<ApiVid
 function key(): Buffer {
   const k = process.env.TOKEN_KEY;
   if (k && /^[0-9a-f]{64}$/i.test(k)) return Buffer.from(k, "hex");
-  // fallback so dev works without the env var; production sets TOKEN_KEY
+  // production never falls back to a derived key: refuse to store or read tokens without a real TOKEN_KEY
+  if (process.env.NODE_ENV === "production") throw new Error("TOKEN_KEY missing or not 64 hex chars");
+  // dev fallback so local work runs without the env var
   return createHash("sha256").update(`clipzay:${process.env.TIKTOK_CLIENT_SECRET ?? "dev"}`).digest();
 }
 export function seal(plain: string): string {

@@ -9,6 +9,7 @@ const UA =
 export type TikTokVideo = {
   id: string;
   author: string; // uniqueId, lowercase
+  authorId: string | null; // numeric user id: stays the same when the handle is renamed
   postedAt: Date;
   views: number;
   likes: number;
@@ -130,6 +131,7 @@ export async function fetchVideo(url: string): Promise<TikTokVideo | "missing" |
   return {
     id: String(it.id),
     author: String(it.author?.uniqueId ?? "").toLowerCase(),
+    authorId: it.author?.id ? String(it.author.id) : null,
     postedAt: new Date(Number(it.createTime) * 1000),
     views,
     likes: num(st.diggCount) ?? 0,
@@ -145,12 +147,16 @@ export async function fetchVideo(url: string): Promise<TikTokVideo | "missing" |
 }
 
 /** Profile bio + followers (for the bio-code ownership check). */
-export async function fetchProfile(handle: string): Promise<{ bio: string; followers: number | null } | null> {
+export async function fetchProfile(handle: string): Promise<{ bio: string; followers: number | null; id: string | null } | null> {
   const r = await get(`https://www.tiktok.com/@${encodeURIComponent(handle)}`);
   if (!r || !r.ok) return null;
   const s = scope(await r.text());
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const info = (s?.["webapp.user-detail"] as any)?.userInfo;
   if (!info?.user) return null;
-  return { bio: String(info.user.signature ?? ""), followers: num(info.stats?.followerCount) };
+  return {
+    bio: String(info.user.signature ?? ""),
+    followers: num(info.stats?.followerCount),
+    id: info.user.id ? String(info.user.id) : null,
+  };
 }

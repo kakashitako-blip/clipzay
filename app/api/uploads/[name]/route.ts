@@ -16,7 +16,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ name: s
   try {
     const buf = await readFile(path.join(UPLOAD_DIR, name));
     return new Response(new Uint8Array(buf), {
-      headers: { "content-type": UPLOAD_MIME[name.split(".")[1]], "cache-control": "private, max-age=3600" },
+      headers: {
+        "content-type": UPLOAD_MIME[name.split(".")[1]],
+        "cache-control": "private, max-age=3600",
+        // never sniffed as anything but an image, never run as a page, shown inline under a neutral name
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'none'; sandbox",
+        "content-disposition": `inline; filename="proof.${name.split(".")[1]}"`,
+      },
     });
   } catch {
     return new Response("Not found", { status: 404 });

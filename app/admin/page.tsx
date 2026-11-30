@@ -88,6 +88,7 @@ export default async function Admin() {
                   <div>
                     <span className="font-mono text-lime">{mmk(d.amount)}</span> · {PAY_LABEL[d.method]} ·{" "}
                     <span className="font-mono">#{d.txn_ref}</span> <ProofLink file={d.proof} />
+                    {d.dup_ref ? <span className="pill ml-1 border-rose/50 text-rose">⚠ {t("dup_ref")}</span> : null}
                   </div>
                   <div className="text-xs text-muted">
                     @{d.username} · {d.campaign_title} · {d.created_at}

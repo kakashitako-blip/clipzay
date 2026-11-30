@@ -58,7 +58,11 @@ export async function requireUser(...roles: Role[]): Promise<User> {
 }
 
 async function startSession(userId: number) {
-  (await cookies()).set(COOKIE, createSession(userId), {
+  const store = await cookies();
+  // a token already in this browser (another account, or a planted one) is ended, never reused
+  const prev = store.get(COOKIE)?.value;
+  if (prev) deleteSession(prev);
+  store.set(COOKIE, createSession(userId), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

@@ -10,19 +10,34 @@ const TYPES: Record<string, string> = {
 };
 const MAX = 5 * 1024 * 1024;
 
+/**
+ * Re-encode the image: it must really decode as an image, EXIF orientation is applied, and all metadata
+ * (GPS location, phone model, timestamps) is dropped — sharp writes no metadata unless asked to.
+ */
+async function clean(buf: Buffer, ext: string): Promise<Buffer> {
+  const sharp = (await import("sharp")).default;
+  const img = sharp(buf, { limitInputPixels: 40_000_000 }).rotate();
+  if (ext === "png") return img.png().toBuffer();
+  if (ext === "webp") return img.webp({ quality: 90 }).toBuffer();
+  return img.jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+}
+
 // Saves a screenshot (payment slip / view-count proof). Returns the stored file name or null.
 export async function saveProof(file: FormDataEntryValue | null): Promise<string | null> {
   if (!file || typeof file === "string" || file.size === 0) return null;
   const ext = TYPES[file.type];
   if (!ext) throw new Error("proof_type");
   if (file.size > MAX) throw new Error("proof_size");
-  const buf = Buffer.from(await file.arrayBuffer());
+  const raw = Buffer.from(await file.arrayBuffer());
   // check magic bytes so a renamed file can't slip through
   const ok =
-    (ext === "png" && buf[0] === 0x89 && buf[1] === 0x50) ||
-    (ext === "jpg" && buf[0] === 0xff && buf[1] === 0xd8) ||
-    (ext === "webp" && buf.subarray(8, 12).toString() === "WEBP");
+    (ext === "png" && raw[0] === 0x89 && raw[1] === 0x50) ||
+    (ext === "jpg" && raw[0] === 0xff && raw[1] === 0xd8) ||
+    (ext === "webp" && raw.subarray(8, 12).toString() === "WEBP");
   if (!ok) throw new Error("proof_type");
+  const buf = await clean(raw, ext).catch(() => {
+    throw new Error("proof_type"); // not a decodable image
+  });
   const name = `${randomBytes(12).toString("hex")}.${ext}`;
   await writeFile(path.join(UPLOAD_DIR, name), buf);
   return name;

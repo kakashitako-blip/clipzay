@@ -7,24 +7,46 @@ import { coverFor } from "@/lib/featured";
 // TikTok's signed CDN links expire and may block hotlinking, and Myanmar phones get one fast origin.
 const DIR = path.join(path.dirname(UPLOAD_DIR), "thumbs");
 const DAY = 24 * 60 * 60 * 1000;
+const MAX_BYTES = 2 * 1024 * 1024;
+const TYPES = new Set(["image/jpeg", "image/webp", "image/png"]);
+const HEADERS = { "content-type": "image/jpeg", "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" };
+
+const notFound = () => new Response("Not found", { status: 404 });
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!/^\d{8,25}$/.test(id)) return new Response("Not found", { status: 404 });
+  if (!/^\d{8,25}$/.test(id)) return notFound();
   const file = path.join(DIR, `${id}.jpg`);
-  const headers = { "content-type": "image/jpeg", "cache-control": "public, max-age=86400" };
   try {
     const s = await stat(file);
-    if (Date.now() - s.mtimeMs < DAY) return new Response(new Uint8Array(await readFile(file)), { headers });
+    if (Date.now() - s.mtimeMs < DAY) return new Response(new Uint8Array(await readFile(file)), { headers: HEADERS });
   } catch {}
   const url = await coverFor(id);
-  if (!url) return new Response("Not found", { status: 404 });
-  const host = new URL(url).hostname;
-  if (!/(^|\.)tiktokcdn(-us|-eu)?\.com$/.test(host)) return new Response("Not found", { status: 404 });
-  const r = await fetch(url, { signal: AbortSignal.timeout(15_000) }).catch(() => null);
-  if (!r?.ok) return new Response("Not found", { status: 404 });
-  const buf = Buffer.from(await r.arrayBuffer());
+  if (!url) return notFound();
+  const u = new URL(url);
+  if (u.protocol !== "https:" || !/(^|\.)tiktokcdn(-us|-eu)?\.com$/.test(u.hostname)) return notFound();
+  // redirects are not followed: a CDN answer that points elsewhere is simply not used
+  const r = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(15_000) }).catch(() => null);
+  if (!r?.ok || !r.body) return notFound();
+  const type = (r.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  if (!TYPES.has(type)) return notFound();
+  if (Number(r.headers.get("content-length") ?? 0) > MAX_BYTES) return notFound();
+  // read with a hard size cap, whatever content-length claimed
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = r.body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BYTES) {
+      await reader.cancel().catch(() => {});
+      return notFound();
+    }
+    chunks.push(value);
+  }
+  const buf = Buffer.concat(chunks);
   await mkdir(DIR, { recursive: true });
   await writeFile(file, buf).catch(() => {});
-  return new Response(new Uint8Array(buf), { headers: { ...headers, "content-type": r.headers.get("content-type") ?? "image/jpeg" } });
+  return new Response(new Uint8Array(buf), { headers: { ...HEADERS, "content-type": type } });
 }

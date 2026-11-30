@@ -32,21 +32,31 @@ async function guard(fn: () => Promise<string | void> | string | void): Promise<
   }
 }
 
-// ---- tiny in-memory rate limiter for auth ----
+// ---- tiny in-memory rate limiter ----
+// The app listens on 127.0.0.1 behind the Cloudflare tunnel, which always sets CF-Connecting-IP and
+// overwrites any client-sent value. X-Forwarded-For is NOT trusted (a client can write anything there).
 const hits = ((globalThis as unknown as { __czrl?: Map<string, number[]> }).__czrl ??= new Map());
-async function limited(key: string, max: number, ms: number) {
-  const h = await headers();
-  const ip = (h.get("cf-connecting-ip") || h.get("x-forwarded-for")?.split(",")[0] || "local").trim();
-  const k = `${key}:${ip}`;
+const WINDOW_MAX = 60 * 60_000; // longest window any caller uses
+function bump(k: string, max: number, ms: number) {
   const now = Date.now();
   const arr = (hits.get(k) ?? []).filter((t: number) => now - t < ms);
   arr.push(now);
   hits.set(k, arr);
+  // evict idle keys so the map can't grow forever
+  if (hits.size > 5000)
+    for (const [key, ts] of hits) if (!ts.length || now - ts[ts.length - 1] > WINDOW_MAX) hits.delete(key);
   return arr.length > max;
 }
+async function limited(key: string, max: number, ms: number) {
+  const ip = ((await headers()).get("cf-connecting-ip") || "local").trim();
+  return bump(`${key}:${ip}`, max, ms);
+}
+/** Per-account limit (not per IP), e.g. password guesses against one username from many IPs. */
+const limitedKey = (key: string, max: number, ms: number) => bump(key, max, ms);
 
 // ---------- language ----------
 export async function setLangAction(lang: "my" | "en") {
+  if (lang !== "my" && lang !== "en") return; // server actions take any value from the client
   (await cookies()).set("lang", lang, { path: "/", maxAge: 60 * 60 * 24 * 365 });
   revalidatePath("/", "layout");
 }
@@ -70,6 +80,7 @@ export async function signUpAction(_: FormState, f: FormData): Promise<FormState
 export async function signInAction(_: FormState, f: FormData): Promise<FormState> {
   const lang = await getLang();
   if (await limited("login", 12, 60_000)) return { error: errText("too_many", lang) };
+  if (limitedKey(`login-user:${s(f, "username").toLowerCase()}`, 20, 15 * 60_000)) return { error: errText("too_many", lang) };
   const err = await signIn(s(f, "username"), String(f.get("password") ?? ""));
   if (err) return { error: errText(err, lang) };
   redirect("/dashboard");
@@ -97,9 +108,10 @@ export async function checkAccountAction(_: FormState, f: FormData): Promise<For
     const a = db.getSocialAccount(n(f, "id"));
     if (!a || a.user_id !== u.id) throw new Error("not_found");
     if (a.status === "verified") return;
+    if (await limited(`bio:${u.id}`, 10, 60_000)) throw new Error("too_many");
     const r = await profileHasCode(a.profile_url, a.verify_code);
-    if (r === "yes") db.setSocialStatus(a.id, "verified", "bio");
-    else throw new Error(r === "unreadable" ? "profile_unreadable" : "code_not_found");
+    if (r.result === "yes") db.setSocialStatus(a.id, "verified", "bio", r.uid);
+    else throw new Error(r.result === "unreadable" ? "profile_unreadable" : "code_not_found");
   });
 }
 
@@ -152,6 +164,7 @@ export async function submitClipAction(_: FormState, f: FormData): Promise<FormS
       if (v === "missing") throw new Error("tiktok_unavailable");
       db.submitClip(u.id, n(f, "campaign_id"), accountId, resolved.url, "tiktok", {
         author: v?.author,
+        authorUid: v?.authorId ?? undefined,
         postedAt: v?.postedAt,
         followers: v?.followers,
       });
@@ -179,8 +192,12 @@ export async function submitClipAction(_: FormState, f: FormData): Promise<FormS
 
 export async function reportViewsAction(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser("clipper");
+  if (await limited(`upload:${u.id}`, 10, 60_000)) return { error: errText("too_many", await getLang()) };
   return guard(async () => {
+    // validate first, so a refused report never leaves a file behind
+    db.checkViewReport(u.id, n(f, "clip_id"), n(f, "views"), n(f, "likes"), n(f, "comments"));
     const proof = await saveProof(f.get("proof"));
+    if (!proof) throw new Error("need_proof");
     db.createViewReport(u.id, n(f, "clip_id"), n(f, "views"), n(f, "likes"), n(f, "comments"), proof);
   });
 }
@@ -245,9 +262,11 @@ export async function createCampaignAction(_: FormState, f: FormData): Promise<F
 
 export async function depositAction(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser("brand");
+  if (await limited(`upload:${u.id}`, 10, 60_000)) return { error: errText("too_many", await getLang()) };
   return guard(async () => {
     const method = s(f, "method") as PayMethod;
     if (!PAY_METHODS.includes(method)) throw new Error("bad_input");
+    db.checkDeposit(u.id, n(f, "campaign_id"), n(f, "amount"), s(f, "txn_ref"));
     const proof = await saveProof(f.get("proof"));
     db.createDeposit(u.id, n(f, "campaign_id"), n(f, "amount"), method, s(f, "txn_ref"), proof);
   });
@@ -284,7 +303,9 @@ export async function requestProofAction(_: FormState, f: FormData): Promise<For
 
 export async function submitProofAction(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser("clipper");
+  if (await limited(`upload:${u.id}`, 10, 60_000)) return { error: errText("too_many", await getLang()) };
   return guard(async () => {
+    db.checkSubmitProof(u.id, n(f, "clip_id"));
     const files: string[] = [];
     for (const file of f.getAll("files").slice(0, 4)) {
       const name = await saveProof(file);

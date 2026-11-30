@@ -33,7 +33,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
   const user = await requireUser("clipper");
   const { t } = await getT();
   const { tt } = await searchParams;
-  const msg = tt ? TT_MSG[tt] : undefined;
+  const msg = tt && Object.hasOwn(TT_MSG, tt) ? TT_MSG[tt] : undefined;
   const accounts = listSocialAccounts(user.id);
   const loginOn = tiktokLoginConfigured();
 

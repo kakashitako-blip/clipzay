@@ -48,10 +48,11 @@ export type SocialAccount = {
   open_id: string | null;
   display_name: string | null;
   avatar_url: string | null;
+  platform_uid: string | null;
 };
 // token columns are never selected into SocialAccount (they don't go near the UI)
 const SOCIAL_COLS =
-  "id, user_id, platform, handle, profile_url, verify_code, status, created_at, verified_via, open_id, display_name, avatar_url";
+  "id, user_id, platform, handle, profile_url, verify_code, status, created_at, verified_via, open_id, display_name, avatar_url, platform_uid";
 
 export type CampaignStatus = "draft" | "active" | "paused" | "ended";
 export type Campaign = {
@@ -90,6 +91,7 @@ export type Deposit = {
   decided_at: string | null;
   username?: string;
   campaign_title?: string;
+  dup_ref?: number; // 1 when another deposit already used this transaction reference
 };
 
 export type ClipStatus = "pending" | "approved" | "rejected";
@@ -355,6 +357,9 @@ function open(): DatabaseSync {
   addCol("social_accounts", "refresh_token", "TEXT");
   addCol("social_accounts", "access_expires_at", "TEXT");
   addCol("social_accounts", "refresh_expires_at", "TEXT");
+  // TikTok's numeric user id, pinned at bio verification / first clip. Survives handle renames, so a
+  // renamed-away handle can't be used to pass off the new owner's videos as ours.
+  addCol("social_accounts", "platform_uid", "TEXT");
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_social_open_id ON social_accounts(open_id) WHERE open_id IS NOT NULL");
   return db;
 }
@@ -375,9 +380,13 @@ function run(sql: string, ...p: SQLInputValue[]) {
 }
 
 // Every money movement goes through here so a failure halfway rolls everything back.
+// Re-entrant: an inner tx() joins the outer transaction (the outermost one commits or rolls back).
+let txDepth = 0;
 export function tx<T>(fn: () => T): T {
+  if (txDepth > 0) return fn();
   const d = db();
   d.exec("BEGIN IMMEDIATE");
+  txDepth++;
   try {
     const r = fn();
     d.exec("COMMIT");
@@ -385,6 +394,8 @@ export function tx<T>(fn: () => T): T {
   } catch (e) {
     d.exec("ROLLBACK");
     throw e;
+  } finally {
+    txDepth--;
   }
 }
 
@@ -442,6 +453,9 @@ export function updatePayout(userId: number, method: PayMethod, account: string,
     userId,
   );
   if (others.some((o) => normAccount(o.payout_account) === normAccount(account))) fail("payout_in_use");
+  // ...and against every wallet another user was ever paid to (they may have changed their number since)
+  const paidTo = all<{ account: string }>("SELECT DISTINCT account FROM withdrawals WHERE user_id != ?", userId);
+  if (paidTo.some((o) => normAccount(o.account) === normAccount(account))) fail("payout_in_use");
   run(
     "UPDATE users SET payout_method = ?, payout_account = ?, payout_name = ? WHERE id = ?",
     method,
@@ -452,6 +466,7 @@ export function updatePayout(userId: number, method: PayMethod, account: string,
 }
 export function createSession(userId: number, days = 30): string {
   const token = randomBytes(32).toString("hex");
+  run("DELETE FROM sessions WHERE expires_at <= datetime('now')");
   run(
     "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, datetime('now', ?))",
     token,
@@ -475,20 +490,36 @@ export function deleteOtherSessions(userId: number, keepToken: string) {
 }
 
 // ---------- social accounts ----------
+/** How long an unverified handle claim blocks other users from claiming the same handle. */
+const CLAIM_TTL_HOURS = 72;
 export function addSocialAccount(userId: number, platform: Platform, handle: string, profileUrl: string) {
   const clean = handle.trim().replace(/^@/, "");
   if (!/^[\w.\-]{2,60}$/u.test(clean)) fail("bad_handle");
-  if (one("SELECT 1 FROM social_accounts WHERE platform = ? AND handle = ?", platform, clean))
-    fail("handle_taken");
-  const code = `CZ-${randomBytes(3).toString("hex").toUpperCase()}`;
-  run(
-    "INSERT INTO social_accounts (user_id, platform, handle, profile_url, verify_code) VALUES (?,?,?,?,?)",
-    userId,
-    platform,
-    clean,
-    profileUrl,
-    code,
-  );
+  tx(() => {
+    const ex = one<{ id: number; user_id: number; status: string; stale: number }>(
+      `SELECT id, user_id, status, created_at < datetime('now', ?) AS stale FROM social_accounts WHERE platform = ? AND handle = ?`,
+      `-${CLAIM_TTL_HOURS} hours`,
+      platform,
+      clean,
+    );
+    if (ex) {
+      // An unverified claim by someone else that sat for CLAIM_TTL_HOURS is released, so squatting a
+      // handle can't lock its real owner out. Verified accounts, or ones with clips, are never released.
+      const releasable =
+        ex.user_id !== userId && ex.status !== "verified" && ex.stale && !one("SELECT 1 FROM clips WHERE social_account_id = ?", ex.id);
+      if (!releasable) fail("handle_taken");
+      run("DELETE FROM social_accounts WHERE id = ?", ex.id);
+    }
+    const code = `CZ-${randomBytes(3).toString("hex").toUpperCase()}`;
+    run(
+      "INSERT INTO social_accounts (user_id, platform, handle, profile_url, verify_code) VALUES (?,?,?,?,?)",
+      userId,
+      platform,
+      clean,
+      profileUrl,
+      code,
+    );
+  });
 }
 export function listSocialAccounts(userId: number): SocialAccount[] {
   return all(`SELECT ${SOCIAL_COLS} FROM social_accounts WHERE user_id = ? ORDER BY id`, userId);
@@ -496,14 +527,25 @@ export function listSocialAccounts(userId: number): SocialAccount[] {
 export function getSocialAccount(id: number): SocialAccount | undefined {
   return one(`SELECT ${SOCIAL_COLS} FROM social_accounts WHERE id = ?`, id);
 }
-export function setSocialStatus(id: number, status: SocialAccount["status"], via?: "bio" | "admin") {
-  run(
-    "UPDATE social_accounts SET status = ?, verified_via = CASE WHEN ? = 'verified' THEN ? ELSE verified_via END WHERE id = ?",
-    status,
-    status,
-    via ?? null,
-    id,
-  );
+export function setSocialStatus(id: number, status: SocialAccount["status"], via?: "bio" | "admin", uid?: string | null) {
+  tx(() => {
+    run(
+      `UPDATE social_accounts SET status = ?, verified_via = CASE WHEN ? = 'verified' THEN ? ELSE verified_via END,
+       platform_uid = COALESCE(?, platform_uid) WHERE id = ?`,
+      status,
+      status,
+      via ?? null,
+      uid ?? null,
+      id,
+    );
+    // Revoking an account also pauses its approved clips until a human looks at them again.
+    if (status === "rejected")
+      run("UPDATE clips SET frozen = 1 WHERE social_account_id = ? AND status = 'approved'", id);
+  });
+}
+/** Pin TikTok's user id to an account the first time we see it (trust on first use after verification). */
+export function pinPlatformUid(id: number, uid: string) {
+  run("UPDATE social_accounts SET platform_uid = ? WHERE id = ? AND platform_uid IS NULL", uid, id);
 }
 
 export type SealedTokens = {
@@ -535,6 +577,11 @@ export function linkTikTokLogin(
       if (byHandle.status === "verified" || one("SELECT 1 FROM clips WHERE social_account_id = ?", byHandle.id))
         fail("handle_taken");
       run("DELETE FROM social_accounts WHERE id = ?", byHandle.id); // squatted pending claim
+    }
+    if (byOpen && byHandle && byHandle.user_id === userId && byHandle.id !== byOpen.id) {
+      // their own separate (bio) row for the handle the TikTok account now has → fold it into the login row
+      if (one("SELECT 1 FROM clips WHERE social_account_id = ?", byHandle.id)) fail("handle_taken");
+      run("DELETE FROM social_accounts WHERE id = ?", byHandle.id);
     }
     const target = byOpen?.id ?? (byHandle && byHandle.user_id === userId ? byHandle.id : undefined);
     const vals = [
@@ -689,11 +736,7 @@ export function createDeposit(
   txnRef: string,
   proof: string | null,
 ) {
-  const c = getCampaign(campaignId);
-  if (!c || c.brand_id !== userId) fail("not_found");
-  if (c.status === "ended") fail("campaign_ended");
-  if (!Number.isInteger(amount) || amount < MIN_DEPOSIT) fail("min_deposit");
-  if (txnRef.trim().length < 4) fail("need_txn_ref");
+  checkDeposit(userId, campaignId, amount, txnRef);
   run(
     "INSERT INTO deposits (user_id, campaign_id, amount, method, txn_ref, proof) VALUES (?,?,?,?,?,?)",
     userId,
@@ -704,6 +747,14 @@ export function createDeposit(
     proof,
   );
 }
+/** Validation for a deposit, run BEFORE its payment slip is written to disk. */
+export function checkDeposit(userId: number, campaignId: number, amount: number, txnRef: string) {
+  const c = getCampaign(campaignId);
+  if (!c || c.brand_id !== userId) fail("not_found");
+  if (c.status === "ended") fail("campaign_ended");
+  if (!Number.isInteger(amount) || amount < MIN_DEPOSIT) fail("min_deposit");
+  if (txnRef.trim().length < 4) fail("need_txn_ref");
+}
 export function listDeposits(filter: { status?: string; userId?: number; campaignId?: number }): Deposit[] {
   const where: string[] = [];
   const p: SQLInputValue[] = [];
@@ -711,7 +762,9 @@ export function listDeposits(filter: { status?: string; userId?: number; campaig
   if (filter.userId) (where.push("d.user_id = ?"), p.push(filter.userId));
   if (filter.campaignId) (where.push("d.campaign_id = ?"), p.push(filter.campaignId));
   return all(
-    `SELECT d.*, u.username, c.title AS campaign_title FROM deposits d
+    `SELECT d.*, u.username, c.title AS campaign_title,
+       EXISTS (SELECT 1 FROM deposits o WHERE o.id != d.id AND LOWER(TRIM(o.txn_ref)) = LOWER(TRIM(d.txn_ref))) AS dup_ref
+     FROM deposits d
      JOIN users u ON u.id = d.user_id JOIN campaigns c ON c.id = d.campaign_id
      ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY d.id DESC`,
     ...p,
@@ -741,7 +794,13 @@ export function decideDeposit(id: number, approve: boolean, note: string) {
 }
 
 // ---------- clips ----------
-export type ClipMeta = { author?: string; postedAt?: Date; followers?: number | null; ownerUnchecked?: boolean };
+export type ClipMeta = {
+  author?: string;
+  authorUid?: string; // TikTok numeric user id of the video's author, when the page showed it
+  postedAt?: Date;
+  followers?: number | null;
+  ownerUnchecked?: boolean;
+};
 
 export function submitClip(
   clipperId: number,
@@ -765,6 +824,8 @@ export function submitClip(
     // When TikTok / YouTube told us who posted it, that must match too.
     const bare = (h: string) => h.trim().replace(/^@/, "").toLowerCase();
     if (meta.author && bare(meta.author) !== bare(acct.handle)) fail("link_not_your_account");
+    // Handles can be renamed and re-taken by someone else; TikTok's user id can't. Once pinned, it must match.
+    if (meta.authorUid && acct.platform_uid && meta.authorUid !== acct.platform_uid) fail("link_not_your_account");
     // Old videos can't be recycled into a new campaign: must be posted after the campaign was created.
     if (meta.postedAt && meta.postedAt.getTime() < Date.parse(c.created_at.replace(" ", "T") + "Z") - 3_600_000)
       fail("clip_too_old");
@@ -787,6 +848,7 @@ export function submitClip(
     // Owner couldn't be read automatically (e.g. YouTube page blocked): keep a sticky flag so the
     // reviewer checks the channel by hand before approving.
     if (meta.ownerUnchecked) run("UPDATE clips SET flags = 'owner_unchecked' WHERE url = ?", url);
+    if (meta.authorUid && !acct.platform_uid) pinPlatformUid(acct.id, meta.authorUid);
   });
 }
 
@@ -874,6 +936,7 @@ function creditClip(clipId: number) {
   }
 
   if (k.frozen || c.status !== "active") return; // frozen = waiting for a human to check for fake views
+  if (one<{ banned: number }>("SELECT banned FROM users WHERE id = ?", k.clipper_id)?.banned) return;
   let delta = target - k.earned;
   if (delta <= 0) return;
   delta = Math.min(delta, c.pool - c.spent);
@@ -1015,6 +1078,7 @@ export function clearFlag(clipId: number, reviewer: { id: number; role: Role }) 
     const k = getClip(clipId);
     if (!k) fail("not_found");
     if (reviewer.role !== "admin" && getCampaign(k.campaign_id)!.brand_id !== reviewer.id) fail("not_found");
+    if (k.status !== "approved") fail("not_flagged");
     // reviewer accepted the current numbers: they become the new baseline for drop detection
     run(
       `UPDATE clips SET frozen = 0, cleared_views = views, peak_views = views, proof_status = NULL,
@@ -1064,6 +1128,8 @@ export function markFraud(clipId: number, reviewer: { id: number; role: Role }, 
         "UPDATE clips SET status = 'rejected', reject_reason = 'Account banned' WHERE clipper_id = ? AND status = 'pending'",
         k.clipper_id,
       );
+      // ...and their approved clips stop earning and go back to review (brand/admin clear or reject each)
+      run("UPDATE clips SET frozen = 1 WHERE clipper_id = ? AND status = 'approved'", k.clipper_id);
     }
   });
 }
@@ -1077,13 +1143,8 @@ export function createViewReport(
   comments: number,
   proof: string | null,
 ) {
-  const k = getClip(clipId);
-  if (!k || k.clipper_id !== clipperId) fail("not_found");
-  if (k.status === "rejected") fail("clip_rejected");
-  if (!Number.isInteger(views) || views <= k.views) fail("views_must_increase");
-  if (!Number.isInteger(likes) || likes < 0 || !Number.isInteger(comments) || comments < 0) fail("need_engagement");
+  checkViewReport(clipperId, clipId, views, likes, comments);
   if (!proof) fail("need_proof");
-  if (one("SELECT 1 FROM view_reports WHERE clip_id = ? AND status = 'pending'", clipId)) fail("report_pending");
   run(
     "INSERT INTO view_reports (clip_id, views, likes, comments, source, proof) VALUES (?,?,?,?,'clipper',?)",
     clipId,
@@ -1092,6 +1153,15 @@ export function createViewReport(
     comments,
     proof,
   );
+}
+/** Validation for a view report, run BEFORE its screenshot is written to disk. */
+export function checkViewReport(clipperId: number, clipId: number, views: number, likes: number, comments: number) {
+  const k = getClip(clipId);
+  if (!k || k.clipper_id !== clipperId) fail("not_found");
+  if (k.status === "rejected") fail("clip_rejected");
+  if (!Number.isInteger(views) || views <= k.views) fail("views_must_increase");
+  if (!Number.isInteger(likes) || likes < 0 || !Number.isInteger(comments) || comments < 0) fail("need_engagement");
+  if (one("SELECT 1 FROM view_reports WHERE clip_id = ? AND status = 'pending'", clipId)) fail("report_pending");
 }
 export function listPendingViewReports(brandId?: number): ViewReport[] {
   return all(
@@ -1104,17 +1174,19 @@ export function listPendingViewReports(brandId?: number): ViewReport[] {
   );
 }
 export function decideViewReport(id: number, reviewer: { id: number; role: Role }, accept: boolean, overrideViews?: number) {
-  const r = one<ViewReport>("SELECT * FROM view_reports WHERE id = ?", id);
-  if (!r || r.status !== "pending") fail("already_decided");
-  const k = getClip(r.clip_id)!;
-  const c = getCampaign(k.campaign_id)!;
-  if (reviewer.role !== "admin" && c.brand_id !== reviewer.id) fail("not_found");
-  run("UPDATE view_reports SET status = ? WHERE id = ?", accept ? "accepted" : "rejected", id);
-  if (accept)
-    setVerifiedViews(r.clip_id, overrideViews && overrideViews > 0 ? overrideViews : r.views, {
-      likes: r.likes,
-      comments: r.comments,
-    });
+  tx(() => {
+    const r = one<ViewReport>("SELECT * FROM view_reports WHERE id = ?", id);
+    if (!r || r.status !== "pending") fail("already_decided");
+    const k = getClip(r.clip_id)!;
+    const c = getCampaign(k.campaign_id)!;
+    if (reviewer.role !== "admin" && c.brand_id !== reviewer.id) fail("not_found");
+    if (accept && k.status === "rejected") fail("clip_rejected");
+    // a corrected number must sit between what we already count and what the clipper reported
+    const views = overrideViews && overrideViews > 0 ? overrideViews : r.views;
+    if (accept && (views < k.views || views > r.views)) fail("override_range");
+    run("UPDATE view_reports SET status = ? WHERE id = ?", accept ? "accepted" : "rejected", id);
+    if (accept) setVerifiedViews(r.clip_id, views, { likes: r.likes, comments: r.comments });
+  });
 }
 // ---------- proof requests (manual review of suspicious clips) ----------
 export function requestProof(clipId: number, reviewer: { id: number; role: Role }, message: string) {
@@ -1122,6 +1194,12 @@ export function requestProof(clipId: number, reviewer: { id: number; role: Role 
   if (!k) fail("not_found");
   if (reviewer.role !== "admin" && getCampaign(k.campaign_id)!.brand_id !== reviewer.id) fail("not_found");
   if (message.trim().length < 5) fail("bad_input");
+  // Proof is only asked for on paid (approved) clips; a pending clip is simply approved or rejected.
+  if (k.status !== "approved") fail("not_approved");
+  // An admin's appeal decision is final for the brand — it can't re-freeze that clip (admins still can).
+  if (reviewer.role !== "admin" && (k.appeal_status === "overturned" || k.appeal_status === "upheld")) fail("appeal_decided");
+  // Don't wipe a request the clipper is still answering.
+  if (k.proof_status === "requested") fail("proof_pending");
   run(
     `UPDATE clips SET proof_status = 'requested', proof_request = ?, proof_requested_at = datetime('now'),
      proof_files = NULL, proof_note = NULL, frozen = CASE WHEN status = 'approved' THEN 1 ELSE frozen END WHERE id = ?`,
@@ -1129,10 +1207,14 @@ export function requestProof(clipId: number, reviewer: { id: number; role: Role 
     clipId,
   );
 }
-export function submitProof(clipperId: number, clipId: number, files: string[], note: string) {
+/** Validation for a proof answer, run BEFORE any file is written to disk. */
+export function checkSubmitProof(clipperId: number, clipId: number) {
   const k = getClip(clipId);
   if (!k || k.clipper_id !== clipperId) fail("not_found");
-  if (k.proof_status !== "requested") fail("already_decided");
+  if (k.status !== "approved" || k.proof_status !== "requested") fail("already_decided");
+}
+export function submitProof(clipperId: number, clipId: number, files: string[], note: string) {
+  checkSubmitProof(clipperId, clipId);
   if (!files.length) fail("need_proof");
   run(
     "UPDATE clips SET proof_status = 'submitted', proof_files = ?, proof_note = ? WHERE id = ?",
@@ -1170,10 +1252,12 @@ export function decideAppeal(clipId: number, admin: { id: number; role: Role }, 
       `UPDATE clips SET appeal_status = ?, appeal_note = ?, appeal_decided_at = datetime('now'),
        status = CASE WHEN ? THEN 'approved' ELSE status END,
        reject_reason = CASE WHEN ? THEN NULL ELSE reject_reason END,
-       frozen = 0, cleared_views = CASE WHEN ? THEN views ELSE cleared_views END
+       frozen = 0, cleared_views = CASE WHEN ? THEN views ELSE cleared_views END,
+       proof_status = CASE WHEN ? THEN NULL ELSE proof_status END
        WHERE id = ?`,
       overturn ? "overturned" : "upheld",
       note.trim().slice(0, 600) || null,
+      overturn ? 1 : 0,
       overturn ? 1 : 0,
       overturn ? 1 : 0,
       overturn ? 1 : 0,
@@ -1223,6 +1307,14 @@ export function availableBalance(userId: number): number {
     userId,
   )!.b;
 }
+/** Available balance minus what is earned by clips currently frozen for review. */
+export function withdrawableBalance(userId: number): number {
+  const frozen = one<{ e: number }>(
+    "SELECT COALESCE(SUM(earned),0) AS e FROM clips WHERE clipper_id = ? AND status = 'approved' AND frozen = 1",
+    userId,
+  )!.e;
+  return availableBalance(userId) - frozen;
+}
 export function heldEarnings(userId: number): { amount: number; next: string | null } {
   return one<{ amount: number; next: string | null }>(
     `SELECT COALESCE(SUM(amount),0) AS amount, MIN(available_at) AS next FROM ledger
@@ -1240,9 +1332,9 @@ export function requestWithdrawal(userId: number, amount: number) {
     if (!u.payout_method || !u.payout_account || !u.payout_name) fail("set_payout_first");
     if (!Number.isInteger(amount) || amount < MIN_WITHDRAW) fail("min_withdraw");
     if (amount > availableBalance(userId)) fail("insufficient");
-    // never pay out while any of their clips is frozen for a fake-view review
-    if (one("SELECT 1 FROM clips WHERE clipper_id = ? AND frozen = 1 AND status = 'approved'", userId))
-      fail("under_review");
+    // Earnings of clips frozen for a fake-view review stay held until a human decides; the rest of the
+    // wallet can still be withdrawn (one brand's freeze can't lock a clipper's whole balance).
+    if (amount > withdrawableBalance(userId)) fail("under_review");
     if (one("SELECT 1 FROM withdrawals WHERE user_id = ? AND status = 'pending'", userId)) fail("withdraw_pending");
     const r = run(
       "INSERT INTO withdrawals (user_id, amount, method, account, account_name) VALUES (?,?,?,?,?)",
