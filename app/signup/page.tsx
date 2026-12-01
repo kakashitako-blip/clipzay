@@ -52,8 +52,8 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
           <div className="grid grid-cols-2 gap-3">
             {(
               [
-                ["clipper", "✂️", t("su_role_clipper"), t("su_role_clipper_d")],
-                ["brand", "📣", t("su_role_brand"), t("su_role_brand_d")],
+                ["clipper", "scissors", t("su_role_clipper"), t("su_role_clipper_d")],
+                ["brand", "megaphone", t("su_role_brand"), t("su_role_brand_d")],
               ] as const
             ).map(([v, icon, title, desc]) => (
               <label
@@ -61,7 +61,9 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
                 className="relative flex cursor-pointer flex-col gap-2 rounded-2xl border border-line bg-white p-4 transition-[border-color,background,box-shadow] duration-150 hover:border-muted/50 has-[:checked]:border-lime has-[:checked]:bg-lime/[0.04] has-[:checked]:shadow-[0_0_0_4px_rgba(47,98,255,0.12)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-lime"
               >
                 <input type="radio" name="role" value={v} defaultChecked={(role ?? "clipper") === v} className="peer sr-only" />
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-panel-2 text-xl">{icon}</span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-panel-2 text-fg transition-colors peer-checked:bg-lime/10 peer-checked:text-lime">
+                  <Icon name={icon} className="h-5 w-5" />
+                </span>
                 <span className="text-[15px] font-semibold leading-tight">{title}</span>
                 <span className="text-xs leading-snug text-muted">{desc}</span>
                 <span className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full border border-line text-transparent transition-colors peer-checked:border-lime peer-checked:bg-lime peer-checked:text-white">

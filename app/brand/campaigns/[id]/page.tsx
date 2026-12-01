@@ -8,6 +8,7 @@ import { campaignStatusAction, depositAction } from "../../../actions";
 import { ActionForm, Submit } from "../../../components/client";
 import { Budget, Empty, ExtLink, Stat, Status } from "../../../components/ui";
 import { ClipReviewList, FlaggedList, RiskBadge, ViewReportList } from "../../../components/review";
+import { IconLabel } from "../../../components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +40,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
               <ActionForm action={campaignStatusAction} compact>
                 <input type="hidden" name="id" value={c.id} />
                 <Submit name="status" value="paused" variant="ghost">
-                  ⏸ {t("pause")}
+                  <IconLabel name="pause">{t("pause")}</IconLabel>
                 </Submit>
               </ActionForm>
             ) : (
@@ -83,7 +84,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
           {flagged.length > 0 && (
             <section className="card border-rose/40 p-5">
               <h2 className="mb-2 font-bold">
-                🚩 {t("flagged_clips")} <span className="text-rose">({flagged.length})</span>
+                <IconLabel name="flag">{t("flagged_clips")}</IconLabel> <span className="text-rose">({flagged.length})</span>
               </h2>
               <FlaggedList clips={flagged} t={t} lang={lang} isAdmin={user.role === "admin"} />
             </section>
@@ -140,7 +141,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
         <aside className="space-y-6">
           {c.status !== "ended" && (
             <section className="card space-y-4 p-5">
-              <h2 className="font-bold">💳 {t("fund")}</h2>
+              <h2 className="font-bold"><IconLabel name="card">{t("fund")}</IconLabel></h2>
               <p className="text-xs text-muted">{t("fund_help")}</p>
               <ul className="space-y-2">
                 {receivingAccounts().map((a) => (

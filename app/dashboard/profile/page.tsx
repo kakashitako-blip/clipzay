@@ -7,6 +7,7 @@ import { tiktokLoginConfigured } from "@/lib/tiktok-auth";
 import { changePasswordAction, updateProfileAction } from "../../actions";
 import { ActionForm, Submit } from "../../components/client";
 import { Status } from "../../components/ui";
+import { IconLabel } from "../../components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ export default async function Profile() {
     <div className="mx-auto max-w-2xl space-y-6">
       <h1 className="text-3xl font-semibold tracking-tight">{t("pf_title")}</h1>
 
-      {user.banned ? <div className="rounded-2xl bg-rose/5 px-4 py-3 text-sm text-rose">⛔ {t("banned_banner")}</div> : null}
+      {user.banned ? <div className="rounded-2xl bg-rose/5 px-4 py-3 text-sm text-rose"><IconLabel name="ban">{t("banned_banner")}</IconLabel></div> : null}
 
       <section className="flex items-center gap-4 rounded-[1.6rem] bg-night p-6 text-white">
         {avatar ? (
@@ -82,7 +83,7 @@ export default async function Profile() {
                     </div>
                   </div>
                   {a.verified_via === "tiktok_login" ? (
-                    <span className="pill border-lime/40 text-lime">✓ {t("pf_connected")}</span>
+                    <span className="pill border-lime/40 text-lime"><IconLabel name="check">{t("pf_connected")}</IconLabel></span>
                   ) : (
                     <Status s={a.status} t={t} />
                   )}

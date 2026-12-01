@@ -25,10 +25,11 @@ import { ActionForm, Submit } from "../components/client";
 import { Empty, ExtLink, ProofLink, Stat, Status } from "../components/ui";
 import { ClipReviewList, FlaggedList, ViewReportList } from "../components/review";
 import { AppealList } from "../components/appeal";
+import { IconLabel } from "../components/icons";
 
 export const dynamic = "force-dynamic";
 
-function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
+function Section({ title, count, children }: { title: React.ReactNode; count?: number; children: React.ReactNode }) {
   return (
     <section className="card p-5">
       <h2 className="mb-2 font-bold">
@@ -69,15 +70,15 @@ export default async function Admin() {
         <Stat label={t("views")} value={compact(s.views)} />
       </div>
 
-      <Section title={`🚩 ${t("flagged_clips")}`} count={flagged.length}>
+      <Section title={<IconLabel name="flag">{t("flagged_clips")}</IconLabel>} count={flagged.length}>
         <FlaggedList clips={flagged} t={t} lang={lang} isAdmin />
       </Section>
 
-      <Section title={`⚖️ ${t("appeals")}`} count={appeals.length}>
+      <Section title={<IconLabel name="scale">{t("appeals")}</IconLabel>} count={appeals.length}>
         <AppealList clips={appeals} t={t} />
       </Section>
 
-      <Section title={`💳 ${t("deposits")}`} count={deposits.length}>
+      <Section title={<IconLabel name="card">{t("deposits")}</IconLabel>} count={deposits.length}>
         {deposits.length === 0 ? (
           <Empty>{t("nothing_here")}</Empty>
         ) : (
@@ -88,7 +89,7 @@ export default async function Admin() {
                   <div>
                     <span className="font-mono text-lime">{mmk(d.amount)}</span> · {PAY_LABEL[d.method]} ·{" "}
                     <span className="font-mono">#{d.txn_ref}</span> <ProofLink file={d.proof} />
-                    {d.dup_ref ? <span className="pill ml-1 border-rose/50 text-rose">⚠ {t("dup_ref")}</span> : null}
+                    {d.dup_ref ? <span className="pill ml-1 border-rose/50 text-rose"><IconLabel name="alert">{t("dup_ref")}</IconLabel></span> : null}
                   </div>
                   <div className="text-xs text-muted">
                     @{d.username} · {d.campaign_title} · {d.created_at}
@@ -110,7 +111,7 @@ export default async function Admin() {
         )}
       </Section>
 
-      <Section title={`💸 ${t("withdrawals")}`} count={withdrawals.length}>
+      <Section title={<IconLabel name="banknote">{t("withdrawals")}</IconLabel>} count={withdrawals.length}>
         {withdrawals.length === 0 ? (
           <Empty>{t("nothing_here")}</Empty>
         ) : (
@@ -125,8 +126,8 @@ export default async function Admin() {
                   <div className="text-xs text-muted">
                     @{w.username} · {w.created_at}
                   </div>
-                  {w.banned === 1 && <span className="pill mt-1 border-rose/50 text-rose">⛔ {t("badge_banned")}</span>}
-                  {w.under_review === 1 && <span className="pill mt-1 border-warn/60 text-warn">⚠️ {t("badge_review")}</span>}
+                  {w.banned === 1 && <span className="pill mt-1 border-rose/50 text-rose"><IconLabel name="ban">{t("badge_banned")}</IconLabel></span>}
+                  {w.under_review === 1 && <span className="pill mt-1 border-warn/60 text-warn"><IconLabel name="alert">{t("badge_review")}</IconLabel></span>}
                 </div>
                 <ActionForm action={decideWithdrawalAction} compact className="flex flex-wrap gap-2">
                   <input type="hidden" name="id" value={w.id} />
@@ -146,7 +147,7 @@ export default async function Admin() {
       </Section>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Section title={`🪪 ${t("social_accounts")}`} count={accounts.length}>
+        <Section title={<IconLabel name="idCard">{t("social_accounts")}</IconLabel>} count={accounts.length}>
           {accounts.length === 0 ? (
             <Empty>{t("nothing_here")}</Empty>
           ) : (
@@ -173,12 +174,12 @@ export default async function Admin() {
             </ul>
           )}
         </Section>
-        <Section title={`📸 ${t("view_reports")}`} count={reports.length}>
+        <Section title={<IconLabel name="camera">{t("view_reports")}</IconLabel>} count={reports.length}>
           <ViewReportList reports={reports} t={t} />
         </Section>
       </div>
 
-      <Section title={`✂️ ${t("review_clips")}`} count={clips.length}>
+      <Section title={<IconLabel name="scissors">{t("review_clips")}</IconLabel>} count={clips.length}>
         <ClipReviewList clips={clips} t={t} lang={lang} showCampaign />
       </Section>
 

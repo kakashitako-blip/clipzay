@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { IconLabel } from "./icons";
 
 export type CarouselClip = {
   id: string;
@@ -115,8 +116,8 @@ export function ClipCarousel({
                     <div className="truncate text-[11px] text-white/60">@{c.handle}</div>
                     {c.caption && <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-white/75">{c.caption}</p>}
                     <div className="mt-2.5 flex gap-1.5">
-                      <span className="rounded-full border border-white/25 px-2 py-0.5 text-[10px]">❤ {c.likes}</span>
-                      {c.duration && <span className="rounded-full border border-white/25 px-2 py-0.5 text-[10px]">⏱ {c.duration}</span>}
+                      <span className="rounded-full border border-white/25 px-2 py-0.5 text-[10px]"><IconLabel name="heart" className="gap-1">{c.likes}</IconLabel></span>
+                      {c.duration && <span className="rounded-full border border-white/25 px-2 py-0.5 text-[10px]"><IconLabel name="clock" className="gap-1">{c.duration}</IconLabel></span>}
                     </div>
                     <button
                       type="button"

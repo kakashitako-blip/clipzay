@@ -5,6 +5,7 @@ import { FLAG_TEXT } from "@/lib/fraud";
 import { clearFlagAction, decideViewReportAction, markFraudAction, requestProofAction, reviewClipAction } from "../actions";
 import { ActionForm, Submit } from "./client";
 import { Empty, ExtLink, ProofLink } from "./ui";
+import { IconLabel } from "./icons";
 
 type T = (k: Key) => string;
 
@@ -23,15 +24,16 @@ export function RiskBadge({ k, lang }: { k: Clip; lang: "my" | "en" }) {
       </span>
       {er !== null && (
         <span className="text-muted">
-          ❤ {compact(k.likes ?? 0)} · 💬 {compact(k.comments ?? 0)} · ↗ {compact(k.shares ?? 0)} · 🔖{" "}
-          {compact(k.saves ?? 0)} · ER {er.toFixed(1)}%
+          <IconLabel name="heart" className="gap-1">{compact(k.likes ?? 0)}</IconLabel> · <IconLabel name="comment" className="gap-1">{compact(k.comments ?? 0)}</IconLabel> ·{" "}
+          <IconLabel name="share" className="gap-1">{compact(k.shares ?? 0)}</IconLabel> · <IconLabel name="bookmark" className="gap-1">{compact(k.saves ?? 0)}</IconLabel> · ER{" "}
+          {er.toFixed(1)}%
         </span>
       )}
-      {k.followers !== null && <span className="text-muted">· 👤 {compact(k.followers)}</span>}
-      {k.posted_at && <span className="text-muted">· 📅 {k.posted_at.slice(0, 10)}</span>}
+      {k.followers !== null && <span className="text-muted">· <IconLabel name="user" className="gap-1">{compact(k.followers)}</IconLabel></span>}
+      {k.posted_at && <span className="text-muted">· <IconLabel name="calendar" className="gap-1">{k.posted_at.slice(0, 10)}</IconLabel></span>}
       {flags.map((f) => (
         <span key={f} className="text-rose/90">
-          ⚑ {FLAG_TEXT[f]?.[lang] ?? f}
+          <IconLabel name="flag" className="gap-1">{FLAG_TEXT[f]?.[lang] ?? f}</IconLabel>
         </span>
       ))}
     </span>
@@ -52,11 +54,11 @@ export function FlaggedList({ clips, t, lang, isAdmin }: { clips: Clip[]; t: T; 
             </div>
             <RiskBadge k={k} lang={lang} />
             {k.proof_status === "requested" && (
-              <div className="text-[11px] text-warn">⏳ {t("proof_requested")}: {k.proof_request}</div>
+              <div className="text-[11px] text-warn"><IconLabel name="hourglass">{t("proof_requested")}</IconLabel>: {k.proof_request}</div>
             )}
             {k.proof_status === "submitted" && (
               <div className="mt-1 rounded-xl bg-panel-2 p-2.5 text-xs">
-                <div className="font-semibold text-lime">📎 {t("proof_submitted")}</div>
+                <div className="font-semibold text-lime"><IconLabel name="clip">{t("proof_submitted")}</IconLabel></div>
                 {k.proof_note && <p className="mt-1 whitespace-pre-line text-fg">“{k.proof_note}”</p>}
                 <div className="mt-1 flex flex-wrap gap-2">
                   {(k.proof_files ?? "").split(",").filter(Boolean).map((f) => (
@@ -70,7 +72,7 @@ export function FlaggedList({ clips, t, lang, isAdmin }: { clips: Clip[]; t: T; 
                 <input type="hidden" name="id" value={k.id} />
                 <input name="message" defaultValue={t("proof_default")} className="input min-w-0 flex-1 py-1.5 text-xs" />
                 <Submit variant="ghost" className="py-1.5 text-xs">
-                  📎 {t("ask_proof")}
+                  <IconLabel name="clip">{t("ask_proof")}</IconLabel>
                 </Submit>
               </ActionForm>
             )}
@@ -79,7 +81,7 @@ export function FlaggedList({ clips, t, lang, isAdmin }: { clips: Clip[]; t: T; 
             <ActionForm action={clearFlagAction} compact>
               <input type="hidden" name="id" value={k.id} />
               <Submit variant="ghost" className="py-1.5 text-xs">
-                ✓ {t("clear_flag")}
+                <IconLabel name="check">{t("clear_flag")}</IconLabel>
               </Submit>
             </ActionForm>
             <ActionForm action={markFraudAction} compact className="flex gap-2">
@@ -124,7 +126,7 @@ export function ClipReviewList({
             </div>
             {k.views > 0 && <RiskBadge k={k} lang={lang} />}
             {k.views === 0 && k.flags.includes("owner_unchecked") && (
-              <div className="mt-1 text-xs text-warn">⚑ {FLAG_TEXT.owner_unchecked[lang]}</div>
+              <div className="mt-1 text-xs text-warn"><IconLabel name="flag">{FLAG_TEXT.owner_unchecked[lang]}</IconLabel></div>
             )}
           </div>
           <ActionForm action={reviewClipAction} compact className="flex flex-wrap items-center gap-2">
@@ -153,8 +155,8 @@ export function ViewReportList({ reports, t }: { reports: ViewReport[]; t: T }) 
             <ExtLink href={r.url!} />
             <div className="text-xs text-muted">
               {r.clipper_name} · {r.campaign_title} · {compact(r.current_views ?? 0)} →{" "}
-              <span className="font-mono text-fg">{r.views.toLocaleString()}</span> · ❤ {r.likes ?? "?"} · 💬{" "}
-              {r.comments ?? "?"}
+              <span className="font-mono text-fg">{r.views.toLocaleString()}</span> · <IconLabel name="heart" className="gap-1">{r.likes ?? "?"}</IconLabel> ·{" "}
+              <IconLabel name="comment" className="gap-1">{r.comments ?? "?"}</IconLabel>
               {r.likes !== null && r.views > 0 && (
                 <span className={(r.likes + (r.comments ?? 0)) / r.views < 0.005 ? "text-rose" : ""}>
                   {" "}

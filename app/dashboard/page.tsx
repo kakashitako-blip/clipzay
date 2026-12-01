@@ -21,6 +21,7 @@ import { ActionForm, Submit } from "../components/client";
 import { Budget, Empty, ExtLink, Stat, Status } from "../components/ui";
 import { ClipReviewList, FlaggedList, ViewReportList } from "../components/review";
 import { AppealBox } from "../components/appeal";
+import { Icon, IconLabel } from "../components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -64,7 +65,7 @@ export default async function Dashboard() {
         {flagged.length > 0 && (
           <section className="card border-rose/40 p-5">
             <h2 className="mb-2 font-bold">
-              🚩 {t("flagged_clips")} <span className="text-rose">({flagged.length})</span>
+              <IconLabel name="flag">{t("flagged_clips")}</IconLabel> <span className="text-rose">({flagged.length})</span>
             </h2>
             <FlaggedList clips={flagged} t={t} lang={lang} isAdmin={false} />
           </section>
@@ -104,19 +105,19 @@ export default async function Dashboard() {
       </div>
 
       {user.banned === 1 && (
-        <div className="rounded-2xl border border-rose/40 bg-rose/5 px-4 py-3 text-sm font-medium text-rose">⛔ {t("banned_banner")}</div>
+        <div className="rounded-2xl border border-rose/40 bg-rose/5 px-4 py-3 text-sm font-medium text-rose"><IconLabel name="ban">{t("banned_banner")}</IconLabel></div>
       )}
 
       {underReview.length > 0 && (
         <section className="space-y-3 rounded-[1.4rem] border border-warn/50 bg-warn/10 p-5">
-          <p className="text-sm font-medium text-amber-800">⚠️ {t("review_banner").replace("{n}", String(underReview.length))}</p>
+          <p className="text-sm font-medium text-amber-800"><Icon name="alert" className="mr-1.5 -mt-0.5 h-4 w-4" />{t("review_banner").replace("{n}", String(underReview.length))}</p>
           {underReview.map((k) => (
             <div key={k.id} className="rounded-xl bg-white p-4 text-sm">
               <ExtLink href={k.url} />
               <div className="text-xs text-muted">{k.campaign_title}</div>
               {k.proof_status === "requested" && (
                 <>
-                  <div className="mt-2 font-semibold">📎 {t("proof_needed")}</div>
+                  <div className="mt-2 font-semibold"><IconLabel name="clip">{t("proof_needed")}</IconLabel></div>
                   <p className="mt-1 text-xs text-fg/80">{k.proof_request}</p>
                   <ActionForm action={submitProofAction} reset className="mt-3 space-y-2">
                     <input type="hidden" name="clip_id" value={k.id} />
@@ -134,7 +135,7 @@ export default async function Dashboard() {
                   </ActionForm>
                 </>
               )}
-              {k.proof_status === "submitted" && <p className="mt-2 text-xs text-ok">✓ {t("proof_waiting")}</p>}
+              {k.proof_status === "submitted" && <p className="mt-2 text-xs text-ok"><IconLabel name="check">{t("proof_waiting")}</IconLabel></p>}
             </div>
           ))}
         </section>
@@ -142,7 +143,7 @@ export default async function Dashboard() {
 
       {!trust.trusted && (
         <div className="rounded-2xl bg-panel-2 px-4 py-3 text-sm text-muted">
-          🛡️{" "}
+          <Icon name="shieldCheck" className="mr-1.5 -mt-0.5 h-4 w-4" />
           {t("new_clipper_note")
             .replace("{cap}", mmk(trust.cap))
             .replaceAll("{need}", String(trust.need))
@@ -218,7 +219,7 @@ export default async function Dashboard() {
               {t("report_views_help")} {t("insights_help")}
             </p>
             <p className="mt-2 text-xs text-muted">{t("sticky_views_note")}</p>
-            <p className="mt-2 rounded-lg border border-rose/30 bg-rose/5 p-3 text-xs text-rose/90">⚠ {t("fraud_notice")}</p>
+            <p className="mt-2 rounded-lg border border-rose/30 bg-rose/5 p-3 text-xs text-rose/90"><Icon name="alert" className="mr-1.5 -mt-0.5 h-3.5 w-3.5" />{t("fraud_notice")}</p>
           </div>
         )}
       </section>

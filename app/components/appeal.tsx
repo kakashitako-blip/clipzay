@@ -4,17 +4,18 @@ import { PLATFORM_LABEL } from "@/lib/config";
 import { appealAction, decideAppealAction } from "../actions";
 import { ActionForm, Submit } from "./client";
 import { Empty, ExtLink } from "./ui";
+import { Icon, IconLabel } from "./icons";
 
 type T = (k: Key) => string;
 
 /** Clipper side: appeal a rejected clip once, then see the outcome. */
 export function AppealBox({ k, t }: { k: Clip; t: T }) {
   if (k.appeal_status === "open")
-    return <div className="mt-1 text-xs text-warn">⏳ {t("appeal_open")}</div>;
+    return <div className="mt-1 text-xs text-warn"><IconLabel name="hourglass">{t("appeal_open")}</IconLabel></div>;
   if (k.appeal_status === "upheld" || k.appeal_status === "overturned")
     return (
       <div className={`mt-1 text-xs ${k.appeal_status === "overturned" ? "text-lime" : "text-muted"}`}>
-        {k.appeal_status === "overturned" ? `✅ ${t("appeal_overturned")}` : `⚖️ ${t("appeal_upheld")}`}
+        {k.appeal_status === "overturned" ? <IconLabel name="checkCircle">{t("appeal_overturned")}</IconLabel> : <IconLabel name="scale">{t("appeal_upheld")}</IconLabel>}
         {k.appeal_note && <span className="text-muted"> — “{k.appeal_note}”</span>}
       </div>
     );
@@ -51,7 +52,7 @@ export function AppealList({ clips, t }: { clips: Clip[]; t: T }) {
             <ExtLink href={k.url} />
             <div className="text-xs text-muted">
               {k.clipper_name}
-              {k.clipper_banned ? " ⛔" : ""} · @{k.handle} · {k.campaign_title} · {PLATFORM_LABEL[k.platform]} ·{" "}
+              {k.clipper_banned ? <> <Icon name="ban" className="-mt-0.5 h-3 w-3 text-rose" /></> : ""} · @{k.handle} · {k.campaign_title} · {PLATFORM_LABEL[k.platform]} ·{" "}
               {k.views.toLocaleString()} views · risk {k.risk}
             </div>
           </div>

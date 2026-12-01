@@ -1,5 +1,6 @@
 import type { Leader } from "@/lib/db";
 import { compact, mmk } from "@/lib/config";
+import { IconLabel, RankBadge } from "./icons";
 
 export function Avatar({ l, size }: { l: Leader; size: string }) {
   return l.avatar_url ? (
@@ -11,8 +12,6 @@ export function Avatar({ l, size }: { l: Leader; size: string }) {
     </span>
   );
 }
-
-const MEDAL = ["🥇", "🥈", "🥉"];
 
 export type StatusLabels = { trusted: string; fresh: string; trustedHint: string; freshHint: string };
 
@@ -27,7 +26,7 @@ export function StatusChip({ trusted, labels, dark = false }: { trusted: boolean
       : "border-line text-muted";
   return (
     <span title={trusted ? labels.trustedHint : labels.freshHint} className={`pill shrink-0 py-0 text-[10px] ${cls}`}>
-      {trusted ? `✓ ${labels.trusted}` : labels.fresh}
+      {trusted ? <IconLabel name="check" className="gap-1">{labels.trusted}</IconLabel> : labels.fresh}
     </span>
   );
 }
@@ -48,7 +47,7 @@ export function LeaderRow({
 }) {
   return (
     <li className={`reveal flex items-center gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 ${you ? "bg-lime/5" : ""}`}>
-      <span className="w-6 shrink-0 text-center font-mono text-sm text-muted sm:w-7">{rank <= 3 ? MEDAL[rank - 1] : rank}</span>
+      <span className="w-6 shrink-0 text-center font-mono text-sm text-muted sm:w-7">{rank <= 3 ? <RankBadge rank={rank} /> : rank}</span>
       <Avatar l={l} size="h-9 w-9 text-sm" />
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-1.5 text-sm font-medium">

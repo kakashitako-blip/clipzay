@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getT, type Key } from "@/lib/i18n";
 import { compact, FEE_PCT, HOLD_DAYS, MIN_DEPOSIT, MIN_RATE, mmk } from "@/lib/config";
 import { Em, Words } from "../components/ui";
+import { Icon, type IconName } from "../components/icons";
 
 export const metadata: Metadata = { title: "For streamers & brands — ShalClip" };
 
@@ -56,13 +57,15 @@ export default async function Brands() {
       <section className="grid gap-4 md:grid-cols-3">
         {(
           [
-            ["br_v1", "br_v1d", "💸"],
-            ["br_v2", "br_v2d", "🎬"],
-            ["br_v3", "br_v3d", "🛡️"],
-          ] as [Key, Key, string][]
+            ["br_v1", "br_v1d", "banknote"],
+            ["br_v2", "br_v2d", "film"],
+            ["br_v3", "br_v3d", "shieldCheck"],
+          ] as [Key, Key, IconName][]
         ).map(([h, p, icon]) => (
           <div key={h} className="reveal lift card flex flex-col gap-3 p-6">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-panel-2 text-xl">{icon}</span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-lime/10 text-lime">
+              <Icon name={icon} className="h-5 w-5" />
+            </span>
             <h2 className="text-lg font-semibold tracking-tight">{t(h)}</h2>
             <p className="text-sm leading-relaxed text-muted">{d(t(p))}</p>
           </div>

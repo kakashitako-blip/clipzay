@@ -10,6 +10,7 @@ import { SAMPLE_LEADERS } from "@/lib/leaderboard-sample";
 import { Budget, Stat, Status } from "../../components/ui";
 import { ClipReviewList } from "../../components/review";
 import { SwapFade } from "../../components/client";
+import { Icon, IconLabel, RankBadge } from "../../components/icons";
 
 /**
  * Internal pre-launch preview of the clipper and brand dashboards, filled with example data.
@@ -70,10 +71,10 @@ export default async function DemoDashboard({ searchParams }: { searchParams: Pr
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">
           <Link href="/demo/dashboard" className={chip(view === "clipper")}>
-            {pill(view === "clipper")}✂️ Clipper
+            {pill(view === "clipper")}<Icon name="scissors" className="h-3.5 w-3.5" /> Clipper
           </Link>
           <Link href="/demo/dashboard?v=brand" className={chip(view === "brand")}>
-            {pill(view === "brand")}📣 Brand
+            {pill(view === "brand")}<Icon name="megaphone" className="h-3.5 w-3.5" /> Brand
           </Link>
         </div>
       </div>
@@ -121,8 +122,8 @@ function ClipperDemo({ t, lang }: { t: T; lang: "my" | "en" }) {
         <div>
           <div className="text-xl font-semibold tracking-tight">{me.display_name}</div>
           <div className="mt-1 flex items-center gap-2 text-xs text-muted">
-            <span className="pill border-ok/35 py-0 text-[10px] text-ok">✓ {t("lb_trusted")}</span>
-            🥇 #1 · {t("lb_month")}
+            <span className="pill border-ok/35 py-0 text-[10px] text-ok"><IconLabel name="check" className="gap-1">{t("lb_trusted")}</IconLabel></span>
+            <RankBadge rank={1} className="h-5 w-5 text-[10px]" /> {t("lb_month")}
           </div>
         </div>
       </div>
@@ -176,7 +177,7 @@ function ClipperDemo({ t, lang }: { t: T; lang: "my" | "en" }) {
                       {k.campaign_title} · {PLATFORM_LABEL[k.platform as Platform]}
                     </div>
                     {k.reject_reason && <div className="text-xs text-rose">{k.reject_reason}</div>}
-                    {k.appeal_status === "open" && <div className="mt-1 text-xs text-warn">⏳ {t("appeal_open")}</div>}
+                    {k.appeal_status === "open" && <div className="mt-1 text-xs text-warn"><IconLabel name="hourglass">{t("appeal_open")}</IconLabel></div>}
                   </td>
                   <td>
                     <Status s={k.status} t={t} />

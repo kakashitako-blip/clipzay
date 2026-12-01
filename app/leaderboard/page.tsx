@@ -9,6 +9,7 @@ import { SAMPLE_LEADERS } from "@/lib/leaderboard-sample";
 import { Em } from "../components/ui";
 import { CountUp } from "../components/countup";
 import { SwapFade } from "../components/client";
+import { RankBadge } from "../components/icons";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Leaderboard — ShalClip" };
@@ -74,7 +75,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
             <div className={`${sample ? "mt-6" : "mt-10"} grid grid-cols-3 items-end gap-2 sm:gap-4`}>
               {rows.slice(0, 3).map((l, i) => (
                 <div key={l.user_id} className={`min-w-0 rounded-[1.2rem] p-3 ring-1 sm:rounded-[1.4rem] sm:p-5 ${PODIUM_STYLE[i]}`}>
-                  <div className="text-2xl sm:text-3xl">{["🥇", "🥈", "🥉"][i]}</div>
+                  <RankBadge rank={i + 1} dark className="h-8 w-8 text-sm sm:h-9 sm:w-9 sm:text-base" />
                   <div className="mt-3 flex justify-center">
                     <Avatar l={l} size={i === 0 ? "h-14 w-14 text-xl sm:h-20 sm:w-20 sm:text-2xl" : "h-12 w-12 text-lg sm:h-16 sm:w-16 sm:text-xl"} />
                   </div>

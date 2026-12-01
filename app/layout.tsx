@@ -160,7 +160,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <span>
               © {new Date().getFullYear()} ShalClip. {t("ft_rights")}
             </span>
-            <span>{t("ft_made")} 🇲🇲</span>
+            <span>{t("ft_made")}</span>
           </div>
         </footer>
       </body>

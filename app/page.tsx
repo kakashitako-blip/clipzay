@@ -9,6 +9,7 @@ import { LeaderRow } from "./components/leaderboard";
 import { CountUp } from "./components/countup";
 import { SAMPLE_LEADERS } from "@/lib/leaderboard-sample";
 import { SAMPLE_CAMPAIGNS } from "@/lib/campaign-sample";
+import { Icon } from "./components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -83,7 +84,8 @@ export default async function Home() {
         />
         <div className="hero-parallax relative mx-auto flex min-h-[600px] max-w-4xl flex-col items-center justify-center px-5 pb-20 pt-32 text-center sm:min-h-[680px]">
           <span className="rise rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-white/85 backdrop-blur">
-            🇲🇲 Myanmar · TikTok · YouTube Shorts
+            <span className="mr-1.5 inline-block h-1.5 w-1.5 -translate-y-px rounded-full bg-[#8FA9FF]" />
+            Myanmar · TikTok · YouTube Shorts
           </span>
           <h1
             className={`rise mt-6 font-semibold leading-[1.05] tracking-tight [--d:80ms] sm:text-6xl lg:text-7xl ${lang === "my" ? "text-[2.1rem]" : "text-[2.6rem]"}`}
@@ -129,7 +131,7 @@ export default async function Home() {
           {/* dark card */}
           <div className="reveal lift grain flex min-h-[300px] flex-col overflow-hidden rounded-[1.6rem] bg-night p-6 text-white">
             <div className="flex items-center justify-between">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-lg">✂︎</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 "><Icon name="scissors" className="h-[18px] w-[18px]" /></span>
               <span className="flex items-center gap-2 text-[11px] text-white/60">
                 {t("auto_verified")}
                 <span className="flex h-5 w-9 items-center rounded-full bg-lime p-0.5">
@@ -214,17 +216,19 @@ export default async function Home() {
           <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {(
               [
-                ["🔐", "trust_1", "trust_1d"],
-                ["📡", "trust_2", "trust_2d"],
-                ["📈", "trust_3", "trust_3d"],
-                ["🧑‍⚖️", "trust_4", "trust_4d"],
-                ["⏳", "trust_5", "trust_5d"],
-                ["⛔", "trust_6", "trust_6d"],
+                ["lock", "trust_1", "trust_1d"],
+                ["pulse", "trust_2", "trust_2d"],
+                ["trend", "trust_3", "trust_3d"],
+                ["scale", "trust_4", "trust_4d"],
+                ["hourglass", "trust_5", "trust_5d"],
+                ["ban", "trust_6", "trust_6d"],
               ] as const
             ).map(([icon, title, desc], i) => (
               <li key={title} className="reveal rounded-[1.4rem] bg-white/[.06] p-5 ring-1 ring-white/10">
                 <div className="flex items-center justify-between">
-                  <span className="text-2xl">{icon}</span>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[.08] text-[#8FA9FF] ring-1 ring-white/10">
+                    <Icon name={icon} className="h-5 w-5" />
+                  </span>
                   <span className="font-mono text-xs text-white/35">0{i + 1}</span>
                 </div>
                 <h3 className="mt-4 font-semibold">{t(title)}</h3>

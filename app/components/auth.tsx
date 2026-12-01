@@ -1,23 +1,7 @@
 import { Em, Words } from "./ui";
+import { Icon, type IconName } from "./icons";
 
-/** Small line icons for auth fields (stroke = currentColor). */
-const PATHS = {
-  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0",
-  at: "M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm0 0v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1",
-  lock: "M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z",
-  phone: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm3 15h2",
-  check: "M5 12.5l4.5 4.5L19 7.5",
-  eye: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
-  arrow: "M5 12h14m-6-6 6 6-6 6",
-} as const;
-
-export function Icon({ name, className = "h-4 w-4" }: { name: keyof typeof PATHS; className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
-      <path d={PATHS[name]} />
-    </svg>
-  );
-}
+export { Icon };
 
 /** Label + icon-prefixed input wrapper (look B "Daylight ledger"). */
 export function Field({
@@ -30,7 +14,7 @@ export function Field({
 }: {
   id: string;
   label: string;
-  icon: keyof typeof PATHS;
+  icon: IconName;
   hint?: string;
   prefix?: string;
   children: React.ReactNode;

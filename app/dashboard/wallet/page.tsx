@@ -5,6 +5,7 @@ import { MIN_WITHDRAW, mmk, PAY_LABEL, PAY_METHODS, PAYOUT_DAY } from "@/lib/con
 import { savePayoutAction, withdrawAction } from "../../actions";
 import { ActionForm, Submit } from "../../components/client";
 import { Empty, Status } from "../../components/ui";
+import { Icon } from "../../components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ export default async function Wallet() {
           <div className="mt-1 font-mono text-4xl font-black text-lime">{mmk(bal)}</div>
           {held.amount > 0 && (
             <div className="mt-2 text-xs text-muted">
-              🔒 {t("on_hold")}: <span className="font-mono text-fg">{mmk(held.amount)}</span> · {t("unlocks")}{" "}
+              <Icon name="lock" className="mr-1 -mt-0.5 h-3.5 w-3.5" />{t("on_hold")}: <span className="font-mono text-fg">{mmk(held.amount)}</span> · {t("unlocks")}{" "}
               {held.next?.slice(0, 10)}
             </div>
           )}
@@ -37,7 +38,7 @@ export default async function Wallet() {
             </div>
             <Submit>{t("withdraw")}</Submit>
           </ActionForm>
-          <p className="mt-3 text-xs text-muted">🗓 {t("payout_schedule").replace("{day}", PAYOUT_DAY)}</p>
+          <p className="mt-3 text-xs text-muted"><Icon name="calendar" className="mr-1 -mt-0.5 h-3.5 w-3.5" />{t("payout_schedule").replace("{day}", PAYOUT_DAY)}</p>
         </div>
 
         <div className="card p-6">
@@ -101,7 +102,7 @@ export default async function Wallet() {
                     <div className="text-xs text-muted">
                       {r.created_at}
                       {r.amount > 0 && r.available_at && r.available_at > new Date().toISOString().replace("T", " ").slice(0, 19) && (
-                        <> · 🔒 {r.available_at.slice(0, 10)}</>
+                        <> · <Icon name="lock" className="-mt-0.5 h-3 w-3" /> {r.available_at.slice(0, 10)}</>
                       )}
                     </div>
                   </div>

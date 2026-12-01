@@ -6,6 +6,7 @@ import { tiktokLoginConfigured } from "@/lib/tiktok-auth";
 import { addAccountAction, checkAccountAction, removeAccountAction } from "../../actions";
 import { ActionForm, CopyCode, Submit } from "../../components/client";
 import { Empty, ExtLink, Status } from "../../components/ui";
+import { IconLabel } from "../../components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -104,7 +105,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
                   <ExtLink href={a.profile_url}>@{a.handle}</ExtLink>
                 </div>
                 {a.verified_via === "tiktok_login" ? (
-                  <span className="pill border-lime/40 text-lime">✓ {t("tt_linked")}</span>
+                  <span className="pill border-lime/40 text-lime"><IconLabel name="check">{t("tt_linked")}</IconLabel></span>
                 ) : (
                   <Status s={a.status} t={t} />
                 )}

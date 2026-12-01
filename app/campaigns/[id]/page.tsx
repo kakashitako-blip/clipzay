@@ -19,6 +19,7 @@ import {
   SampleNote,
   Status,
 } from "../../components/ui";
+import { Icon, IconLabel } from "../../components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -96,7 +97,7 @@ export default async function CampaignPage({
             </div>
             {c.ends_at && (
               <div className="mt-3 text-xs text-muted">
-                ⏳ {c.ends_at.slice(0, 10)}
+                <IconLabel name="calendar">{c.ends_at.slice(0, 10)}</IconLabel>
               </div>
             )}
           </div>
@@ -128,7 +129,7 @@ export default async function CampaignPage({
               <h2 className="mb-2 font-bold">{t("source_footage")}</h2>
               {sample ? (
                 <span className="btn btn-ghost cursor-not-allowed opacity-70">
-                  🎬 {t("open_footage")} ↗
+                  <IconLabel name="film">{t("open_footage")} ↗</IconLabel>
                 </span>
               ) : (
                 <a
@@ -137,7 +138,7 @@ export default async function CampaignPage({
                   rel="noopener noreferrer nofollow"
                   className="btn btn-ghost"
                 >
-                  🎬 {t("open_footage")} ↗
+                  <IconLabel name="film">{t("open_footage")} ↗</IconLabel>
                 </a>
               )}
             </div>
@@ -145,14 +146,14 @@ export default async function CampaignPage({
               {t("earnings_note")}
             </p>
             <p className="rounded-lg border border-rose/30 bg-rose/5 p-3 text-xs text-rose/90">
-              ⚠ {t("fraud_notice")}
+              <Icon name="alert" className="mr-1.5 -mt-0.5 h-3.5 w-3.5" />{t("fraud_notice")}
             </p>
           </div>
         </div>
 
         <aside className="space-y-6">
           <div className="card p-5">
-            <h2 className="mb-3 font-bold">✂️ {t("submit_clip")}</h2>
+            <h2 className="mb-3 font-bold"><IconLabel name="scissors">{t("submit_clip")}</IconLabel></h2>
             {!user ? (
               <Link
                 href="/signup?role=clipper"
@@ -248,7 +249,7 @@ export default async function CampaignPage({
           )}
 
           <div className="card p-5">
-            <h2 className="mb-3 font-bold">🏆 {t("top_clippers")}</h2>
+            <h2 className="mb-3 font-bold"><IconLabel name="trophy">{t("top_clippers")}</IconLabel></h2>
             {board.length === 0 ? (
               <p className="text-sm text-muted">{t("nothing_here")}</p>
             ) : (
