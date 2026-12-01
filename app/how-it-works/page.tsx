@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getT, type Key } from "@/lib/i18n";
+import { getT, type Key, getLang } from "@/lib/i18n";
 import { HOLD_DAYS, MIN_WITHDRAW, mmk, PAYOUT_DAY } from "@/lib/config";
 import { DAY_MY } from "@/lib/faq";
 import { Em, Words } from "../components/ui";
 
-export const metadata: Metadata = { title: "How it works — ShalClip" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getLang()) === "en" ? "How it works — ShalClip" : "အလုပ်လုပ်ပုံ — ShalClip" };
+}
 
 /** Full-bleed dark band (look A). */
 function Band({ children }: { children: React.ReactNode }) {
@@ -34,7 +36,7 @@ function Steps({ title, keys, href, cta, t }: { title: string; keys: Key[]; href
 export default async function HowItWorks() {
   const { t, lang } = await getT();
   const day = lang === "my" ? (DAY_MY[PAYOUT_DAY] ?? PAYOUT_DAY) : PAYOUT_DAY;
-  const fill = (s: string) => s.replace("{d}", String(HOLD_DAYS)).replace("{min}", mmk(MIN_WITHDRAW)).replace("{day}", day);
+  const fill = (s: string) => s.replace("{d}", String(HOLD_DAYS)).replace("{min}", mmk(MIN_WITHDRAW, t("ks"))).replace("{day}", day);
   const money: [Key, Key][] = [
     ["hw_m1", "hw_m1d"],
     ["hw_m2", "hw_m2d"],

@@ -38,12 +38,14 @@ export function LeaderRow({
   you,
   youLabel,
   labels,
+  unit = "Ks",
 }: {
   l: Leader;
   rank: number;
   you?: boolean;
   youLabel?: string;
   labels?: StatusLabels;
+  unit?: string;
 }) {
   return (
     <li className={`reveal flex items-center gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 ${you ? "bg-lime/5" : ""}`}>
@@ -59,7 +61,7 @@ export function LeaderRow({
       </div>
       <div className="hidden w-14 text-right text-xs text-muted sm:block">{l.clips}</div>
       <div className="w-12 shrink-0 text-right font-mono text-xs text-muted sm:w-16">{compact(l.views)}</div>
-      <div className="w-20 shrink-0 text-right font-mono text-xs font-semibold sm:w-24 sm:text-sm">{mmk(l.earned)}</div>
+      <div className="w-20 shrink-0 text-right font-mono text-xs font-semibold sm:w-24 sm:text-sm">{mmk(l.earned, unit)}</div>
     </li>
   );
 }

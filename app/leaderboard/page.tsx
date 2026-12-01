@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { leaderboard, type LeaderPeriod } from "@/lib/db";
 import { currentUser } from "@/lib/session";
-import { getT } from "@/lib/i18n";
+import { getT, getLang } from "@/lib/i18n";
 import { compact, DEMO_MODE } from "@/lib/config";
 import { Avatar, LeaderRow, StatusChip, type StatusLabels } from "../components/leaderboard";
 import { SAMPLE_LEADERS } from "@/lib/leaderboard-sample";
@@ -12,7 +12,9 @@ import { SwapFade } from "../components/client";
 import { RankBadge } from "../components/icons";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Leaderboard — ShalClip" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getLang()) === "en" ? "Leaderboard — ShalClip" : "Leaderboard — ShalClip" };
+}
 
 const PERIODS: LeaderPeriod[] = ["week", "month", "all"];
 const PODIUM_STYLE = [
@@ -87,7 +89,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
                   <div className="mt-2 flex justify-center">
                     <StatusChip trusted={l.trusted} labels={labels} dark />
                   </div>
-                  <div className="mt-2 font-mono text-sm font-semibold sm:mt-3 sm:text-xl"><CountUp value={l.earned} suffix=" Ks" /></div>
+                  <div className="mt-2 font-mono text-sm font-semibold sm:mt-3 sm:text-xl"><CountUp value={l.earned} suffix={` ${t("ks")}`} /></div>
                   <div className="mt-1 text-[10px] text-white/50 sm:text-xs">
                     {compact(l.views)} {t("lb_views").toLowerCase()} · {l.clips} {t("lb_clips").toLowerCase()}
                   </div>
@@ -105,7 +107,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
             <div className="border-b border-line px-4 py-2 text-xs font-medium text-muted">{t("lb_your_rank")}</div>
             {myIndex >= 0 ? (
               <ul>
-                <LeaderRow l={all[myIndex]} rank={myIndex + 1} you youLabel={t("lb_you")} />
+                <LeaderRow l={all[myIndex]} rank={myIndex + 1} you youLabel={t("lb_you")} unit={t("ks")} />
               </ul>
             ) : (
               <p className="px-4 py-3 text-sm text-muted">
@@ -130,7 +132,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
             </div>
             <ol className="divide-y divide-line">
               {rows.slice(3).map((l, i) => (
-                <LeaderRow key={l.user_id} l={l} rank={i + 4} you={user?.id === l.user_id} youLabel={t("lb_you")} labels={labels} />
+                <LeaderRow key={l.user_id} l={l} rank={i + 4} you={user?.id === l.user_id} youLabel={t("lb_you")} labels={labels} unit={t("ks")} />
               ))}
             </ol>
           </div>

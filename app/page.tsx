@@ -258,7 +258,7 @@ export default async function Home() {
               </div>
             ) : (
               <div className="mt-3 text-sm text-muted">
-                {stats.live} · {mmk(stats.earned)} {t("stat_paid").toLowerCase()} · {compact(stats.views)} {t("views")}
+                {stats.live} · {mmk(stats.earned, t("ks"))} {t("stat_paid").toLowerCase()} · {compact(stats.views)} {t("views")}
               </div>
             )}
           </div>
@@ -294,7 +294,7 @@ export default async function Home() {
           </div>
           <ol className="card divide-y divide-line overflow-hidden">
             {leaders.map((l, i) => (
-              <LeaderRow key={l.user_id} l={l} rank={i + 1} labels={lbLabels} />
+              <LeaderRow key={l.user_id} l={l} rank={i + 1} labels={lbLabels} unit={t("ks")} />
             ))}
           </ol>
           {lbSample && !DEMO_MODE && <p className="mt-3 text-xs text-muted">{t("lb_sample_note")}</p>}

@@ -64,9 +64,9 @@ export default async function Admin() {
         </ActionForm>
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label={t("fee")} value={mmk(s.fees)} />
-        <Stat label={t("earned")} value={mmk(s.earned)} />
-        <Stat label={t("paid")} value={mmk(s.paid)} />
+        <Stat label={t("fee")} value={mmk(s.fees, t("ks"))} />
+        <Stat label={t("earned")} value={mmk(s.earned, t("ks"))} />
+        <Stat label={t("paid")} value={mmk(s.paid, t("ks"))} />
         <Stat label={t("views")} value={compact(s.views)} />
       </div>
 
@@ -87,7 +87,7 @@ export default async function Admin() {
               <li key={d.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
                 <div className="min-w-0 flex-1 basis-72">
                   <div>
-                    <span className="font-mono text-lime">{mmk(d.amount)}</span> · {PAY_LABEL[d.method]} ·{" "}
+                    <span className="font-mono text-lime">{mmk(d.amount, t("ks"))}</span> · {PAY_LABEL[d.method]} ·{" "}
                     <span className="font-mono">#{d.txn_ref}</span> <ProofLink file={d.proof} />
                     {d.dup_ref ? <span className="pill ml-1 border-rose/50 text-rose"><IconLabel name="alert">{t("dup_ref")}</IconLabel></span> : null}
                   </div>
@@ -120,7 +120,7 @@ export default async function Admin() {
               <li key={w.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
                 <div className="min-w-0 flex-1 basis-72">
                   <div>
-                    <span className="font-mono text-lime">{mmk(w.amount)}</span> → {PAY_LABEL[w.method]}{" "}
+                    <span className="font-mono text-lime">{mmk(w.amount, t("ks"))}</span> → {PAY_LABEL[w.method]}{" "}
                     <span className="font-mono">{w.account}</span> ({w.account_name})
                   </div>
                   <div className="text-xs text-muted">
@@ -210,14 +210,14 @@ export default async function Admin() {
                     <td>
                       <Status s={c.status} t={t} />
                     </td>
-                    <td className="text-right font-mono">{mmk(c.pool)}</td>
-                    <td className="text-right font-mono">{mmk(c.spent)}</td>
-                    <td className="text-right font-mono">{mmk(c.fee)}</td>
+                    <td className="text-right font-mono">{mmk(c.pool, t("ks"))}</td>
+                    <td className="text-right font-mono">{mmk(c.spent, t("ks"))}</td>
+                    <td className="text-right font-mono">{mmk(c.fee, t("ks"))}</td>
                     <td className="text-right">
                       {due > 0 ? (
                         <ActionForm action={refundAction} compact className="flex items-center justify-end gap-2">
                           <input type="hidden" name="id" value={c.id} />
-                          <span className="font-mono text-warn">{mmk(due)}</span>
+                          <span className="font-mono text-warn">{mmk(due, t("ks"))}</span>
                           <Submit variant="ghost" className="px-2 py-1 text-xs">
                             {t("refund")}
                           </Submit>

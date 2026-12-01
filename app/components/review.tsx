@@ -1,5 +1,5 @@
 import type { Clip, ViewReport } from "@/lib/db";
-import { compact, PLATFORM_LABEL } from "@/lib/config";
+import { compact, PLATFORM_LABEL, mmDate } from "@/lib/config";
 import type { Key } from "@/lib/i18n";
 import { FLAG_TEXT } from "@/lib/fraud";
 import { clearFlagAction, decideViewReportAction, markFraudAction, requestProofAction, reviewClipAction } from "../actions";
@@ -30,7 +30,7 @@ export function RiskBadge({ k, lang }: { k: Clip; lang: "my" | "en" }) {
         </span>
       )}
       {k.followers !== null && <span className="text-muted">· <IconLabel name="user" className="gap-1">{compact(k.followers)}</IconLabel></span>}
-      {k.posted_at && <span className="text-muted">· <IconLabel name="calendar" className="gap-1">{k.posted_at.slice(0, 10)}</IconLabel></span>}
+      {k.posted_at && <span className="text-muted">· <IconLabel name="calendar" className="gap-1">{mmDate(k.posted_at)}</IconLabel></span>}
       {flags.map((f) => (
         <span key={f} className="text-rose/90">
           <IconLabel name="flag" className="gap-1">{FLAG_TEXT[f]?.[lang] ?? f}</IconLabel>

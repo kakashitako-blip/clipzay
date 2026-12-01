@@ -51,8 +51,21 @@ export function receivingAccounts(): { method: PayMethod; number: string; name: 
   return out;
 }
 
-export function mmk(n: number): string {
-  return `${Math.round(n).toLocaleString("en-US")} Ks`;
+/**
+ * Calendar date (YYYY-MM-DD) in Myanmar time (UTC+6:30). Stored times are UTC (SQLite datetime('now') or ISO), so a plain
+ * slice(0, 10) shows yesterday's date for anything that happened between 00:00 and 06:30 in Yangon.
+ */
+export function mmDate(s: string | null | undefined): string {
+  if (!s) return "";
+  const iso = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(s) ? `${s.replace(" ", "T")}Z` : s;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return s.slice(0, 10);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Yangon", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+}
+
+/** Money in kyat. Pass t("ks") so Burmese pages say "ကျပ်" and English pages "Ks". */
+export function mmk(n: number, unit = "Ks"): string {
+  return `${Math.round(n).toLocaleString("en-US")} ${unit}`;
 }
 
 export function compact(n: number): string {

@@ -3,26 +3,45 @@ import { Geist, Geist_Mono, Instrument_Serif, Noto_Sans_Myanmar } from "next/fon
 import Link from "next/link";
 import "./globals.css";
 import { currentUser } from "@/lib/session";
-import { getT, type Key } from "@/lib/i18n";
+import { getLang, getT, type Key } from "@/lib/i18n";
 import { balance, listSocialAccounts } from "@/lib/db";
 import { DEMO_MODE, mmk } from "@/lib/config";
 import { setLangAction, signOutAction } from "./actions";
 import { AccountMenu, HeaderFrame, LangToggle, NavLinks, PageTransition, ScrollReveal } from "./components/client";
+import { SocialLinks } from "./components/social";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const serif = Instrument_Serif({ variable: "--font-serif-display", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 const myanmar = Noto_Sans_Myanmar({ variable: "--font-myanmar", subsets: ["myanmar"], weight: ["400", "600", "700"] });
 
-export const metadata: Metadata = {
-  title: "ShalClip — Myanmar clipping marketplace",
-  description: "Streamers and brands pay Myanmar clippers per 1,000 views on TikTok.",
-  // absolute URLs for the share image; behind the tunnel the request host is localhost
-  metadataBase: new URL(process.env.SITE_URL ?? "https://shalclip.com"),
-  openGraph: { siteName: "ShalClip", type: "website" },
-  // pre-launch demo data must never be indexed
-  ...(DEMO_MODE ? { robots: { index: false, follow: false } } : {}),
+// Burmese by default: Facebook/Telegram/Viber crawlers send no cookie, so link previews come out in Burmese.
+const META = {
+  my: {
+    title: "ShalClip — မြန်မာ clipping marketplace",
+    description:
+      "Streamer နဲ့ brand တွေရဲ့ ဗီဒီယိုကို TikTok မှာ clip လုပ်ပြီး view ၁,၀၀၀ တိုင်းအတွက် ကျပ်ငွေ ရယူပါ။ View အစစ်ကိုပဲ ပေးပါတယ်။",
+    locale: "my_MM",
+  },
+  en: {
+    title: "ShalClip — Myanmar clipping marketplace",
+    description: "Streamers and brands pay Myanmar clippers per 1,000 views on TikTok.",
+    locale: "en_US",
+  },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const m = META[await getLang()];
+  return {
+    title: m.title,
+    description: m.description,
+    // absolute URLs for the share image; behind the tunnel the request host is localhost
+    metadataBase: new URL(process.env.SITE_URL ?? "https://shalclip.com"),
+    openGraph: { siteName: "ShalClip", type: "website", title: m.title, description: m.description, locale: m.locale },
+    // pre-launch demo data must never be indexed
+    ...(DEMO_MODE ? { robots: { index: false, follow: false } } : {}),
+  };
+}
 
 // Browser bar / phone status bar in the brand's Night (MOTION.md look A)
 export const viewport: Viewport = { themeColor: "#0b1226" };
@@ -79,7 +98,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                       href="/dashboard/wallet"
                       className="hidden whitespace-nowrap rounded-full border border-[var(--hdr-line)] px-3 py-1 font-mono text-xs xl:inline-flex"
                     >
-                      {mmk(balance(user.id))}
+                      {mmk(balance(user.id), t("ks"))}
                     </Link>
                   )}
                   <AccountMenu
@@ -127,6 +146,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Logo />
               </Link>
               <p className="max-w-xs text-[13px] leading-relaxed text-muted">{t("ft_tagline")}</p>
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">{t("ft_contact")}</div>
+                <div className="-ml-2 mt-2">
+                  <SocialLinks soonLabel={t("soon")} />
+                </div>
+                {process.env.CONTACT_EMAIL && (
+                  <a href={`mailto:${process.env.CONTACT_EMAIL}`} className="mt-1 inline-block text-[13px] text-muted hover:text-fg">
+                    {process.env.CONTACT_EMAIL}
+                  </a>
+                )}
+              </div>
               <div className="flex flex-wrap gap-1.5">
                 {["TikTok", "KBZPay", "WavePay"].map((x) => (
                   <span key={x} className="pill border-line bg-white text-[10px] text-muted">

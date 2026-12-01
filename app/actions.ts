@@ -254,7 +254,8 @@ export async function createCampaignAction(_: FormState, f: FormData): Promise<F
       ratePer1k: n(f, "rate"),
       maxPerClip: n(f, "cap"),
       minViews: n(f, "min_views") || 0,
-      endsAt: /^\d{4}-\d{2}-\d{2}$/.test(ends) ? `${ends} 23:59:59` : null,
+      // end of the chosen day in Myanmar (23:59:59 UTC+6:30 = 17:29:59 UTC); stored times are UTC
+      endsAt: /^\d{4}-\d{2}-\d{2}$/.test(ends) ? `${ends} 17:29:59` : null,
     });
   });
   if (res.error) return res;

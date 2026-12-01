@@ -2,7 +2,7 @@ import Link from "next/link";
 import { listSocialAccounts } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { getT, type Key } from "@/lib/i18n";
-import { PAY_LABEL, PLATFORM_LABEL } from "@/lib/config";
+import { PAY_LABEL, PLATFORM_LABEL, mmDate } from "@/lib/config";
 import { tiktokLoginConfigured } from "@/lib/tiktok-auth";
 import { changePasswordAction, updateProfileAction } from "../../actions";
 import { ActionForm, Submit } from "../../components/client";
@@ -43,7 +43,7 @@ export default async function Profile() {
         </div>
         <div className="hidden text-right text-xs text-white/50 sm:block">
           {t("pf_member_since")}
-          <div className="mt-0.5 font-mono text-white/80">{user.created_at.slice(0, 10)}</div>
+          <div className="mt-0.5 font-mono text-white/80">{mmDate(user.created_at)}</div>
         </div>
       </section>
 

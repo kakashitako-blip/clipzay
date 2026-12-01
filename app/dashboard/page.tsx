@@ -56,7 +56,7 @@ export default async function Dashboard() {
                 </div>
                 <Budget c={c} t={t} />
                 <div className="text-xs text-muted">
-                  {t("spent")}: <span className="font-mono text-fg">{mmk(c.spent)}</span> / {mmk(c.pool)}
+                  {t("spent")}: <span className="font-mono text-fg">{mmk(c.spent, t("ks"))}</span> / {mmk(c.pool, t("ks"))}
                 </div>
               </Link>
             ))}
@@ -98,10 +98,10 @@ export default async function Dashboard() {
   return (
     <div className="space-y-8">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label={t("balance")} value={mmk(availableBalance(user.id))} />
-        <Stat label={t("on_hold")} value={mmk(held.amount)} />
+        <Stat label={t("balance")} value={mmk(availableBalance(user.id), t("ks"))} />
+        <Stat label={t("on_hold")} value={mmk(held.amount, t("ks"))} />
         <Stat label={t("views")} value={compact(totalViews)} />
-        <Stat label={t("earned")} value={mmk(totalEarned)} />
+        <Stat label={t("earned")} value={mmk(totalEarned, t("ks"))} />
       </div>
 
       {user.banned === 1 && (
@@ -145,7 +145,7 @@ export default async function Dashboard() {
         <div className="rounded-2xl bg-panel-2 px-4 py-3 text-sm text-muted">
           <Icon name="shieldCheck" className="mr-1.5 -mt-0.5 h-4 w-4" />
           {t("new_clipper_note")
-            .replace("{cap}", mmk(trust.cap))
+            .replace("{cap}", mmk(trust.cap, t("ks")))
             .replaceAll("{need}", String(trust.need))
             .replace("{passed}", String(trust.passed))}
         </div>
@@ -196,7 +196,7 @@ export default async function Dashboard() {
                       {k.status === "approved" && k.frozen ? <Status s="pending" t={() => t("flagged")} /> : <Status s={k.status} t={t} />}
                     </td>
                     <td className="text-right font-mono">{k.views.toLocaleString()}</td>
-                    <td className="text-right font-mono text-lime">{mmk(k.earned)}</td>
+                    <td className="text-right font-mono text-lime">{mmk(k.earned, t("ks"))}</td>
                     <td>
                       {k.status !== "rejected" && (
                         <ActionForm action={reportViewsAction} reset compact className="flex flex-wrap items-center gap-1.5">

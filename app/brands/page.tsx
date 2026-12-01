@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getT, type Key } from "@/lib/i18n";
+import { getT, type Key, getLang } from "@/lib/i18n";
 import { compact, FEE_PCT, HOLD_DAYS, MIN_DEPOSIT, MIN_RATE, mmk } from "@/lib/config";
 import { Em, Words } from "../components/ui";
 import { Icon, type IconName } from "../components/icons";
 
-export const metadata: Metadata = { title: "For streamers & brands — ShalClip" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getLang()) === "en" ? "For streamers & brands — ShalClip" : "Streamer နဲ့ Brand များအတွက် — ShalClip" };
+}
 
 export default async function Brands() {
   const { t } = await getT();
@@ -17,9 +19,9 @@ export default async function Brands() {
   const pool = dep - fee;
   const rate = 1_000;
   const example = t("br_ex_line")
-    .replace("{dep}", mmk(dep))
-    .replace("{fee}", mmk(fee))
-    .replace("{pool}", mmk(pool))
+    .replace("{dep}", mmk(dep, t("ks")))
+    .replace("{fee}", mmk(fee, t("ks")))
+    .replace("{pool}", mmk(pool, t("ks")))
     .replace("{views}", compact((pool / rate) * 1000))
     .replace("{rate}", rate.toLocaleString("en-US"));
 
@@ -99,8 +101,8 @@ export default async function Brands() {
           {(
             [
               [`${FEE_PCT}%`, t("br_p1"), t("br_p1d")],
-              [mmk(MIN_DEPOSIT), t("br_p2"), ""],
-              [`${MIN_RATE} Ks`, t("br_p3"), t("br_p3d")],
+              [mmk(MIN_DEPOSIT, t("ks")), t("br_p2"), ""],
+              [`${MIN_RATE} ${t("ks")}`, t("br_p3"), t("br_p3d")],
               [t("br_p4v"), t("br_p4"), ""],
             ] as [string, string, string][]
           ).map(([big, label, sub], i) => (

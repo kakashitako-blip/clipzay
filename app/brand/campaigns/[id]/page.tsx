@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getCampaign, listClipsByCampaign, listDeposits, listPendingViewReports } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
-import { compact, FEE_PCT, MIN_DEPOSIT, mmk, PAY_LABEL, PAY_METHODS, PLATFORM_LABEL, receivingAccounts } from "@/lib/config";
+import { compact, FEE_PCT, MIN_DEPOSIT, mmk, PAY_LABEL, PAY_METHODS, PLATFORM_LABEL, receivingAccounts, mmDate } from "@/lib/config";
 import { campaignStatusAction, depositAction } from "../../../actions";
 import { ActionForm, Submit } from "../../../components/client";
 import { Budget, Empty, ExtLink, Stat, Status } from "../../../components/ui";
@@ -65,8 +65,8 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label={t("pool")} value={mmk(c.pool)} />
-        <Stat label={t("spent")} value={mmk(c.spent)} />
+        <Stat label={t("pool")} value={mmk(c.pool, t("ks"))} />
+        <Stat label={t("spent")} value={mmk(c.spent, t("ks"))} />
         <Stat label={t("views")} value={compact(totalViews)} />
         <Stat label={t("clips")} value={`${approved.length} / ${clips.length}`} />
       </div>
@@ -74,7 +74,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
         <Budget c={c} t={t} />
         {totalViews > 0 && (
           <div className="mt-2 text-xs text-muted">
-            ≈ {mmk((c.spent / totalViews) * 1000)} / 1K views
+            ≈ {mmk((c.spent / totalViews) * 1000, t("ks"))} / 1K views
           </div>
         )}
       </div>
@@ -128,7 +128,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
                           <RiskBadge k={k} lang={lang} />
                         </td>
                         <td className="text-right font-mono">{k.views.toLocaleString()}</td>
-                        <td className="text-right font-mono">{mmk(k.earned)}</td>
+                        <td className="text-right font-mono">{mmk(k.earned, t("ks"))}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -194,9 +194,9 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
                 {deposits.map((d) => (
                   <li key={d.id} className="flex items-center justify-between py-2">
                     <div>
-                      <div className="font-mono">{mmk(d.amount)}</div>
+                      <div className="font-mono">{mmk(d.amount, t("ks"))}</div>
                       <div className="text-xs text-muted">
-                        {PAY_LABEL[d.method]} · #{d.txn_ref} · {d.created_at.slice(0, 10)}
+                        {PAY_LABEL[d.method]} · #{d.txn_ref} · {mmDate(d.created_at)}
                       </div>
                     </div>
                     <Status s={d.status} t={t} />
@@ -206,7 +206,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
             )}
             {c.status === "ended" && c.pool - c.spent - c.refunded > 0 && (
               <p className="mt-3 text-xs text-warn">
-                {t("refund_due")}: {mmk(c.pool - c.spent - c.refunded)}
+                {t("refund_due")}: {mmk(c.pool - c.spent - c.refunded, t("ks"))}
               </p>
             )}
           </section>

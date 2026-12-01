@@ -128,10 +128,10 @@ function ClipperDemo({ t, lang }: { t: T; lang: "my" | "en" }) {
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label={t("balance")} value={mmk(earned - held)} />
-        <Stat label={t("on_hold")} value={mmk(held)} />
+        <Stat label={t("balance")} value={mmk(earned - held, t("ks"))} />
+        <Stat label={t("on_hold")} value={mmk(held, t("ks"))} />
         <Stat label={t("views")} value={compact(views)} />
-        <Stat label={t("earned")} value={mmk(earned)} />
+        <Stat label={t("earned")} value={mmk(earned, t("ks"))} />
       </div>
 
       <div className="grain relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-[1.4rem] bg-night p-5 text-white">
@@ -139,9 +139,9 @@ function ClipperDemo({ t, lang }: { t: T; lang: "my" | "en" }) {
           <div className="text-xs text-white/55">
             {t("wallet")} · {day}
           </div>
-          <div className="mt-1 font-mono text-2xl">{mmk(earned - held)}</div>
+          <div className="mt-1 font-mono text-2xl">{mmk(earned - held, t("ks"))}</div>
           <div className="text-xs text-white/55">
-            KBZPay · 09•••••4821 · {HOLD_DAYS}-day hold: {mmk(held)}
+            KBZPay · 09•••••4821 · {HOLD_DAYS}-day hold: {mmk(held, t("ks"))}
           </div>
         </div>
         <span className="btn btn-white px-6">
@@ -182,7 +182,7 @@ function ClipperDemo({ t, lang }: { t: T; lang: "my" | "en" }) {
                     <Status s={k.status} t={t} />
                   </td>
                   <td className="text-right font-mono">{k.views.toLocaleString()}</td>
-                  <td className="text-right font-mono text-lime">{mmk(k.earned)}</td>
+                  <td className="text-right font-mono text-lime">{mmk(k.earned, t("ks"))}</td>
                 </tr>
               ))}
             </tbody>
@@ -226,10 +226,10 @@ function BrandDemo({ t, lang }: { t: T; lang: "my" | "en" }) {
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label={t("spent")} value={mmk(spent)} />
+        <Stat label={t("spent")} value={mmk(spent, t("ks"))} />
         <Stat label={t("views")} value={compact(delivered)} />
         <Stat label={t("clips")} value="148" />
-        <Stat label={`Ks ${t("per_1k")}`} value={live.rate_per_1k.toLocaleString()} />
+        <Stat label={`${t("ks")} ${t("per_1k")}`} value={live.rate_per_1k.toLocaleString()} />
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -241,7 +241,7 @@ function BrandDemo({ t, lang }: { t: T; lang: "my" | "en" }) {
             </div>
             <Budget c={c} t={t} />
             <div className="text-xs text-muted">
-              {t("spent")}: <span className="font-mono text-fg">{mmk(c.spent)}</span> / {mmk(c.pool)}
+              {t("spent")}: <span className="font-mono text-fg">{mmk(c.spent, t("ks"))}</span> / {mmk(c.pool, t("ks"))}
             </div>
           </Link>
         ))}

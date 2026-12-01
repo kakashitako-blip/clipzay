@@ -26,7 +26,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
           [t("pc_3"), d(t("pc_3d"))],
         ]}
       >
-        <ExampleCard label={t("ex_label")} big="12,400 Ks" line={`12,400 ${t("ex_views")} · ${t("ex_rate")}`} />
+        <ExampleCard label={t("ex_label")} big={`12,400 ${t("ks")}`} line={`12,400 ${t("ex_views")} · ${t("ex_rate")}`} />
       </StagePanel>
       <StagePanel
         className="for-brand"
@@ -39,7 +39,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
           [t("pb_3"), t("pb_3d")],
         ]}
       >
-        <ExampleCard label={t("ex_label")} big="500,000 Ks" line={`${t("ex_budget")} → 500K ${t("ex_reach")}`} />
+        <ExampleCard label={t("ex_label")} big={`500,000 ${t("ks")}`} line={`${t("ex_budget")} → 500K ${t("ex_reach")}`} />
       </StagePanel>
     </>
   );

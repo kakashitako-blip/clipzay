@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getT } from "@/lib/i18n";
+import { getT, getLang } from "@/lib/i18n";
 import { faq } from "@/lib/faq";
 import { Em } from "../components/ui";
 
-export const metadata: Metadata = { title: "Help & FAQ — ShalClip" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getLang()) === "en" ? "Help & FAQ — ShalClip" : "အကူအညီ နဲ့ FAQ — ShalClip" };
+}
 
 export default async function Help() {
   const { t, lang } = await getT();

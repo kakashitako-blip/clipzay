@@ -68,7 +68,7 @@ export function Budget({ c, t }: { c: Campaign; t: T }) {
     <div>
       <div className="mb-1 flex justify-between text-xs text-muted">
         <span>
-          <span className="font-mono text-fg">{mmk(left)}</span> {t("budget_left")}
+          <span className="font-mono text-fg">{mmk(left, t("ks"))}</span> {t("budget_left")}
         </span>
         <span>{pct.toFixed(0)}%</span>
       </div>
@@ -93,7 +93,7 @@ export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
         </div>
         <div className="shrink-0 text-right">
           <div className="font-mono text-xl font-black text-lime">{c.rate_per_1k.toLocaleString()}</div>
-          <div className="text-[10px] text-muted">Ks {t("per_1k")}</div>
+          <div className="text-[10px] text-muted">{t("ks")} {t("per_1k")}</div>
         </div>
       </div>
       <PlatformChips csv={c.platforms} />
@@ -101,7 +101,7 @@ export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
         <Budget c={c} t={t} />
         <div className="flex gap-3 text-[11px] text-muted">
           <span>
-            {t("max_per_clip")}: <span className="text-fg">{mmk(c.max_per_clip)}</span>
+            {t("max_per_clip")}: <span className="text-fg">{mmk(c.max_per_clip, t("ks"))}</span>
           </span>
           {c.min_views > 0 && (
             <span>

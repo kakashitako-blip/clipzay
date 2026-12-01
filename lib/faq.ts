@@ -6,6 +6,7 @@ type QA = { q: string; a: string };
 export type FaqGroup = { id: string; title: string; items: QA[] };
 
 const ks = (n: number) => `${n.toLocaleString("en-US")} Ks`;
+const ksMy = (n: number) => `${n.toLocaleString("en-US")} ကျပ်`;
 export const DAY_MY: Record<string, string> = {
   Monday: "တနင်္လာ",
   Tuesday: "အင်္ဂါ",
@@ -110,11 +111,11 @@ export function faq(lang: Lang): FaqGroup[] {
         },
         {
           q: "ဘယ်လောက် ရမလဲ?",
-          a: `Campaign တိုင်းမှာ view ၁,၀၀၀ ကို ဘယ်လောက်ပေးလဲ ပြထားပါတယ် (အနည်းဆုံး ${ks(MIN_RATE)})။ ရငွေ = view ÷ ၁,၀၀၀ × rate ဖြစ်ပြီး ကလစ်တစ်ခုအတွက် အများဆုံး (max per clip) အထိ ရပါတယ်။ တချို့ campaign တွေမှာ view အနည်းဆုံး ရောက်မှ စရတာ ရှိပါတယ်။`,
+          a: `Campaign တိုင်းမှာ view ၁,၀၀၀ ကို ဘယ်လောက်ပေးလဲ ပြထားပါတယ် (အနည်းဆုံး ${ksMy(MIN_RATE)})။ ရငွေ = view ÷ ၁,၀၀၀ × rate ဖြစ်ပြီး ကလစ်တစ်ခုအတွက် အများဆုံး (max per clip) အထိ ရပါတယ်။ တချို့ campaign တွေမှာ view အနည်းဆုံး ရောက်မှ စရတာ ရှိပါတယ်။`,
         },
         {
           q: "ဘယ်တော့ ငွေထုတ်လို့ ရမလဲ?",
-          a: `ရငွေကို ${HOLD_DAYS} ရက် hold ထားပါတယ် (view အတုကို ငွေမထွက်ခင် ဖမ်းနိုင်အောင်)။ ပြီးရင် ထုတ်လို့ရတဲ့ balance ထဲ ရောက်ပါတယ်။ ${ks(MIN_WITHDRAW)} ကစပြီး ငွေထုတ်ဖို့ တောင်းလို့ ရပါတယ်။ Admin က ${DAY_MY[PAYOUT_DAY] ?? PAYOUT_DAY}နေ့တိုင်း လွှဲပေးပါတယ်။`,
+          a: `ရငွေကို ${HOLD_DAYS} ရက် hold ထားပါတယ် (view အတုကို ငွေမထွက်ခင် ဖမ်းနိုင်အောင်)။ ပြီးရင် ထုတ်လို့ရတဲ့ balance ထဲ ရောက်ပါတယ်။ ${ksMy(MIN_WITHDRAW)} ကစပြီး ငွေထုတ်ဖို့ တောင်းလို့ ရပါတယ်။ Admin က ${DAY_MY[PAYOUT_DAY] ?? PAYOUT_DAY}နေ့တိုင်း လွှဲပေးပါတယ်။`,
         },
         {
           q: "ငွေကို ဘယ်လို လက်ခံရမလဲ?",
@@ -122,7 +123,7 @@ export function faq(lang: Lang): FaqGroup[] {
         },
         {
           q: "ပထမဆုံး ကလစ်တွေမှာ ဘာလို့ ကန့်သတ်ချက် ရှိတာလဲ?",
-          a: `Clipper အသစ်တွေက ကလစ် ${NEW_CLIPPER_CLIPS} ခု ပြဿနာမရှိဘဲ hold ကာလ ကျော်သွားတဲ့အထိ ကလစ်တစ်ခုကို အများဆုံး ${ks(NEW_CLIPPER_CAP)} ရပါတယ်။ ပြီးရင် campaign ရဲ့ ပုံမှန် max per clip အတိုင်း ရပါတယ်။`,
+          a: `Clipper အသစ်တွေက ကလစ် ${NEW_CLIPPER_CLIPS} ခု ပြဿနာမရှိဘဲ hold ကာလ ကျော်သွားတဲ့အထိ ကလစ်တစ်ခုကို အများဆုံး ${ksMy(NEW_CLIPPER_CAP)} ရပါတယ်။ ပြီးရင် campaign ရဲ့ ပုံမှန် max per clip အတိုင်း ရပါတယ်။`,
         },
         {
           q: "View ကျသွားတော့ ရငွေလည်း ကျသွားတယ်၊ ဘာလို့လဲ?",
@@ -162,7 +163,7 @@ export function faq(lang: Lang): FaqGroup[] {
       items: [
         {
           q: "ဘယ်လောက် ကုန်မလဲ?",
-          a: `Budget (${ks(MIN_DEPOSIT)} ကစ) နဲ့ view ၁,၀၀၀ ကို ပေးမယ့် rate ကို ကိုယ်တိုင် ရွေးပါ။ ShalClip က ထည့်ငွေရဲ့ ${FEE_PCT}% ယူပြီး ကျန် ${100 - FEE_PCT}% က clipper တွေကို ပေးမယ့် pool ဖြစ်ပါတယ်။ လစဉ်ကြေး မရှိပါဘူး။`,
+          a: `Budget (${ksMy(MIN_DEPOSIT)} ကစ) နဲ့ view ၁,၀၀၀ ကို ပေးမယ့် rate ကို ကိုယ်တိုင် ရွေးပါ။ ShalClip က ထည့်ငွေရဲ့ ${FEE_PCT}% ယူပြီး ကျန် ${100 - FEE_PCT}% က clipper တွေကို ပေးမယ့် pool ဖြစ်ပါတယ်။ လစဉ်ကြေး မရှိပါဘူး။`,
         },
         {
           q: "View အစစ်အတွက်ပဲ ပေးရမှာလား?",

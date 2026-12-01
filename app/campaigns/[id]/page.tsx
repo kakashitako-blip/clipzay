@@ -8,7 +8,7 @@ import {
 } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
-import { ACTIVE_PLATFORMS, compact, mmk, PLATFORM_LABEL, type Platform } from "@/lib/config";
+import { ACTIVE_PLATFORMS, compact, mmk, PLATFORM_LABEL, type Platform, mmDate } from "@/lib/config";
 import { sampleCampaign, sampleCampaignBoard } from "@/lib/campaign-sample";
 import { submitClipAction } from "../../actions";
 import { ActionForm, Submit } from "../../components/client";
@@ -71,7 +71,7 @@ export default async function CampaignPage({
                 <div className="font-mono text-xl font-black text-lime">
                   {c.rate_per_1k.toLocaleString()}
                 </div>
-                <div className="text-[11px] text-muted">Ks {t("per_1k")}</div>
+                <div className="text-[11px] text-muted">{t("ks")} {t("per_1k")}</div>
               </div>
               <div className="rounded-xl bg-panel-2 p-3">
                 <div className="font-mono text-xl font-black">
@@ -97,7 +97,7 @@ export default async function CampaignPage({
             </div>
             {c.ends_at && (
               <div className="mt-3 text-xs text-muted">
-                <IconLabel name="calendar">{c.ends_at.slice(0, 10)}</IconLabel>
+                <IconLabel name="calendar">{mmDate(c.ends_at)}</IconLabel>
               </div>
             )}
           </div>
@@ -238,7 +238,7 @@ export default async function CampaignPage({
                     <div className="min-w-0">
                       <ExtLink href={k.url} />
                       <div className="text-xs text-muted">
-                        {compact(k.views)} {t("views")} · {mmk(k.earned)}
+                        {compact(k.views)} {t("views")} · {mmk(k.earned, t("ks"))}
                       </div>
                     </div>
                     <Status s={k.status} t={t} />
@@ -274,7 +274,7 @@ export default async function CampaignPage({
                       {compact(r.views)}
                     </span>
                     <span className="w-24 text-right font-mono text-xs text-lime">
-                      {mmk(r.earned)}
+                      {mmk(r.earned, t("ks"))}
                     </span>
                   </li>
                 ))}

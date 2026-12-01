@@ -1,22 +1,16 @@
 import type { Metadata } from "next";
 import { getLang } from "@/lib/i18n";
-import { FEE_PCT, HOLD_DAYS, MIN_WITHDRAW } from "@/lib/config";
-import { LegalPage, contact } from "../components/legal";
+import { FEE_PCT, HOLD_DAYS, MIN_WITHDRAW, mmk } from "@/lib/config";
+import { EnglishOriginal, LegalPage, contact } from "../components/legal";
 
-export const metadata: Metadata = { title: "Terms of Service — ShalClip" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getLang()) === "en" ? "Terms of Service — ShalClip" : "ဝန်ဆောင်မှု စည်းမျဉ်းများ — ShalClip" };
+}
 
 export default async function Terms() {
   const lang = await getLang();
-  return (
-    <LegalPage
-      title="Terms of Service"
-      updated="29 November 2026"
-      intro={
-        lang === "my"
-          ? `အကျဉ်းချုပ် — ကိုယ်ပိုင်အကောင့်က ကလစ်တွေပဲ တင်ပါ။ View ဝယ်ခြင်း၊ bot၊ TikTok Promote အပါအဝင် ပိုက်ဆံပေး boost လုံးဝ မလုပ်ရ။ ရငွေကို ${HOLD_DAYS} ရက် ထိန်းထားပြီး စစ်ပါတယ်။ View အတုဆိုရင် ရငွေပြန်ယူ၊ အကောင့် ban ပါမယ်။ Brand တွေက ${FEE_PCT}% platform ကြေး ပေးရပါတယ်။`
-          : undefined
-      }
-    >
+  const english = (
+    <>
       <p>By using ShalClip you agree to these terms. If you don&apos;t agree, please don&apos;t use the service.</p>
 
       <h2>The service</h2>
@@ -44,7 +38,7 @@ export default async function Terms() {
           New clippers have a lower per-clip limit until a few of their clips have passed the hold period; then the campaign&apos;s full
           per-clip maximum applies.
         </li>
-        <li>Minimum withdrawal is {MIN_WITHDRAW.toLocaleString("en-US")} Ks. You are responsible for correct payout details and any taxes.</li>
+        <li>Minimum withdrawal is {mmk(MIN_WITHDRAW)}. You are responsible for correct payout details and any taxes.</li>
         <li>Follow TikTok&apos;s own rules and community guidelines.</li>
       </ul>
 
@@ -71,6 +65,97 @@ export default async function Terms() {
 
       <h2>Contact</h2>
       <p>{contact()}</p>
+    </>
+  );
+
+  if (lang === "en")
+    return (
+      <LegalPage title="Terms of Service" updated="1 December 2026">
+        {english}
+      </LegalPage>
+    );
+
+  return (
+    <LegalPage
+      title="ဝန်ဆောင်မှု စည်းမျဉ်းများ"
+      updatedLabel="နောက်ဆုံး ပြင်ဆင်သည့်နေ့ —"
+      updated="၂၀၂၆ ဒီဇင်ဘာ ၁"
+      intro={`အကျဉ်းချုပ် — ကိုယ်ပိုင်အကောင့်က ကလစ်တွေပဲ တင်ပါ။ View ဝယ်ခြင်း၊ bot၊ TikTok Promote အပါအဝင် ပိုက်ဆံပေး boost လုံးဝ မလုပ်ရ။ ရငွေကို ${HOLD_DAYS} ရက် ထိန်းထားပြီး စစ်ပါတယ်။ View အတုဆိုရင် ရငွေပြန်ယူ၊ အကောင့် ban ပါမယ်။ Brand တွေက ${FEE_PCT}% platform ကြေး ပေးရပါတယ်။`}
+    >
+      <p className="text-sm text-muted">ဘာသာပြန်ချက်နှင့် ကွဲလွဲပါက အောက်ဆုံးရှိ အင်္ဂလိပ်ဗားရှင်းကို အတည်ယူပါသည်။</p>
+      <p>ShalClip ကို အသုံးပြုခြင်းဖြင့် ဤစည်းမျဉ်းများကို သဘောတူပါသည်။ သဘောမတူပါက ဝန်ဆောင်မှုကို အသုံးမပြုပါနှင့်။</p>
+
+      <h2>ဝန်ဆောင်မှု</h2>
+      <p>
+        Campaign ဖန်တီးသူများ (streamer၊ brand၊ creator) က view ၁,၀၀၀ လျှင် ပေးမည့်နှုန်းဖြင့် campaign များကို ငွေထည့်ပါသည်။ Clipper
+        များက campaign ၏ ဗီဒီယိုမှ ကလစ်တိုများ ပြုလုပ်ပြီး မိမိကိုယ်ပိုင် TikTok အကောင့်တွင် တင်ကာ link ကို ShalClip တွင် ပေးပို့ပါသည်။
+        အတည်ပြုထားသော ကလစ်များသည် campaign တွင် budget ကျန်ရှိနေသရွေ့ စစ်ဆေးပြီးသော view များအတွက် ကလစ်တစ်ခုလျှင် အများဆုံး
+        ကန့်သတ်ချက်အထိ ငွေရရှိပါသည်။
+      </p>
+
+      <h2>Clipper များ</h2>
+      <ul>
+        <li>
+          ShalClip တွင် အတည်ပြုထားသော မိမိကိုယ်ပိုင်အကောင့်များမှ တင်ထားပြီး ထို campaign အတွက် ပြုလုပ်ကာ campaign ၏ လမ်းညွှန်ချက်အတိုင်း
+          ဖြစ်သော ကလစ်များကိုသာ ပေးပို့ရပါမည်။
+        </li>
+        <li>
+          Engagement အတုများကို လုံးဝ တားမြစ်ပါသည် — ဝယ်ထားသော သို့မဟုတ် bot ဖြင့်ရသော view၊ like၊ comment၊ follower များ၊ view-for-view
+          အဖွဲ့များနှင့် ပိုက်ဆံပေး boost များ (TikTok Promote အပါအဝင်)။
+        </li>
+        <li>
+          ရငွေများကို view အတု စစ်ဆေးရန် {HOLD_DAYS} ရက် ထိန်းထားပြီး ကလစ်ကို စစ်ဆေးနေစဉ် ရပ်ထားနိုင်ပါသည်။ လိမ်လည်မှု အတည်ဖြစ်ပါက
+          ကလစ်ကို ပယ်ချမည်၊ ရငွေကို ပြန်နုတ်မည် (ငွေထုတ်ပြီးသား ဖြစ်ပါက နောင်ရငွေများမှ နုတ်ယူမည်) ဖြစ်ပြီး အကောင့်ကို ban နိုင်ပါသည်။
+        </li>
+        <li>
+          ဆက်လက်တည်ရှိနေသော view များအတွက်သာ ငွေပေးပါသည်။ နောက်ပိုင်း view များ ကျဆင်းပါက (ဥပမာ TikTok က မမှန်ကန်သော view များကို
+          ဖယ်ရှားပါက) ရငွေကိုလည်း လိုက်လျှော့ပါမည်။
+        </li>
+        <li>
+          Clipper အသစ်များသည် ကလစ်အချို့ hold ကာလကို ပြဿနာမရှိ ကျော်ဖြတ်ပြီးသည်အထိ ကလစ်တစ်ခုလျှင် ကန့်သတ်ချက် နည်းပါသည်။ ထို့နောက်
+          campaign ၏ ပုံမှန် အများဆုံးကန့်သတ်ချက်အတိုင်း ရရှိပါမည်။
+        </li>
+        <li>
+          အနည်းဆုံး ငွေထုတ်ယူနိုင်သည့် ပမာဏမှာ {mmk(MIN_WITHDRAW, "ကျပ်")} ဖြစ်ပါသည်။ ငွေလက်ခံမည့် အချက်အလက် မှန်ကန်စေရန်နှင့် အခွန်များအတွက်
+          သင့်တွင် တာဝန်ရှိပါသည်။
+        </li>
+        <li>TikTok ၏ စည်းမျဉ်းများနှင့် community guidelines များကို လိုက်နာရပါမည်။</li>
+      </ul>
+
+      <h2>Campaign ဖန်တီးသူများ</h2>
+      <ul>
+        <li>
+          သင်ပေးသော ဗီဒီယိုများ၏ ပိုင်ဆိုင်ခွင့် သို့မဟုတ် အသုံးပြုခွင့် သင့်တွင် ရှိရမည်ဖြစ်ပြီး clipper များအား သင့် campaign အတွက်
+          အသုံးပြုခွင့် ပေးရပါမည်။
+        </li>
+        <li>
+          သင့်ငွေထည့်မှုကို အတည်ပြုပြီးမှ campaign စတင်ပါမည်။ ShalClip က platform ကြေး {FEE_PCT}% ယူပြီး ကျန်ငွေသည် clipper များကို
+          ပေးမည့် pool ဖြစ်ပါသည်။
+        </li>
+        <li>
+          အတည်ပြုထားသော ကလစ်များ၏ စစ်ဆေးပြီး view များအတွက်သာ ပေးရပါသည်။ Campaign ပြီးဆုံးချိန်တွင် မသုံးရသေးသော budget ကို ပြန်အမ်းပါမည်
+          (platform ကြေး မပါ)။
+        </li>
+        <li>တရားမဝင်သော၊ အမုန်းစကား၊ နိုင်ငံရေး မဲဆွယ်မှု၊ လောင်းကစား သို့မဟုတ် လူကြီးသာကြည့်ရန် အကြောင်းအရာ မပါရပါ။</li>
+      </ul>
+
+      <h2>ကျွန်ုပ်တို့၏ အခန်းကဏ္ဍ</h2>
+      <p>
+        ShalClip သည် campaign ဖန်တီးသူများနှင့် clipper များကို ချိတ်ဆက်ပေးပြီး view များကို ကျိုးကြောင်းဆီလျော်စွာ တတ်နိုင်သမျှ စစ်ဆေးပါသည်။
+        View အရေအတွက်များကို TikTok သို့မဟုတ် ပေးပို့ထားသော အထောက်အထားများမှ ရယူပြီး မှားယွင်းကြောင်း သို့မဟုတ် လိမ်လည်မှုဖြစ်ကြောင်း
+        တွေ့ရှိပါက ပြင်ဆင်နိုင်ပါသည်။ ဤစည်းမျဉ်းများကို ချိုးဖောက်သော အကြောင်းအရာ သို့မဟုတ် အကောင့်များကို ဖယ်ရှားနိုင်ပါသည်။
+      </p>
+
+      <h2>တာဝန်ယူမှု</h2>
+      <p>
+        ဝန်ဆောင်မှုကို ရှိသည့်အတိုင်း (as is) ပေးပါသည်။ ဥပဒေခွင့်ပြုသည့် အတိုင်းအတာအထိ သွယ်ဝိုက်ဆုံးရှုံးမှုများ၊ platform ပြတ်တောက်မှုများ
+        သို့မဟုတ် TikTok နှင့် ငွေပေးချေမှု ဝန်ဆောင်မှုပေးသူများ၏ လုပ်ဆောင်ချက်များအတွက် ShalClip တွင် တာဝန်မရှိပါ။
+      </p>
+
+      <h2>ဆက်သွယ်ရန်</h2>
+      <p>{contact()}</p>
+
+      <EnglishOriginal>{english}</EnglishOriginal>
     </LegalPage>
   );
 }

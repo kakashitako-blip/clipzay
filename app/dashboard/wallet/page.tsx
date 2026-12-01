@@ -1,7 +1,7 @@
 import { availableBalance, heldEarnings, ledger, listWithdrawals } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
-import { MIN_WITHDRAW, mmk, PAY_LABEL, PAY_METHODS, PAYOUT_DAY } from "@/lib/config";
+import { MIN_WITHDRAW, mmk, PAY_LABEL, PAY_METHODS, PAYOUT_DAY, mmDate } from "@/lib/config";
 import { savePayoutAction, withdrawAction } from "../../actions";
 import { ActionForm, Submit } from "../../components/client";
 import { Empty, Status } from "../../components/ui";
@@ -22,17 +22,17 @@ export default async function Wallet() {
       <div className="space-y-6">
         <div className="card p-6">
           <div className="text-sm text-muted">{t("balance")}</div>
-          <div className="mt-1 font-mono text-4xl font-black text-lime">{mmk(bal)}</div>
+          <div className="mt-1 font-mono text-4xl font-black text-lime">{mmk(bal, t("ks"))}</div>
           {held.amount > 0 && (
             <div className="mt-2 text-xs text-muted">
-              <Icon name="lock" className="mr-1 -mt-0.5 h-3.5 w-3.5" />{t("on_hold")}: <span className="font-mono text-fg">{mmk(held.amount)}</span> · {t("unlocks")}{" "}
-              {held.next?.slice(0, 10)}
+              <Icon name="lock" className="mr-1 -mt-0.5 h-3.5 w-3.5" />{t("on_hold")}: <span className="font-mono text-fg">{mmk(held.amount, t("ks"))}</span> · {t("unlocks")}{" "}
+              {mmDate(held.next)}
             </div>
           )}
           <ActionForm action={withdrawAction} reset className="mt-5 flex items-end gap-2">
             <div className="flex-1">
               <label className="label">
-                {t("amount")} · min {mmk(MIN_WITHDRAW)}
+                {t("amount")} · min {mmk(MIN_WITHDRAW, t("ks"))}
               </label>
               <input name="amount" required inputMode="numeric" defaultValue={bal >= MIN_WITHDRAW ? bal : ""} className="input font-mono" />
             </div>
@@ -77,9 +77,9 @@ export default async function Wallet() {
               {wds.map((w) => (
                 <li key={w.id} className="flex items-center justify-between gap-2 py-2">
                   <div>
-                    <div className="font-mono">{mmk(w.amount)}</div>
+                    <div className="font-mono">{mmk(w.amount, t("ks"))}</div>
                     <div className="text-xs text-muted">
-                      {PAY_LABEL[w.method]} · {w.account} · {w.created_at.slice(0, 10)}
+                      {PAY_LABEL[w.method]} · {w.account} · {mmDate(w.created_at)}
                       {w.txn_ref && <> · #{w.txn_ref}</>}
                     </div>
                   </div>
@@ -102,13 +102,13 @@ export default async function Wallet() {
                     <div className="text-xs text-muted">
                       {r.created_at}
                       {r.amount > 0 && r.available_at && r.available_at > new Date().toISOString().replace("T", " ").slice(0, 19) && (
-                        <> · <Icon name="lock" className="-mt-0.5 h-3 w-3" /> {r.available_at.slice(0, 10)}</>
+                        <> · <Icon name="lock" className="-mt-0.5 h-3 w-3" /> {mmDate(r.available_at)}</>
                       )}
                     </div>
                   </div>
                   <div className={`font-mono ${r.amount > 0 ? "text-lime" : "text-muted"}`}>
                     {r.amount > 0 ? "+" : ""}
-                    {mmk(r.amount)}
+                    {mmk(r.amount, t("ks"))}
                   </div>
                 </li>
               ))}
