@@ -1,7 +1,7 @@
 import { listSocialAccounts } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { getT, type Key } from "@/lib/i18n";
-import { PLATFORM_LABEL, PLATFORMS } from "@/lib/config";
+import { BIO_VERIFY, PLATFORM_LABEL, PLATFORMS } from "@/lib/config";
 import { tiktokLoginConfigured } from "@/lib/tiktok-auth";
 import { addAccountAction, checkAccountAction, removeAccountAction } from "../../actions";
 import { ActionForm, CopyCode, Submit } from "../../components/client";
@@ -61,6 +61,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
         )}
       </div>
 
+      {BIO_VERIFY && (
       <details className="card p-5" open={!loginOn || undefined}>
         <summary className="cursor-pointer text-sm font-medium">{t("tt_or_bio")}</summary>
         <ActionForm action={addAccountAction} reset className="mt-4 flex flex-wrap items-end gap-2">
@@ -81,6 +82,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
           <Submit>{t("add")}</Submit>
         </ActionForm>
       </details>
+      )}
 
       {accounts.length === 0 ? (
         <Empty>{t("nothing_here")}</Empty>

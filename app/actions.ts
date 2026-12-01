@@ -6,7 +6,7 @@ import { cookies, headers } from "next/headers";
 import * as db from "@/lib/db";
 import { changePassword, currentUser, requireUser, signIn, signOut, signUp } from "@/lib/session";
 import { errText, getLang } from "@/lib/i18n";
-import { normalizeUrl, platformFromUrl, profileUrl, PAY_METHODS, PLATFORMS, type PayMethod, type Platform } from "@/lib/config";
+import { BIO_VERIFY, normalizeUrl, platformFromUrl, profileUrl, PAY_METHODS, PLATFORMS, type PayMethod, type Platform } from "@/lib/config";
 import { saveProof } from "@/lib/uploads";
 import { fetchViews, profileHasCode, refreshAutoViews, youtubeOwner } from "@/lib/views";
 import { fetchVideo, resolveVideoUrl } from "@/lib/tiktok";
@@ -95,6 +95,7 @@ export async function signOutAction() {
 export async function addAccountAction(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser("clipper");
   return guard(() => {
+    if (!BIO_VERIFY) throw new Error("bad_input"); // only TikTok Login for now
     const platform = s(f, "platform") as Platform;
     if (!PLATFORMS.includes(platform)) throw new Error("bad_input");
     const handle = s(f, "handle").replace(/^@/, "");

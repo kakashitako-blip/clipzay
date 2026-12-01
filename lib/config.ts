@@ -3,6 +3,8 @@
 export const FEE_PCT = Number(process.env.FEE_PCT ?? 10); // platform cut of every campaign deposit
 export const MIN_DEPOSIT = Number(process.env.MIN_DEPOSIT ?? 50_000); // MMK
 export const MIN_WITHDRAW = Number(process.env.MIN_WITHDRAW ?? 5_000); // MMK
+// Bio-code account verification (paste a code in your bio). Off since 2026-12-01: TikTok Login is the only way in.
+export const BIO_VERIFY = process.env.BIO_VERIFY === "1";
 export const HOLD_DAYS = Number(process.env.HOLD_DAYS ?? 7); // earnings locked this long so fraud can be caught before payout
 // New clippers: per-clip payout is capped until they have this many clips that passed the hold period.
 export const NEW_CLIPPER_CLIPS = Number(process.env.NEW_CLIPPER_CLIPS ?? 3);
