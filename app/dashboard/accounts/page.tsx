@@ -100,12 +100,12 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
                     <TikTokMark />
                   </span>
                 )}
-                <div className="min-w-0 flex-1">
+                <div className="min-w-[10rem] flex-1">
                   <div className="text-xs text-muted">
                     {PLATFORM_LABEL[a.platform]}
                     {a.display_name && <> · {a.display_name}</>}
                   </div>
-                  <ExtLink href={a.profile_url}>@{a.handle}</ExtLink>
+                  <ExtLink href={a.profile_url} className="block truncate font-medium">@{a.handle}</ExtLink>
                   {a.follower_count !== null && (
                     <div className="mt-0.5 text-xs text-muted">
                       <span className="font-mono text-fg">{compact(a.follower_count)}</span> {t("followers")}

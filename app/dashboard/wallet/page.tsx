@@ -96,17 +96,17 @@ export default async function Wallet() {
           ) : (
             <ul className="divide-y divide-line text-sm">
               {rows.map((r) => (
-                <li key={r.id} className="flex justify-between gap-2 py-2">
-                  <div>
+                <li key={r.id} className="flex justify-between gap-3 py-2">
+                  <div className="min-w-0">
                     <div>{r.kind === "earning" ? "＋ " + (r.note ?? "") : r.note}</div>
                     <div className="text-xs text-muted">
-                      {r.created_at}
+                      {mmDate(r.created_at)}
                       {r.amount > 0 && r.available_at && r.available_at > new Date().toISOString().replace("T", " ").slice(0, 19) && (
                         <> · <Icon name="lock" className="-mt-0.5 h-3 w-3" /> {mmDate(r.available_at)}</>
                       )}
                     </div>
                   </div>
-                  <div className={`font-mono ${r.amount > 0 ? "text-lime" : "text-muted"}`}>
+                  <div className={`shrink-0 whitespace-nowrap font-mono ${r.amount > 0 ? "text-lime" : "text-muted"}`}>
                     {r.amount > 0 ? "+" : ""}
                     {mmk(r.amount, t("ks"))}
                   </div>

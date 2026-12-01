@@ -230,7 +230,12 @@ body {
 }
 table.tbl {
   width: 100%;
+  min-width: 36rem; /* phones: the table scrolls inside its overflow-x-auto box instead of crushing the columns */
   font-size: 0.85rem;
+}
+table.tbl th.text-right,
+table.tbl td.text-right {
+  white-space: nowrap;
 }
 table.tbl th {
   text-align: left;

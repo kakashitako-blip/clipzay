@@ -131,7 +131,7 @@ export function ClipReviewList({
           </div>
           <ActionForm action={reviewClipAction} compact className="flex flex-wrap items-center gap-2">
             <input type="hidden" name="id" value={k.id} />
-            <input name="reason" placeholder="reason (if rejecting)" className="input w-40 py-1.5 text-xs" />
+            <input name="reason" placeholder={t("reject_reason_ph")} className="input w-48 py-1.5 text-xs" />
             <Submit name="decision" value="approve" className="py-1.5 text-xs">
               {t("approve")}
             </Submit>

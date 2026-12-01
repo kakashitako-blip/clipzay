@@ -131,9 +131,19 @@ export function SampleNote({ t, text }: { t: T; text: string }) {
 }
 
 export function Stat({ label, value }: { label: string; value: string }) {
+  // "300,750 ကျပ်" → big number + small unit, so a 2-column phone grid keeps it on one line
+  const m = /^(.*\d) (\D+)$/.exec(value);
   return (
     <div className="card p-4">
-      <div className="font-mono text-2xl font-black">{value}</div>
+      <div className="font-mono text-xl font-black sm:text-2xl">
+        {m ? (
+          <>
+            {m[1]} <span className="text-sm font-semibold text-muted">{m[2]}</span>
+          </>
+        ) : (
+          value
+        )}
+      </div>
       <div className="mt-1 text-xs text-muted">{label}</div>
     </div>
   );
@@ -152,9 +162,9 @@ export function ProofLink({ file }: { file: string | null }) {
   );
 }
 
-export function ExtLink({ href, children }: { href: string; children?: React.ReactNode }) {
+export function ExtLink({ href, children, className = "break-all" }: { href: string; children?: React.ReactNode; className?: string }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-lime hover:underline">
+    <a href={href} target="_blank" rel="noopener noreferrer nofollow" className={`${className} text-lime hover:underline`}>
       {children ?? href.replace(/^https?:\/\/(www\.)?/, "").slice(0, 48)}
     </a>
   );

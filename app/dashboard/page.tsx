@@ -170,7 +170,44 @@ export default async function Dashboard() {
         {clips.length === 0 ? (
           <Empty>{t("nothing_here")}</Empty>
         ) : (
-          <div className="overflow-x-auto">
+          <div>
+          {/* phones: one card per clip (the 5-column table only fits from sm up) */}
+          <ul className="-mx-1 divide-y divide-line sm:hidden">
+            {clips.map((k) => (
+              <li key={k.id} className="space-y-2 px-1 py-4 first:pt-1">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <ExtLink href={k.url} className="block truncate text-sm" />
+                    <div className="truncate text-xs text-muted">
+                      {k.campaign_title} · {PLATFORM_LABEL[k.platform]}
+                    </div>
+                  </div>
+                  <div className="shrink-0">
+                    {k.status === "approved" && k.frozen ? <Status s="pending" t={() => t("flagged")} /> : <Status s={k.status} t={t} />}
+                  </div>
+                </div>
+                <div className="flex items-baseline justify-between text-sm">
+                  <span className="text-muted">
+                    <span className="font-mono text-fg">{k.views.toLocaleString()}</span> {t("views")}
+                  </span>
+                  <span className="whitespace-nowrap font-mono font-semibold text-lime">{mmk(k.earned, t("ks"))}</span>
+                </div>
+                {k.reject_reason && <div className="text-xs text-rose">{k.reject_reason}</div>}
+                <AppealBox k={k} t={t} />
+                {k.status !== "rejected" && (
+                  <details className="group rounded-xl bg-panel-2 px-3 py-2 text-xs">
+                    <summary className="cursor-pointer list-none py-1 font-medium text-fg">
+                      {t("report_views")} <span className="text-muted group-open:hidden">＋</span>
+                    </summary>
+                    <div className="pt-2">
+                      <ReportViewsForm id={k.id} t={t} />
+                    </div>
+                  </details>
+                )}
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto sm:block">
             <table className="tbl">
               <thead>
                 <tr>
@@ -199,22 +236,14 @@ export default async function Dashboard() {
                     <td className="text-right font-mono text-lime">{mmk(k.earned, t("ks"))}</td>
                     <td>
                       {k.status !== "rejected" && (
-                        <ActionForm action={reportViewsAction} reset compact className="flex flex-wrap items-center gap-1.5">
-                          <input type="hidden" name="clip_id" value={k.id} />
-                          <input name="views" required inputMode="numeric" placeholder={t("views")} className="input w-20 py-1 text-xs" />
-                          <input name="likes" required inputMode="numeric" placeholder={t("likes")} className="input w-16 py-1 text-xs" />
-                          <input name="comments" required inputMode="numeric" placeholder={t("comments")} className="input w-20 py-1 text-xs" />
-                          <input name="proof" type="file" required accept="image/png,image/jpeg,image/webp" className="w-40 text-xs text-muted file:mr-2 file:rounded file:border-0 file:bg-panel-2 file:px-2 file:py-1 file:text-fg" />
-                          <Submit variant="ghost" className="py-1 text-xs">
-                            ↑
-                          </Submit>
-                        </ActionForm>
+                        <ReportViewsForm id={k.id} t={t} />
                       )}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          </div>
             <p className="mt-3 text-xs text-muted">
               {t("report_views_help")} {t("insights_help")}
             </p>
@@ -224,5 +253,21 @@ export default async function Dashboard() {
         )}
       </section>
     </div>
+  );
+}
+
+/** Manual view report (views, likes, comments + an analytics screenshot). Used by the table and the phone cards. */
+function ReportViewsForm({ id, t }: { id: number; t: Awaited<ReturnType<typeof getT>>["t"] }) {
+  return (
+    <ActionForm action={reportViewsAction} reset compact className="flex flex-wrap items-center gap-1.5">
+      <input type="hidden" name="clip_id" value={id} />
+      <input name="views" required inputMode="numeric" placeholder={t("views")} className="input w-20 py-1 text-xs" />
+      <input name="likes" required inputMode="numeric" placeholder={t("likes")} className="input w-16 py-1 text-xs" />
+      <input name="comments" required inputMode="numeric" placeholder={t("comments")} className="input w-20 py-1 text-xs" />
+      <input name="proof" type="file" required accept="image/png,image/jpeg,image/webp" className="w-40 text-xs text-muted file:mr-2 file:rounded file:border-0 file:bg-panel-2 file:px-2 file:py-1 file:text-fg" />
+      <Submit variant="ghost" className="py-1 text-xs">
+        ↑
+      </Submit>
+    </ActionForm>
   );
 }

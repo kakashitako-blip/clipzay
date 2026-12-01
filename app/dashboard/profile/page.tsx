@@ -2,7 +2,7 @@ import Link from "next/link";
 import { listSocialAccounts } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { getT, type Key } from "@/lib/i18n";
-import { PAY_LABEL, PLATFORM_LABEL, mmDate } from "@/lib/config";
+import { ACTIVE_PLATFORMS, PAY_LABEL, PLATFORM_LABEL, mmDate } from "@/lib/config";
 import { tiktokLoginConfigured } from "@/lib/tiktok-auth";
 import { changePasswordAction, updateProfileAction } from "../../actions";
 import { ActionForm, Submit } from "../../components/client";
@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function Profile() {
   const user = await requireUser();
   const { t } = await getT();
-  const accounts = listSocialAccounts(user.id);
+  const accounts = listSocialAccounts(user.id).filter((a) => ACTIVE_PLATFORMS.includes(a.platform));
   const avatar = accounts.find((a) => a.avatar_url)?.avatar_url;
   const isClipper = user.role === "clipper";
 
