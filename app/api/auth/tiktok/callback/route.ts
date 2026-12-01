@@ -15,7 +15,9 @@ export async function GET(req: Request) {
   const saved = store.get("tt_state")?.value;
   store.delete("tt_state");
   const user = await currentUser();
-  if (!user) return go("/login");
+  // Signed-out visitors (and scanners) go to the home page, never to a password form: a "tiktok/auth" URL that lands on a
+  // login form looks like TikTok phishing and got the site flagged as "Deceptive pages" by Google Safe Browsing (2026-12-01).
+  if (!user) return go("/");
   if (url.searchParams.get("error")) return back("denied");
   const [state, uid] = (saved ?? "").split(".");
   if (!state || state !== url.searchParams.get("state") || Number(uid) !== user.id) return back("state");

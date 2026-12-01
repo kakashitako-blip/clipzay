@@ -9,7 +9,9 @@ const go = (path: string) => new Response(null, { status: 303, headers: { locati
 // "Continue with TikTok" → TikTok's consent page. Only for signed-in clippers (we attach the TikTok account to them).
 export async function GET() {
   const user = await currentUser();
-  if (!user) return go("/login");
+  // Signed-out visitors (and scanners) go to the home page, never to a password form: a "tiktok/auth" URL that lands on a
+  // login form looks like TikTok phishing and got the site flagged as "Deceptive pages" by Google Safe Browsing (2026-12-01).
+  if (!user) return go("/");
   if (!tiktokLoginConfigured()) return go("/dashboard/accounts?tt=off");
   const state = randomBytes(24).toString("hex");
   (await cookies()).set("tt_state", `${state}.${user.id}`, {
