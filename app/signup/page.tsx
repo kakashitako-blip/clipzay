@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { currentUser } from "@/lib/session";
 import Link from "next/link";
 import { getT } from "@/lib/i18n";
 import { HOLD_DAYS } from "@/lib/config";
@@ -6,6 +8,7 @@ import { ActionForm, PasswordInput, Submit } from "../components/client";
 import { AuthShell, Field, fieldInput, Icon, StagePanel } from "../components/auth";
 
 export default async function Signup({ searchParams }: { searchParams: Promise<{ role?: string }> }) {
+  if (await currentUser()) redirect("/dashboard"); // already signed in
   const { role } = await searchParams;
   const { t } = await getT();
   const d = (s: string) => s.replace("{d}", String(HOLD_DAYS));
