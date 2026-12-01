@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif, Noto_Sans_Myanmar } from "next/font/google";
+import { Geist, Geist_Mono, Noto_Sans_Myanmar } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { currentUser } from "@/lib/session";
@@ -12,7 +12,6 @@ import { SocialLinks } from "./components/social";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const serif = Instrument_Serif({ variable: "--font-serif-display", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 const myanmar = Noto_Sans_Myanmar({ variable: "--font-myanmar", subsets: ["myanmar"], weight: ["400", "600", "700"] });
 
 // Burmese by default: Facebook/Telegram/Viber crawlers send no cookie, so link previews come out in Burmese.
@@ -54,7 +53,7 @@ function Logo() {
         <path d="M11 8.5v11l9-5.5z" fill="#fff" />
       </svg>
       <span>
-        <span className="serif text-[19px]">Shal</span>Clip
+        <span className="text-[color:var(--hdr-accent,var(--lime))]">Shal</span>Clip
       </span>
     </span>
   );
@@ -78,7 +77,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html
       lang={lang}
-      className={`${geist.variable} ${geistMono.variable} ${serif.variable} ${myanmar.variable} overflow-x-clip antialiased`}
+      className={`${geist.variable} ${geistMono.variable} ${myanmar.variable} overflow-x-clip antialiased`}
     >
       <body className="flex min-h-screen flex-col overflow-x-clip font-sans">
         <HeaderFrame>

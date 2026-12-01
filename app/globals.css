@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Light, editorial theme: white space, navy ink, electric-blue accent, serif-italic highlights.
+/* Light, editorial theme: white space, navy ink, electric-blue accent, bold blue highlight words.
    Token names are kept from v1 (lime = brand accent, ink = surface behind pills/buttons text). */
 :root {
   --ink: #ffffff; /* text on accent / translucent header surface */
@@ -43,7 +43,6 @@
   --color-warn: var(--warn);
   --font-sans: var(--font-geist), var(--font-myanmar), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-serif: var(--font-serif-display), var(--font-myanmar), Georgia, serif;
 }
 
 html,
@@ -91,20 +90,13 @@ body {
   animation-delay: var(--d, 0ms);
 }
 
-/* serif italic highlight words inside headlines, e.g. Discover <em class="serif">Top Creator</em> Clips */
-.serif {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-/* Burmese highlight words: never italic (see <Em> in components/ui.tsx) */
-.em-my {
+/* Highlight words inside headlines (see <Em> in components/ui.tsx): same font, bold, Shal Blue; Light Blue on dark */
+.hl {
   font-style: normal;
   font-weight: 700;
   color: var(--lime);
 }
-.em-my-dark {
+.hl-dark {
   color: var(--sky);
 }
 

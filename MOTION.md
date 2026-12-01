@@ -13,7 +13,7 @@ Feeling: **premium**. Calm confidence, expensive restraint. Never a scam ad.
 | **B · Daylight ledger** | campaigns.png, help.png | Product UI, explainers, numbers, how-it-works |
 | **C · Podium glass** | leaderboard.png | Celebrations: payouts, ranks, milestones |
 
-- **A:** Night ground, a blurred collage of creator covers behind a top-down Shal Blue glow, white type, one serif-italic word, white pill CTA.
+- **A:** Night ground, a blurred collage of creator covers behind a top-down Shal Blue glow, white type, one highlight word in bold Light Blue, white pill CTA.
 - **B:** White ground, hairline cards, big mono numbers in Shal Blue, a blue→violet progress bar.
 - **C:** Night ground, translucent cards tinted gold, silver or bronze, a Shal Blue avatar disc, white mono money.
 
@@ -40,8 +40,8 @@ Feeling: **premium**. Calm confidence, expensive restraint. Never a scam ad.
 - **OKLCH audit (2026-11-30):** every neutral sits in hue 267–273, Shal Blue is 265. Keep any new neutral inside that band with chroma ≤ 0.05.
 
 ## 2. Fonts and sizes
-- **Geist** 600/700 for headlines and UI. **Noto Sans Myanmar** 400/600/700 for every Burmese character. **Geist Mono** for money, views and counts. **Instrument Serif Italic** 400 for one English highlight word.
-- **Burmese highlight words** are never italic. Use Shal Blue (or Light Blue on dark) in bold.
+- **Geist** 600/700 for headlines and UI. **Noto Sans Myanmar** 400/600/700 for every Burmese character. **Geist Mono** for money, views and counts.
+- **Highlight words (English and Burmese, decided 2026-12-01):** the headline font in bold, Shal Blue on light grounds, Light Blue on dark. No serif, no italics. The logo matches: "Shal" in Shal Blue and "Clip" in Ink Navy on light grounds; Light Blue and white on dark; both Geist 600.
 - **Web sizes:**
   - Hero 42 px (phone) → 72 px (desktop), line-height 1.05, tracking −2%.
   - Section title 30 → 48 px.
@@ -117,7 +117,7 @@ Feeling: **premium**. Calm confidence, expensive restraint. Never a scam ad.
 
 ## 7. One example done right: 12 s promo "Clip it. Get paid."
 
-1. **0.0–2.5 s (look A).** Night ground, the blurred cover collage drifting slowly, the Shal Blue glow breathing at the top. "ကလစ်လုပ်" sets in white Noto Sans Myanmar Bold, then the English word *moments* fades up in serif italic below it. Ease-out, about 300 ms each.
+1. **0.0–2.5 s (look A).** Night ground, the blurred cover collage drifting slowly, the Shal Blue glow breathing at the top. "ကလစ်လုပ်" sets in white Noto Sans Myanmar Bold, then the English word **moments** fades up in bold Light Blue below it. Ease-out, about 300 ms each.
 2. **2.5–6.0 s (look B).** A wipe to white. A campaign card slides up 24 px and settles. **1,000 Ks / 1K views** counts up in Geist Mono Shal Blue. The progress bar fills blue→violet over 1.2 s.
 3. **6.0–9.0 s (look C).** Back to Night. Three podium cards rise in the order 2, 1, 3, staggered 80 ms. The gold card sits highest, and the white mono money counts to 326,250 Ks.
 4. **9.0–12.0 s (end card).** Night ground, the lockup centred, "shalclip.com" in Geist Mono at 70% white. The white pill CTA "Clip စလုပ်မယ်" fades in. Hold for 1.5 s, no music sting.
