@@ -16,7 +16,7 @@ const myanmar = Noto_Sans_Myanmar({ variable: "--font-myanmar", subsets: ["myanm
 
 export const metadata: Metadata = {
   title: "ShalClip — Myanmar clipping marketplace",
-  description: "Streamers and brands pay Myanmar clippers per 1,000 views on TikTok and YouTube Shorts.",
+  description: "Streamers and brands pay Myanmar clippers per 1,000 views on TikTok.",
   // absolute URLs for the share image; behind the tunnel the request host is localhost
   metadataBase: new URL(process.env.SITE_URL ?? "https://shalclip.com"),
   openGraph: { siteName: "ShalClip", type: "website" },
@@ -128,7 +128,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </Link>
               <p className="max-w-xs text-[13px] leading-relaxed text-muted">{t("ft_tagline")}</p>
               <div className="flex flex-wrap gap-1.5">
-                {["TikTok", "YouTube Shorts", "KBZPay", "WavePay"].map((x) => (
+                {["TikTok", "KBZPay", "WavePay"].map((x) => (
                   <span key={x} className="pill border-line bg-white text-[10px] text-muted">
                     {x}
                   </span>

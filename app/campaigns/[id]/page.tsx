@@ -8,7 +8,7 @@ import {
 } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
-import { compact, mmk, PLATFORM_LABEL } from "@/lib/config";
+import { ACTIVE_PLATFORMS, compact, mmk, PLATFORM_LABEL, type Platform } from "@/lib/config";
 import { sampleCampaign, sampleCampaignBoard } from "@/lib/campaign-sample";
 import { submitClipAction } from "../../actions";
 import { ActionForm, Submit } from "../../components/client";
@@ -38,7 +38,7 @@ export default async function CampaignPage({
   if (c.status === "draft" && user?.id !== c.brand_id && user?.role !== "admin")
     notFound();
   const { t } = await getT();
-  const allowed = c.platforms.split(",");
+  const allowed = c.platforms.split(",").filter((p) => ACTIVE_PLATFORMS.includes(p as Platform));
   const accounts =
     user?.role === "clipper"
       ? listSocialAccounts(user.id).filter(

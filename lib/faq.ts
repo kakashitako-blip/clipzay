@@ -55,7 +55,7 @@ export function faq(lang: Lang): FaqGroup[] {
         items: [
           {
             q: "How do views get counted?",
-            a: "We read views straight from TikTok (official TikTok login, or the public video page) and YouTube every hour. You don't type them in. If a video can't be read automatically, you can send a TikTok Analytics screenshot instead.",
+            a: "We read views straight from TikTok (official TikTok login, or the public video page) every hour. You don't type them in. If a video can't be read automatically, you can send a TikTok Analytics screenshot instead.",
           },
           {
             q: "Why was my clip rejected?",
@@ -85,7 +85,7 @@ export function faq(lang: Lang): FaqGroup[] {
           },
           {
             q: "Do I only pay for real views?",
-            a: "Every clip's views are read from TikTok/YouTube, scored for bought-view patterns, and held before payout. Suspicious clips are frozen until a human checks them; fake ones are clawed back into your pool.",
+            a: "Every clip's views are read from TikTok, scored for bought-view patterns, and held before payout. Suspicious clips are frozen until a human checks them; fake ones are clawed back into your pool.",
           },
           {
             q: "What happens to budget that isn't used?",
@@ -136,7 +136,7 @@ export function faq(lang: Lang): FaqGroup[] {
       items: [
         {
           q: "View ကို ဘယ်လို ရေတွက်လဲ?",
-          a: "TikTok (official TikTok login ဒါမှမဟုတ် public video page) နဲ့ YouTube ကနေ တစ်နာရီတစ်ခါ တိုက်ရိုက် ဖတ်ပါတယ်။ သင်ကိုယ်တိုင် ရိုက်ထည့်စရာ မလိုပါဘူး။ အလိုအလျောက် ဖတ်မရရင် TikTok Analytics screenshot ပို့လို့ ရပါတယ်။",
+          a: "TikTok (official TikTok login ဒါမှမဟုတ် public video page) ကနေ တစ်နာရီတစ်ခါ တိုက်ရိုက် ဖတ်ပါတယ်။ သင်ကိုယ်တိုင် ရိုက်ထည့်စရာ မလိုပါဘူး။ အလိုအလျောက် ဖတ်မရရင် TikTok Analytics screenshot ပို့လို့ ရပါတယ်။",
         },
         {
           q: "ကလစ်က ဘာလို့ reject ခံရတာလဲ?",
@@ -166,7 +166,7 @@ export function faq(lang: Lang): FaqGroup[] {
         },
         {
           q: "View အစစ်အတွက်ပဲ ပေးရမှာလား?",
-          a: "ကလစ်တိုင်းရဲ့ view ကို TikTok/YouTube ကနေ ဖတ်ပြီး view ဝယ်ထားတဲ့ ပုံစံတွေကို စစ်ပါတယ်၊ ငွေမပေးခင် hold ထားပါတယ်။ သံသယရှိတဲ့ ကလစ်ကို လူကိုယ်တိုင် စစ်တဲ့အထိ ရပ်ထားပြီး အတုဆိုရင် ငွေကို သင့် pool ထဲ ပြန်ထည့်ပေးပါတယ်။",
+          a: "ကလစ်တိုင်းရဲ့ view ကို TikTok ကနေ ဖတ်ပြီး view ဝယ်ထားတဲ့ ပုံစံတွေကို စစ်ပါတယ်၊ ငွေမပေးခင် hold ထားပါတယ်။ သံသယရှိတဲ့ ကလစ်ကို လူကိုယ်တိုင် စစ်တဲ့အထိ ရပ်ထားပြီး အတုဆိုရင် ငွေကို သင့် pool ထဲ ပြန်ထည့်ပေးပါတယ်။",
         },
         {
           q: "မသုံးဖြစ်တဲ့ budget က ဘာဖြစ်မလဲ?",

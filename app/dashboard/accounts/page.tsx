@@ -1,7 +1,7 @@
 import { listSocialAccounts } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { getT, type Key } from "@/lib/i18n";
-import { BIO_VERIFY, PLATFORM_LABEL, PLATFORMS } from "@/lib/config";
+import { ACTIVE_PLATFORMS, BIO_VERIFY, PLATFORM_LABEL } from "@/lib/config";
 import { tiktokLoginConfigured } from "@/lib/tiktok-auth";
 import { addAccountAction, checkAccountAction, removeAccountAction } from "../../actions";
 import { ActionForm, CopyCode, Submit } from "../../components/client";
@@ -68,7 +68,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
           <div>
             <label className="label">Platform</label>
             <select name="platform" className="input">
-              {PLATFORMS.map((p) => (
+              {ACTIVE_PLATFORMS.map((p) => (
                 <option key={p} value={p}>
                   {PLATFORM_LABEL[p]}
                 </option>

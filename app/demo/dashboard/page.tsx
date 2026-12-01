@@ -101,7 +101,6 @@ function ClipperDemo({ t, lang }: { t: T; lang: "my" | "en" }) {
     clip({
       id: 6,
       campaign_id: -6,
-      platform: "youtube",
       views: 4_100,
       earned: 0,
       status: "rejected",
@@ -170,7 +169,7 @@ function ClipperDemo({ t, lang }: { t: T; lang: "my" | "en" }) {
                 <tr key={k.id}>
                   <td className="max-w-72">
                     <span className="break-all text-violet">
-                      {k.platform === "youtube" ? "youtube.com/shorts/" : "tiktok.com/video/"}
+                      tiktok.com/video/
                       {7712000 + k.id * 7919}…
                     </span>
                     <div className="text-xs text-muted">

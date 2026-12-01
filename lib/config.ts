@@ -18,6 +18,8 @@ export const MIN_RATE = 100; // MMK per 1,000 views — floor so campaigns are w
 // TikTok is the main clip platform; YouTube Shorts is a secondary option (both are checked automatically).
 export const PLATFORMS = ["tiktok", "youtube"] as const;
 export type Platform = (typeof PLATFORMS)[number];
+// Platforms clippers can use right now. YouTube Shorts is off since 2026-12-01 (TikTok only); YOUTUBE=1 turns it back on.
+export const ACTIVE_PLATFORMS: readonly Platform[] = process.env.YOUTUBE === "1" ? PLATFORMS : ["tiktok"];
 
 export const PLATFORM_LABEL: Record<Platform, string> = {
   tiktok: "TikTok",

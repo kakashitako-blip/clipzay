@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { compact, DEMO_MODE, mmk, PLATFORM_LABEL, type Platform } from "@/lib/config";
+import { ACTIVE_PLATFORMS, compact, DEMO_MODE, mmk, PLATFORM_LABEL, type Platform } from "@/lib/config";
 import type { Campaign } from "@/lib/db";
 import type { Key } from "@/lib/i18n";
 
@@ -34,7 +34,7 @@ const PLATFORM_DOT: Record<Platform, string> = {
 export function PlatformChips({ csv }: { csv: string }) {
   return (
     <div className="flex flex-wrap gap-1">
-      {csv.split(",").map((p) => (
+      {csv.split(",").filter((p) => ACTIVE_PLATFORMS.includes(p as Platform)).map((p) => (
         <span key={p} className="pill gap-1.5 text-muted">
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: PLATFORM_DOT[p as Platform] }} />
           {PLATFORM_LABEL[p as Platform] ?? p}

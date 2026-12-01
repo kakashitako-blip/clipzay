@@ -56,7 +56,7 @@ export default async function Image() {
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ display: "flex", gap: 12 }}>
-            {["TikTok", "YouTube Shorts", "KBZPay · Wave"].map((x) => (
+            {["TikTok", "KBZPay · Wave"].map((x) => (
               <div
                 key={x}
                 style={{ display: "flex", border: "1px solid rgba(255,255,255,.25)", borderRadius: 999, padding: "8px 18px", fontSize: 22, color: "rgba(255,255,255,.85)" }}

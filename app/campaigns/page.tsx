@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { expireCampaigns, listActiveCampaigns, type Campaign } from "@/lib/db";
 import { getT } from "@/lib/i18n";
-import { PLATFORMS, PLATFORM_LABEL, type Platform } from "@/lib/config";
+import { ACTIVE_PLATFORMS, PLATFORM_LABEL, type Platform } from "@/lib/config";
 import { CampaignCard, Empty, SampleNote } from "../components/ui";
 import { SAMPLE_CAMPAIGNS } from "@/lib/campaign-sample";
 import { SwapFade } from "../components/client";
@@ -26,7 +26,7 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
   expireCampaigns();
   const sp = await searchParams;
   const sort: Sort = SORTS.includes(sp.sort as Sort) ? (sp.sort as Sort) : "budget";
-  const platform = PLATFORMS.includes(sp.p as Platform) ? (sp.p as Platform) : null;
+  const platform = ACTIVE_PLATFORMS.length > 1 && ACTIVE_PLATFORMS.includes(sp.p as Platform) ? (sp.p as Platform) : null;
   const { t } = await getT();
 
   const live = listActiveCampaigns();
@@ -85,11 +85,13 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
             <span className="shrink-0 text-xs text-muted">{t("sort_by")}</span>
             {SORTS.map((s) => chip(href({ sort: s }), s === sort, "sort-pill", sortLabel[s]))}
           </div>
-          <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4">
-            <span className="shrink-0 text-xs text-muted">{t("platform")}</span>
-            {chip(href({ p: undefined }), !platform, "plat-pill", t("all_platforms"))}
-            {PLATFORMS.map((p) => chip(href({ p }), p === platform, "plat-pill", PLATFORM_LABEL[p]))}
-          </div>
+          {ACTIVE_PLATFORMS.length > 1 && (
+            <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4">
+              <span className="shrink-0 text-xs text-muted">{t("platform")}</span>
+              {chip(href({ p: undefined }), !platform, "plat-pill", t("all_platforms"))}
+              {ACTIVE_PLATFORMS.map((p) => chip(href({ p }), p === platform, "plat-pill", PLATFORM_LABEL[p]))}
+            </div>
+          )}
         </div>
       )}
 

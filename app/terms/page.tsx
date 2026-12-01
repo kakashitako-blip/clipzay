@@ -22,7 +22,7 @@ export default async function Terms() {
       <h2>The service</h2>
       <p>
         Campaign makers (streamers, brands, creators) fund campaigns with a rate per 1,000 views. Clippers create short clips from the
-        campaign&apos;s footage, post them on their own TikTok (or YouTube Shorts) account and submit the link. Approved clips earn the rate
+        campaign&apos;s footage, post them on their own TikTok account and submit the link. Approved clips earn the rate
         for verified views, up to the per-clip cap, while the campaign has budget.
       </p>
 
@@ -45,7 +45,7 @@ export default async function Terms() {
           per-clip maximum applies.
         </li>
         <li>Minimum withdrawal is {MIN_WITHDRAW.toLocaleString("en-US")} Ks. You are responsible for correct payout details and any taxes.</li>
-        <li>Follow TikTok&apos;s and YouTube&apos;s own rules and community guidelines.</li>
+        <li>Follow TikTok&apos;s own rules and community guidelines.</li>
       </ul>
 
       <h2>Campaign makers</h2>
@@ -58,7 +58,7 @@ export default async function Terms() {
 
       <h2>Our role</h2>
       <p>
-        ShalClip matches campaign makers and clippers and verifies views as well as it reasonably can. View counts come from TikTok/YouTube or
+        ShalClip matches campaign makers and clippers and verifies views as well as it reasonably can. View counts come from TikTok or
         submitted proof; we may correct them if they turn out to be wrong or fraudulent. We can remove content or accounts that break these
         terms.
       </p>
@@ -66,7 +66,7 @@ export default async function Terms() {
       <h2>Liability</h2>
       <p>
         The service is provided as is. To the extent allowed by law, ShalClip is not liable for indirect losses, platform outages, or actions
-        taken by TikTok, YouTube or payment providers.
+        taken by TikTok or payment providers.
       </p>
 
       <h2>Contact</h2>

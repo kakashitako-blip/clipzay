@@ -85,7 +85,7 @@ export default async function Home() {
         <div className="hero-parallax relative mx-auto flex min-h-[600px] max-w-4xl flex-col items-center justify-center px-5 pb-20 pt-32 text-center sm:min-h-[680px]">
           <span className="rise rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-white/85 backdrop-blur">
             <span className="mr-1.5 inline-block h-1.5 w-1.5 -translate-y-px rounded-full bg-[#8FA9FF]" />
-            Myanmar · TikTok · YouTube Shorts
+            Myanmar · TikTok
           </span>
           <h1
             className={`rise mt-6 font-semibold leading-[1.05] tracking-tight [--d:80ms] sm:text-6xl lg:text-7xl ${lang === "my" ? "text-[2.1rem]" : "text-[2.6rem]"}`}

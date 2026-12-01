@@ -1,6 +1,6 @@
 import { requireUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
-import { PLATFORM_LABEL, PLATFORMS } from "@/lib/config";
+import { ACTIVE_PLATFORMS, PLATFORM_LABEL } from "@/lib/config";
 import { createCampaignAction } from "../../actions";
 import { ActionForm, Submit } from "../../components/client";
 
@@ -30,12 +30,19 @@ export default async function NewCampaign() {
         <fieldset>
           <legend className="label">{t("platforms")}</legend>
           <div className="flex flex-wrap gap-2">
-            {PLATFORMS.map((p) => (
-              <label key={p} className="pill cursor-pointer gap-2 px-3 py-1.5 text-sm has-[:checked]:border-lime has-[:checked]:text-lime">
-                <input type="checkbox" name={`p_${p}`} defaultChecked={p === "tiktok"} className="accent-lime" />
-                {PLATFORM_LABEL[p]}
-              </label>
-            ))}
+            {ACTIVE_PLATFORMS.length === 1 ? (
+              <span className="pill border-lime px-3 py-1.5 text-sm text-lime">
+                <input type="hidden" name={`p_${ACTIVE_PLATFORMS[0]}`} value="on" />
+                {PLATFORM_LABEL[ACTIVE_PLATFORMS[0]]}
+              </span>
+            ) : (
+              ACTIVE_PLATFORMS.map((p) => (
+                <label key={p} className="pill cursor-pointer gap-2 px-3 py-1.5 text-sm has-[:checked]:border-lime has-[:checked]:text-lime">
+                  <input type="checkbox" name={`p_${p}`} defaultChecked={p === "tiktok"} className="accent-lime" />
+                  {PLATFORM_LABEL[p]}
+                </label>
+              ))
+            )}
           </div>
         </fieldset>
         <div className="grid gap-4 sm:grid-cols-3">

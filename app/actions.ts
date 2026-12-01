@@ -6,7 +6,7 @@ import { cookies, headers } from "next/headers";
 import * as db from "@/lib/db";
 import { changePassword, currentUser, requireUser, signIn, signOut, signUp } from "@/lib/session";
 import { errText, getLang } from "@/lib/i18n";
-import { BIO_VERIFY, normalizeUrl, platformFromUrl, profileUrl, PAY_METHODS, PLATFORMS, type PayMethod, type Platform } from "@/lib/config";
+import { ACTIVE_PLATFORMS, BIO_VERIFY, normalizeUrl, platformFromUrl, profileUrl, PAY_METHODS, PLATFORMS, type PayMethod, type Platform } from "@/lib/config";
 import { saveProof } from "@/lib/uploads";
 import { fetchViews, profileHasCode, refreshAutoViews, youtubeOwner } from "@/lib/views";
 import { fetchVideo, resolveVideoUrl } from "@/lib/tiktok";
@@ -97,7 +97,7 @@ export async function addAccountAction(_: FormState, f: FormData): Promise<FormS
   return guard(() => {
     if (!BIO_VERIFY) throw new Error("bad_input"); // only TikTok Login for now
     const platform = s(f, "platform") as Platform;
-    if (!PLATFORMS.includes(platform)) throw new Error("bad_input");
+    if (!ACTIVE_PLATFORMS.includes(platform)) throw new Error("bad_input");
     const handle = s(f, "handle").replace(/^@/, "");
     db.addSocialAccount(u.id, platform, handle, profileUrl(platform, handle));
   });
@@ -128,7 +128,7 @@ export async function submitClipAction(_: FormState, f: FormData): Promise<FormS
   return guard(async () => {
     const raw = s(f, "url");
     const platform = platformFromUrl(raw);
-    if (!platform) throw new Error("bad_link");
+    if (!platform || !ACTIVE_PLATFORMS.includes(platform)) throw new Error("bad_link");
 
     if (platform === "tiktok") {
       // short links (vm.tiktok.com/…) → canonical @handle/video/ID, then read the video itself
@@ -243,7 +243,7 @@ export async function createCampaignAction(_: FormState, f: FormData): Promise<F
   const u = await requireUser("brand");
   let id = 0;
   const res = await guard(() => {
-    const platforms = PLATFORMS.filter((p) => f.get(`p_${p}`) === "on");
+    const platforms = ACTIVE_PLATFORMS.filter((p) => f.get(`p_${p}`) === "on");
     const ends = s(f, "ends_at");
     id = db.createCampaign(u.id, {
       title: s(f, "title"),
