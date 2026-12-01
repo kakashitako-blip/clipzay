@@ -31,6 +31,8 @@ export async function GET(req: Request) {
       username: me.username,
       displayName: me.display_name ?? me.username,
       avatarUrl: me.avatar_url ?? null,
+      followers: me.follower_count ?? null,
+      videos: me.video_count ?? null,
       tokens: sealTokens(tokens),
     });
     return back(scopes.includes("video.list") || tokens.scope.includes("video.list") ? "ok" : "ok_noviews");

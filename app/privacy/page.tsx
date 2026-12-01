@@ -38,7 +38,7 @@ export default async function Privacy() {
           really yours.
         </li>
         <li>
-          <b>user.info.stats</b> — follower and video counts, used only as a fake-view risk signal.
+          <b>user.info.stats</b> — follower and video counts, shown to you on your accounts page and used as a fake-view risk signal.
         </li>
         <li>
           <b>video.list</b> — view, like, comment and share counts of <i>your own</i> videos that you submit to a campaign, so we can pay you

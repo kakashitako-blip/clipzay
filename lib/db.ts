@@ -49,10 +49,12 @@ export type SocialAccount = {
   display_name: string | null;
   avatar_url: string | null;
   platform_uid: string | null;
+  follower_count: number | null;
+  video_count: number | null;
 };
 // token columns are never selected into SocialAccount (they don't go near the UI)
 const SOCIAL_COLS =
-  "id, user_id, platform, handle, profile_url, verify_code, status, created_at, verified_via, open_id, display_name, avatar_url, platform_uid";
+  "id, user_id, platform, handle, profile_url, verify_code, status, created_at, verified_via, open_id, display_name, avatar_url, platform_uid, follower_count, video_count";
 
 export type CampaignStatus = "draft" | "active" | "paused" | "ended";
 export type Campaign = {
@@ -360,6 +362,8 @@ function open(): DatabaseSync {
   // TikTok's numeric user id, pinned at bio verification / first clip. Survives handle renames, so a
   // renamed-away handle can't be used to pass off the new owner's videos as ours.
   addCol("social_accounts", "platform_uid", "TEXT");
+  addCol("social_accounts", "follower_count", "INTEGER"); // from TikTok Login (user.info.stats)
+  addCol("social_accounts", "video_count", "INTEGER");
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_social_open_id ON social_accounts(open_id) WHERE open_id IS NOT NULL");
   return db;
 }
@@ -563,7 +567,15 @@ export type SealedTokens = {
  */
 export function linkTikTokLogin(
   userId: number,
-  t: { openId: string; username: string; displayName: string; avatarUrl: string | null; tokens: SealedTokens },
+  t: {
+    openId: string;
+    username: string;
+    displayName: string;
+    avatarUrl: string | null;
+    followers?: number | null;
+    videos?: number | null;
+    tokens: SealedTokens;
+  },
 ) {
   tx(() => {
     const handle = t.username.toLowerCase();
@@ -590,6 +602,8 @@ export function linkTikTokLogin(
       t.openId,
       t.displayName,
       t.avatarUrl,
+      t.followers ?? null,
+      t.videos ?? null,
       t.tokens.access,
       t.tokens.refresh,
       t.tokens.accessExpiresAt,
@@ -598,7 +612,7 @@ export function linkTikTokLogin(
     if (target) {
       run(
         `UPDATE social_accounts SET handle = ?, profile_url = ?, open_id = ?, display_name = ?, avatar_url = ?,
-         access_token = ?, refresh_token = ?, access_expires_at = ?, refresh_expires_at = ?,
+         follower_count = ?, video_count = ?, access_token = ?, refresh_token = ?, access_expires_at = ?, refresh_expires_at = ?,
          status = 'verified', verified_via = 'tiktok_login' WHERE id = ?`,
         ...vals,
         target,
@@ -606,8 +620,8 @@ export function linkTikTokLogin(
     } else {
       run(
         `INSERT INTO social_accounts (user_id, platform, handle, profile_url, open_id, display_name, avatar_url,
-         access_token, refresh_token, access_expires_at, refresh_expires_at, verify_code, status, verified_via)
-         VALUES (?, 'tiktok', ?, ?, ?, ?, ?, ?, ?, ?, ?, 'tiktok-login', 'verified', 'tiktok_login')`,
+         follower_count, video_count, access_token, refresh_token, access_expires_at, refresh_expires_at, verify_code, status, verified_via)
+         VALUES (?, 'tiktok', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'tiktok-login', 'verified', 'tiktok_login')`,
         userId,
         ...vals,
       );

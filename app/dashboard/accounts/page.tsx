@@ -5,6 +5,7 @@ import { ACTIVE_PLATFORMS, BIO_VERIFY, PLATFORM_LABEL } from "@/lib/config";
 import { tiktokLoginConfigured } from "@/lib/tiktok-auth";
 import { addAccountAction, checkAccountAction, removeAccountAction } from "../../actions";
 import { ActionForm, CopyCode, Submit } from "../../components/client";
+import { compact } from "@/lib/config";
 import { Empty, ExtLink, Status } from "../../components/ui";
 import { IconLabel } from "../../components/icons";
 
@@ -35,7 +36,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
   const { t } = await getT();
   const { tt } = await searchParams;
   const msg = tt && Object.hasOwn(TT_MSG, tt) ? TT_MSG[tt] : undefined;
-  const accounts = listSocialAccounts(user.id);
+  const accounts = listSocialAccounts(user.id).filter((a) => ACTIVE_PLATFORMS.includes(a.platform));
   const loginOn = tiktokLoginConfigured();
 
   return (
@@ -105,6 +106,16 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
                     {a.display_name && <> · {a.display_name}</>}
                   </div>
                   <ExtLink href={a.profile_url}>@{a.handle}</ExtLink>
+                  {a.follower_count !== null && (
+                    <div className="mt-0.5 text-xs text-muted">
+                      <span className="font-mono text-fg">{compact(a.follower_count)}</span> {t("followers")}
+                      {a.video_count !== null && (
+                        <>
+                          {" "}· <span className="font-mono text-fg">{compact(a.video_count)}</span> {t("videos")}
+                        </>
+                      )}
+                    </div>
+                  )}
                 </div>
                 {a.verified_via === "tiktok_login" ? (
                   <span className="pill border-lime/40 text-lime"><IconLabel name="check">{t("tt_linked")}</IconLabel></span>
