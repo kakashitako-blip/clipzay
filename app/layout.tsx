@@ -123,14 +123,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               ) : (
                 <Link
                   href="/login"
-                  className="flex items-center gap-2 rounded-full border border-[var(--hdr-line)] px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wide transition hover:bg-[var(--hdr-hover)]"
+                  className="flex items-center gap-2 h-9 rounded-full border border-[var(--hdr-line)] px-3.5 text-xs font-semibold uppercase tracking-wide transition hover:bg-[var(--hdr-hover)]"
                 >
                   <span aria-hidden>→</span> {t("login")}
                 </Link>
               )}
             </div>
           </div>
-          <nav className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2 text-[13px] xl:hidden">
+          <nav className="no-scrollbar nav-fade flex gap-1 overflow-x-auto pb-2 pl-3 pr-10 text-[13px] xl:hidden">
             <NavLinks items={nav} mobile />
           </nav>
         </HeaderFrame>
@@ -151,7 +151,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <SocialLinks soonLabel={t("soon")} />
                 </div>
                 {process.env.CONTACT_EMAIL && (
-                  <a href={`mailto:${process.env.CONTACT_EMAIL}`} className="mt-1 inline-block text-[13px] text-muted hover:text-fg">
+                  <a href={`mailto:${process.env.CONTACT_EMAIL}`} className="inline-block py-1.5 text-[13px] text-muted hover:text-fg">
                     {process.env.CONTACT_EMAIL}
                   </a>
                 )}
@@ -173,10 +173,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             ).map(([head, links]) => (
               <div key={head}>
                 <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">{head}</div>
-                <ul className="mt-4 space-y-2.5">
+                <ul className="mt-3 space-y-0.5">
                   {links.map(([href, label]) => (
                     <li key={href}>
-                      <Link href={href} prefetch={false} className="text-[13px] text-muted transition-colors hover:text-fg">
+                      <Link href={href} prefetch={false} className="inline-block py-1.5 text-[13px] text-muted transition-colors hover:text-fg">
                         {label}
                       </Link>
                     </li>

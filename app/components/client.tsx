@@ -102,7 +102,7 @@ export function LangToggle({ lang, onSet }: { lang: "my" | "en"; onSet: (l: "my"
         <button
           key={l}
           onClick={() => onSet(l)}
-          className={`px-2.5 py-1 ${lang === l ? "bg-lime font-semibold text-white" : "text-[var(--hdr-muted,var(--muted))] hover:text-[var(--hdr-fg,var(--fg))]"}`}
+          className={`h-9 px-3 ${lang === l ? "bg-lime font-semibold text-white" : "text-[var(--hdr-muted,var(--muted))] hover:text-[var(--hdr-fg,var(--fg))]"}`}
         >
           {l === "my" ? "မြန်မာ" : "EN"}
         </button>
@@ -154,7 +154,7 @@ export function NavLinks({ items, mobile = false }: { items: [string, string][];
               if (i !== routeIndex) setClicked({ href, from: path });
             }}
             aria-current={i === routeIndex ? "page" : undefined}
-            className={`relative isolate whitespace-nowrap rounded-full px-3 ${mobile ? "py-1" : "py-1.5"} transition-colors duration-150 ${
+            className={`relative isolate whitespace-nowrap rounded-full px-3 ${mobile ? "py-2" : "py-1.5"} transition-colors duration-150 ${
               active ? "font-medium text-[var(--hdr-fg)]" : "text-[var(--hdr-muted)] hover:bg-[var(--hdr-hover)] hover:text-[var(--hdr-fg)]"
             }`}
           >

@@ -195,7 +195,7 @@ export default async function Home() {
           ] as [React.ReactNode, string][]
         ).map(([big, small]) => (
           <div key={small} className="reveal">
-            <div className="text-3xl font-semibold tracking-tight sm:text-4xl">{big}</div>
+            <div className="whitespace-nowrap text-2xl font-semibold tracking-tight sm:text-4xl">{big}</div>
             <div className="mt-1.5 text-xs text-muted">{small}</div>
           </div>
         ))}
