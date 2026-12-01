@@ -30,13 +30,14 @@ Feeling: **premium**. Calm confidence, expensive restraint. Never a scam ad.
 | #F3F5FA | Mist | Panels, chips, inputs, the dot-meter track |
 | #E4E7EF | Line | 1 px hairlines on cards and tables |
 | #626A88 | Muted | Captions, labels (4.9:1 on Mist, 5.3:1 on White) |
-| #E2335F | Rose | Reject / error only |
-| #047857 · #D97706 | Green · Amber | Paid · pending, status only |
+| #C92A52 | Rose | Reject / error only (4.9:1 on Mist; was #E2335F until 2026-12-01) |
+| #047857 · #B45309 | Green · Amber | Paid · pending, status only (Amber was #D97706 until 2026-12-01: 2.9:1, failed as text) |
 | #25F4EE · #FF4D3D | TikTok cyan · YouTube red | 6 px platform dots only |
 | #FCD34D · #E2E8F0 · #FB923C | Gold · Silver · Bronze | Look C card tints at 20–25% → 5% white, ring at 40–50% |
 
 - **Hero glow:** `radial-gradient(70% 55% at 50% 0%, rgba(47,98,255,.45), transparent 70%)` over a Night fade (35% → 55% → 95%).
 - **Progress gradient:** `linear-gradient(90deg in oklch, #2F62FF, #7B5CFF)`. Always interpolate in OKLCH, never raw sRGB.
+- **Contrast audit (2026-12-01):** every text colour is ≥ 4.5:1 on its ground. Links are Shal Blue (Light Blue on dark), never Violet. On dark grounds, status text uses lifted tints (green #6EE7B7, amber #FDE68A). Rank badge text on light uses darker shades of the medal tints (#9A6B00 · #4B5570 · #A4480F). On Night, white text is at least 50% opacity.
 - **OKLCH audit (2026-11-30):** every neutral sits in hue 267–273, Shal Blue is 265. Keep any new neutral inside that band with chroma ≤ 0.05.
 
 ## 2. Fonts and sizes

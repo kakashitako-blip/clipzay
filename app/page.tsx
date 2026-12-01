@@ -229,7 +229,7 @@ export default async function Home() {
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[.08] text-[#8FA9FF] ring-1 ring-white/10">
                     <Icon name={icon} className="h-5 w-5" />
                   </span>
-                  <span className="font-mono text-xs text-white/35">0{i + 1}</span>
+                  <span className="font-mono text-xs text-white/50">0{i + 1}</span>
                 </div>
                 <h3 className="mt-4 font-semibold">{t(title)}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-white/60">{t(desc)}</p>

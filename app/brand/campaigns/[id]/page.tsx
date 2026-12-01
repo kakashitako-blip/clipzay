@@ -31,7 +31,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-black">{c.title}</h1>
         <Status s={c.status} t={t} />
-        <Link href={`/campaigns/${c.id}`} className="text-sm text-violet hover:underline">
+        <Link href={`/campaigns/${c.id}`} className="text-sm text-lime hover:underline">
           public page ↗
         </Link>
         <div className="ml-auto flex gap-2">

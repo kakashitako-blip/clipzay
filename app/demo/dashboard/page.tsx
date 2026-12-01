@@ -168,7 +168,7 @@ function ClipperDemo({ t, lang }: { t: T; lang: "my" | "en" }) {
               {clips.map((k) => (
                 <tr key={k.id}>
                   <td className="max-w-72">
-                    <span className="break-all text-violet">
+                    <span className="break-all text-lime">
                       tiktok.com/video/
                       {7712000 + k.id * 7919}…
                     </span>

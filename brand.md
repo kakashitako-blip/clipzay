@@ -16,7 +16,7 @@ Premium. Trustworthy and expensive-looking in the first second, never loud.
 Colours (typed in `app/globals.css`, the source of truth):
 - Shal Blue #2F62FF (accent) · Ink Navy #0D1630 (text) · Night #0B1226 (dark ground) · White #FFFFFF (page)
 - Violet #7B5CFF (gradient partner only) · Mist #F3F5FA · Line #E4E7EF · Muted #626A88
-- Light Blue #8FA9FF (Shal Blue on dark grounds) · Rose #E2335F (error) · Green #047857 (paid) · Amber #D97706 (pending)
+- Light Blue #8FA9FF (Shal Blue on dark grounds) · Rose #C92A52 (error) · Green #047857 (paid) · Amber #B45309 (pending)
 
 Fonts (Google Fonts): Geist, Noto Sans Myanmar, Geist Mono. (Instrument Serif dropped 2026-12-01: highlight words are bold blue instead.)
 

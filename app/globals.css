@@ -12,11 +12,11 @@
   --muted: #626a88; /* oklch(.53 .048 273): ≥4.5:1 on white AND on panel-2 (old #6a7290 was 4.35 on panel-2) */
   --lime: #2f62ff; /* brand accent (electric blue) */
   --violet: #7b5cff;
-  --rose: #e2335f;
+  --rose: #c92a52; /* 4.9:1 on Mist (old #e2335f was 3.95) */
   --night: #0b1226; /* dark cards / hero */
   --sky: #8fa9ff; /* Shal Blue lifted for dark grounds (8.2:1 on Night) */
   --ok: #047857; /* paid / approved */
-  --warn: #d97706; /* pending / under review */
+  --warn: #b45309; /* pending / under review — 4.6:1 on Mist (old #d97706 was 2.9) */
 
   /* Motion tokens — MOTION.md §3 */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* enters */
@@ -187,12 +187,12 @@ body {
   border-color: var(--muted);
 }
 .btn-danger {
-  border: 1px solid rgba(226, 51, 95, 0.4);
+  border: 1px solid rgba(201, 42, 82, 0.4);
   color: var(--rose);
   background: #fff;
 }
 .btn-danger:hover {
-  background: rgba(226, 51, 95, 0.06);
+  background: rgba(201, 42, 82, 0.06);
 }
 .pill {
   display: inline-flex;

@@ -54,7 +54,7 @@ const STATUS_STYLE: Record<string, string> = {
   rejected: "border-rose/40 text-rose",
   paused: "border-warn/40 text-warn",
   ended: "border-line text-muted",
-  draft: "border-violet/50 text-violet",
+  draft: "border-line text-muted",
 };
 
 export function Status({ s, t }: { s: string; t: T }) {
@@ -146,7 +146,7 @@ export function Empty({ children }: { children: React.ReactNode }) {
 export function ProofLink({ file }: { file: string | null }) {
   if (!file) return null;
   return (
-    <a href={`/api/uploads/${file}`} target="_blank" className="text-xs text-violet underline">
+    <a href={`/api/uploads/${file}`} target="_blank" className="text-xs text-lime underline">
       screenshot ↗
     </a>
   );
@@ -154,7 +154,7 @@ export function ProofLink({ file }: { file: string | null }) {
 
 export function ExtLink({ href, children }: { href: string; children?: React.ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-violet hover:underline">
+    <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-lime hover:underline">
       {children ?? href.replace(/^https?:\/\/(www\.)?/, "").slice(0, 48)}
     </a>
   );

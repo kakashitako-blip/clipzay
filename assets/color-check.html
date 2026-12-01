@@ -1,0 +1,38 @@
+<!-- Colour contrast check (2026-12-01). Render:
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --virtual-time-budget=4000 --window-size=1100,760 --screenshot=docs/color-check.png "file://$PWD/assets/color-check.html" -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=Noto+Sans+Myanmar:wght@400;600&display=block" rel="stylesheet">
+<style>
+  body{margin:0;padding:36px 44px;background:#fff;color:#0D1630;font-family:Geist,"Noto Sans Myanmar",sans-serif}
+  h1{font-size:24px;margin:0 0 4px}.sub{color:#626A88;font-size:13px;margin-bottom:22px}
+  table{border-collapse:separate;border-spacing:0 10px;width:100%}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#626A88;text-align:left;font-weight:600}
+  td{vertical-align:middle;font-size:14px}
+  .s{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+  .r{font:600 12px Geist;padding:3px 8px;border-radius:6px}.f{background:#ffe3e8;color:#9b1c3a}.p{background:#dff5ea;color:#036446}
+  .mist{background:#F3F5FA;border-radius:12px;padding:10px 14px;display:inline-block}
+  .night{background:#0B1226;border-radius:12px;padding:10px 14px;display:inline-block}
+</style>
+<h1>ShalClip — colour check</h1>
+<div class="sub">WCAG AA needs 4.5 : 1 for normal text. Left = before, right = now (live).</div>
+<table>
+<tr><th>What</th><th>Before</th><th></th><th>Now</th><th></th></tr>
+<tr><td>Pending / under review</td>
+<td><span class="mist"><span class="s" style="color:#D97706;background:rgba(217,119,6,.1)">● စစ်ဆေးနေဆဲ · Pending</span></span></td><td><span class="r f">2.9</span></td>
+<td><span class="mist"><span class="s" style="color:#B45309;background:rgba(180,83,9,.1)">● စစ်ဆေးနေဆဲ · Pending</span></span></td><td><span class="r p">4.6</span></td></tr>
+<tr><td>Rejected / error</td>
+<td><span class="mist"><span class="s" style="color:#E2335F;background:rgba(226,51,95,.06)">ပယ်ချသည် · Rejected</span></span></td><td><span class="r f">3.95</span></td>
+<td><span class="mist"><span class="s" style="color:#C92A52;background:rgba(201,42,82,.06)">ပယ်ချသည် · Rejected</span></span></td><td><span class="r p">4.9</span></td></tr>
+<tr><td>Links (clip, proof, campaign)</td>
+<td><span style="color:#7B5CFF;font-size:13px">tiktok.com/@clipper/video/7412…</span></td><td><span class="r f">4.36</span></td>
+<td><span style="color:#2F62FF;font-size:13px">tiktok.com/@clipper/video/7412…</span></td><td><span class="r p">4.9</span></td></tr>
+<tr><td>Draft badge</td>
+<td><span class="s" style="color:#7B5CFF;border:1px solid rgba(123,92,255,.5)">Draft</span></td><td><span class="r f">4.36</span></td>
+<td><span class="s" style="color:#626A88;border:1px solid #E4E7EF">Draft</span></td><td><span class="r p">5.3</span></td></tr>
+<tr><td>Input placeholder</td>
+<td><span style="color:rgba(98,106,136,.7)">username</span></td><td><span class="r f">2.9</span></td>
+<td><span style="color:#626A88">username</span></td><td><span class="r p">5.3</span></td></tr>
+<tr><td>Step numbers on dark (home)</td>
+<td><span class="night"><span style="color:rgba(255,255,255,.35);font:12px monospace">01 &nbsp;02 &nbsp;03</span></span></td><td><span class="r f">3.2</span></td>
+<td><span class="night"><span style="color:rgba(255,255,255,.5);font:12px monospace">01 &nbsp;02 &nbsp;03</span></span></td><td><span class="r p">5.3</span></td></tr>
+</table>
+<div class="sub" style="margin-top:14px">Unchanged and passing: Ink Navy 17:1 · Muted 5.3 · Shal Blue 4.9 on white · Light Blue 8.2 on Night · Green 5.5 · white on blue CTA 4.9.</div>

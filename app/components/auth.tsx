@@ -37,7 +37,7 @@ export function Field({
 }
 
 /** Class for the bare <input> inside <Field>. */
-export const fieldInput = "h-12 w-full min-w-0 flex-1 bg-transparent px-3 text-[15px] text-fg outline-none placeholder:text-muted/70";
+export const fieldInput = "h-12 w-full min-w-0 flex-1 bg-transparent px-3 text-[15px] text-fg outline-none placeholder:text-muted";
 
 /** Look A "Night stage" side panel: glow, grain, serif/blue highlight headline, benefit list. */
 export function StagePanel({
