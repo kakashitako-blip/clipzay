@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import * as db from "@/lib/db";
 import { changePassword, currentUser, requireUser, signIn, signOut, signUp } from "@/lib/session";
@@ -12,6 +12,7 @@ import { fetchViews, profileHasCode, refreshAutoViews, youtubeOwner } from "@/li
 import { fetchVideo, resolveVideoUrl } from "@/lib/tiktok";
 import { queryVideos } from "@/lib/tiktok-auth";
 import { accessTokenFor } from "@/lib/tiktok-session";
+import { finishPendingTikTok } from "@/lib/tiktok-link";
 
 export type FormState = { error?: string; ok?: string };
 
@@ -74,7 +75,8 @@ export async function signUpAction(_: FormState, f: FormData): Promise<FormState
     phone: s(f, "phone"),
   });
   if (err) return { error: errText(err, lang) };
-  redirect(role === "brand" ? "/brand/new" : "/dashboard/accounts");
+  // replace, so the phone's back button doesn't reopen a stale sign-up form while already signed in
+  redirect(role === "brand" ? "/brand/new" : "/dashboard/accounts", RedirectType.replace);
 }
 
 export async function signInAction(_: FormState, f: FormData): Promise<FormState> {
@@ -83,7 +85,10 @@ export async function signInAction(_: FormState, f: FormData): Promise<FormState
   if (limitedKey(`login-user:${s(f, "username").toLowerCase()}`, 20, 15 * 60_000)) return { error: errText("too_many", lang) };
   const err = await signIn(s(f, "username"), String(f.get("password") ?? ""));
   if (err) return { error: errText(err, lang) };
-  redirect("/dashboard");
+  // a TikTok connect that came back to this browser while signed out (iPhone: TikTok app → Safari) finishes now
+  const me = db.getAuthByUsername(s(f, "username"));
+  const tt = me ? await finishPendingTikTok(me.id) : null;
+  redirect(tt ? `/dashboard/accounts?tt=${tt}` : "/dashboard", RedirectType.replace);
 }
 
 export async function signOutAction() {

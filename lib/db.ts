@@ -312,6 +312,14 @@ function open(): DatabaseSync {
       comments INTEGER,
       at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+    -- one row per "Continue with TikTok" click (OAuth state → who started it); payload = link data waiting for a
+    -- sign-in when TikTok sent the person back to a different browser (iPhone: TikTok app → Safari). Lives ≤ 1 h.
+    CREATE TABLE IF NOT EXISTS tiktok_pending (
+      state TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      payload TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
     CREATE INDEX IF NOT EXISTS idx_clips_campaign ON clips(campaign_id);
     CREATE INDEX IF NOT EXISTS idx_clips_clipper ON clips(clipper_id);
     CREATE INDEX IF NOT EXISTS idx_ledger_user ON ledger(user_id);
@@ -558,6 +566,23 @@ export type SealedTokens = {
   accessExpiresAt: string; // 'YYYY-MM-DD HH:MM:SS' UTC
   refreshExpiresAt: string;
 };
+
+// ---- TikTok OAuth attempts (see tiktok_pending) ----
+export function savePendingTikTok(state: string, userId: number) {
+  run("DELETE FROM tiktok_pending WHERE created_at < datetime('now', '-1 hour')");
+  run("INSERT INTO tiktok_pending (state, user_id) VALUES (?, ?)", state, userId);
+}
+/** A fresh (≤ 15 min) attempt, or undefined. */
+export function pendingTikTok(state: string): { user_id: number; payload: string | null } | undefined {
+  if (!state) return undefined;
+  return one("SELECT user_id, payload FROM tiktok_pending WHERE state = ? AND created_at >= datetime('now', '-15 minutes')", state);
+}
+export function setPendingTikTokPayload(state: string, payload: string) {
+  run("UPDATE tiktok_pending SET payload = ? WHERE state = ? AND payload IS NULL", payload, state);
+}
+export function dropPendingTikTok(state: string) {
+  run("DELETE FROM tiktok_pending WHERE state = ?", state);
+}
 
 /**
  * A clipper logged in with TikTok: TikTok itself proved they own @username.

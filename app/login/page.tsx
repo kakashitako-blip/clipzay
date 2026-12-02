@@ -7,8 +7,9 @@ import { signInAction } from "../actions";
 import { ActionForm, PasswordInput, Submit } from "../components/client";
 import { AuthShell, Field, fieldInput, Icon, StagePanel } from "../components/auth";
 
-export default async function Login() {
+export default async function Login({ searchParams }: { searchParams: Promise<{ tt?: string }> }) {
   if (await currentUser()) redirect("/dashboard"); // already signed in
+  const { tt } = await searchParams;
   const { t } = await getT();
   return (
     <AuthShell
@@ -28,6 +29,10 @@ export default async function Login() {
       <div className="flex h-full flex-col justify-center">
         <h1 className="text-3xl font-semibold tracking-tight">{t("li_title")}</h1>
         <p className="mt-1.5 text-sm text-muted">{t("li_sub")}</p>
+        {tt === "finish" && (
+          // TikTok opened its callback in this browser (not the one they started in): one sign-in here finishes it
+          <p className="mt-5 rounded-2xl border border-lime/30 bg-lime/[0.06] px-4 py-3 text-sm leading-relaxed text-fg">{t("li_tt_finish")}</p>
+        )}
         <ActionForm action={signInAction} className="mt-7 space-y-5">
           <Field id="username" label={t("username")} icon="at">
             <input id="username" name="username" required autoComplete="username" autoCapitalize="none" spellCheck={false} className={fieldInput} />

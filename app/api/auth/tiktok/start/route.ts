@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
+import { savePendingTikTok } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import { authorizeUrl, tiktokLoginConfigured } from "@/lib/tiktok-auth";
 
@@ -14,6 +15,7 @@ export async function GET() {
   if (!user) return go("/");
   if (!tiktokLoginConfigured()) return go("/dashboard/accounts?tt=off");
   const state = randomBytes(24).toString("hex");
+  savePendingTikTok(state, user.id); // lets the callback finish even if TikTok opens it in another browser
   (await cookies()).set("tt_state", `${state}.${user.id}`, {
     httpOnly: true,
     sameSite: "lax", // sent on the top-level redirect back from TikTok
