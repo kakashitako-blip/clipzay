@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   campaignLeaderboard,
+  campaignSources,
   getCampaign,
   listClipsByClipper,
   listSocialAccounts,
@@ -60,7 +61,8 @@ export default async function CampaignPage({
     <>
       {sample && <SampleNote t={t} text={t("cs_note")} />}
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <div className="space-y-6">
+        {/* min-w-0: long links/text must not stretch the grid column past the phone screen */}
+        <div className="min-w-0 space-y-6">
           <div className="card p-6">
             <div className="flex items-center gap-2 text-xs text-muted">
               {c.brand_name} <Status s={c.status} t={t} />
@@ -127,21 +129,39 @@ export default async function CampaignPage({
             )}
             <div>
               <h2 className="mb-2 font-bold">{t("source_footage")}</h2>
+              <p className="mb-3 text-sm">
+                <span className="pill border-lime/40 text-lime">{t(c.content_mode === "specific" ? "mode_specific" : "mode_any")}</span>
+                <span className="ml-2 text-xs text-muted">{t(c.content_mode === "specific" ? "mode_specific_d" : "mode_any_d")}</span>
+              </p>
               {sample ? (
                 <span className="btn btn-ghost cursor-not-allowed opacity-70">
                   <IconLabel name="film">{t("open_footage")} ↗</IconLabel>
                 </span>
               ) : (
-                <a
-                  href={c.source_url}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="btn btn-ghost"
-                >
-                  <IconLabel name="film">{t("open_footage")} ↗</IconLabel>
-                </a>
+                <div className="flex min-w-0 flex-wrap gap-2">
+                  {campaignSources(c).map((u, i) => (
+                    // long links shorten with "…" instead of widening the card on phones
+                    <a key={i} href={u} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-ghost min-w-0 max-w-full gap-1.5">
+                      <Icon name="film" className="h-4 w-4 shrink-0" />
+                      <span className="min-w-0 truncate">{linkLabel(u)}</span>
+                      <span className="shrink-0">↗</span>
+                    </a>
+                  ))}
+                </div>
               )}
             </div>
+            {c.caption_tags && (
+              <div>
+                <h2 className="mb-2 font-bold">{t("tags_title")}</h2>
+                <div className="flex flex-wrap gap-2">
+                  {c.caption_tags.split(" ").map((tag) => (
+                    <span key={tag} className="rounded-full bg-panel-2 px-3 py-1.5 font-mono text-sm text-fg">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
             <p className="rounded-lg bg-panel-2 p-3 text-xs text-muted">
               {t("earnings_note")}
             </p>
@@ -151,7 +171,7 @@ export default async function CampaignPage({
           </div>
         </div>
 
-        <aside className="space-y-6">
+        <aside className="min-w-0 space-y-6">
           <div className="card p-5">
             <h2 className="mb-3 font-bold"><IconLabel name="scissors">{t("submit_clip")}</IconLabel></h2>
             {!user ? (
@@ -285,4 +305,15 @@ export default async function CampaignPage({
       </div>
     </>
   );
+}
+
+/** "facebook.com/kyawgaming" from a full URL — short enough for a button. */
+function linkLabel(u: string): string {
+  try {
+    const x = new URL(u);
+    const path = x.pathname.replace(/\/$/, "");
+    return (x.hostname.replace(/^www\./, "") + path).slice(0, 40) + ((x.hostname + path).length > 44 ? "…" : "");
+  } catch {
+    return u.slice(0, 40);
+  }
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ACTIVE_PLATFORMS, compact, DEMO_MODE, mmk, PLATFORM_LABEL, type Platform } from "@/lib/config";
-import type { Campaign } from "@/lib/db";
+import type { Campaign, Clip } from "@/lib/db";
+import { missingCaptionTags } from "@/lib/caption-tags";
 import type { Key } from "@/lib/i18n";
 
 type T = (k: Key) => string;
@@ -167,5 +168,16 @@ export function ExtLink({ href, children, className = "break-all" }: { href: str
     <a href={href} target="_blank" rel="noopener noreferrer nofollow" className={`${className} text-lime hover:underline`}>
       {children ?? href.replace(/^https?:\/\/(www\.)?/, "").slice(0, 48)}
     </a>
+  );
+}
+
+/** Warns when a clip's caption lacks a tag the campaign requires (nothing shown if the caption couldn't be read). */
+export function TagWarning({ k, t }: { k: Pick<Clip, "caption" | "caption_tags">; t: T }) {
+  const miss = missingCaptionTags(k.caption_tags ?? "", k.caption);
+  if (!miss.length) return null;
+  return (
+    <div className="mt-1 text-xs text-warn">
+      {t("tags_missing")} <span className="font-mono">{miss.join(" ")}</span>
+    </div>
   );
 }

@@ -4,7 +4,7 @@ import type { Key } from "@/lib/i18n";
 import { FLAG_TEXT } from "@/lib/fraud";
 import { clearFlagAction, decideViewReportAction, markFraudAction, requestProofAction, reviewClipAction } from "../actions";
 import { ActionForm, Submit } from "./client";
-import { Empty, ExtLink, ProofLink } from "./ui";
+import { Empty, ExtLink, ProofLink, TagWarning } from "./ui";
 import { IconLabel } from "./icons";
 
 type T = (k: Key) => string;
@@ -124,6 +124,7 @@ export function ClipReviewList({
               {PLATFORM_LABEL[k.platform]} · @{k.handle} · {k.clipper_name} · {compact(k.views)} {t("views")}
               {showCampaign && <> · {k.campaign_title}</>}
             </div>
+            <TagWarning k={k} t={t} />
             {k.views > 0 && <RiskBadge k={k} lang={lang} />}
             {k.views === 0 && k.flags.includes("owner_unchecked") && (
               <div className="mt-1 text-xs text-warn"><IconLabel name="flag">{FLAG_TEXT.owner_unchecked[lang]}</IconLabel></div>

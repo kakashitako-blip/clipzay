@@ -18,7 +18,7 @@ import { getT } from "@/lib/i18n";
 import { compact, mmk, PLATFORM_LABEL } from "@/lib/config";
 import { reportViewsAction, submitProofAction } from "../actions";
 import { ActionForm, Submit } from "../components/client";
-import { Budget, Empty, ExtLink, Stat, Status } from "../components/ui";
+import { Budget, Empty, ExtLink, Stat, Status, TagWarning } from "../components/ui";
 import { ClipReviewList, FlaggedList, ViewReportList } from "../components/review";
 import { AppealBox } from "../components/appeal";
 import { Icon, IconLabel } from "../components/icons";
@@ -193,6 +193,7 @@ export default async function Dashboard() {
                   <span className="whitespace-nowrap font-mono font-semibold text-lime">{mmk(k.earned, t("ks"))}</span>
                 </div>
                 {k.reject_reason && <div className="text-xs text-rose">{k.reject_reason}</div>}
+                {k.status === "pending" && <TagWarning k={k} t={t} />}
                 <AppealBox k={k} t={t} />
                 {k.status !== "rejected" && (
                   <details className="group rounded-xl bg-panel-2 px-3 py-2 text-xs">
@@ -227,6 +228,7 @@ export default async function Dashboard() {
                         {k.campaign_title} · {PLATFORM_LABEL[k.platform]}
                       </div>
                       {k.reject_reason && <div className="text-xs text-rose">{k.reject_reason}</div>}
+                      {k.status === "pending" && <TagWarning k={k} t={t} />}
                       <AppealBox k={k} t={t} />
                     </td>
                     <td>

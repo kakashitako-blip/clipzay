@@ -23,9 +23,37 @@ export default async function NewCampaign() {
           <label className="label">{t("rules")}</label>
           <textarea name="rules" rows={3} placeholder={t("rules_ph")} className="input" />
         </div>
+        <fieldset>
+          <legend className="label">{t("content_mode")}</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {(["any", "specific"] as const).map((m) => (
+              <label
+                key={m}
+                className="flex cursor-pointer gap-3 rounded-2xl border border-line p-4 has-[:checked]:border-lime has-[:checked]:bg-lime/[0.04]"
+              >
+                <input type="radio" name="content_mode" value={m} defaultChecked={m === "any"} className="mt-1 accent-lime" />
+                <span>
+                  <span className="block text-sm font-semibold">{t(m === "any" ? "mode_any" : "mode_specific")}</span>
+                  <span className="mt-0.5 block text-xs leading-relaxed text-muted">{t(m === "any" ? "mode_any_d" : "mode_specific_d")}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <div>
-          <label className="label">{t("source_url")}</label>
-          <input name="source_url" type="url" required placeholder="https://drive.google.com/…" className="input" />
+          <label className="label">{t("source_links")}</label>
+          <div className="space-y-2">
+            <input name="source_url" type="url" required placeholder="https://facebook.com/… · https://drive.google.com/…" className="input" />
+            {[1, 2, 3].map((i) => (
+              <input key={i} name={`source_${i}`} type="url" placeholder={t("source_more_ph")} className="input" />
+            ))}
+          </div>
+          <p className="mt-1.5 text-xs text-muted">{t("source_links_h")}</p>
+        </div>
+        <div>
+          <label className="label">{t("caption_tags")}</label>
+          <input name="caption_tags" maxLength={200} placeholder="@yourname #yourhashtag" autoCapitalize="none" spellCheck={false} className="input font-mono" />
+          <p className="mt-1.5 text-xs text-muted">{t("caption_tags_h")}</p>
         </div>
         <fieldset>
           <legend className="label">{t("platforms")}</legend>

@@ -155,6 +155,7 @@ export async function submitClipAction(_: FormState, f: FormData): Promise<FormS
         db.submitClip(u.id, n(f, "campaign_id"), accountId, resolved.url, "tiktok", {
           author: acct?.handle,
           postedAt: av.create_time ? new Date(av.create_time * 1000) : undefined,
+          caption: av.video_description,
         });
         const clip = db.listClipsByClipper(u.id).find((k) => k.url === resolved.url);
         if (clip)
@@ -173,6 +174,7 @@ export async function submitClipAction(_: FormState, f: FormData): Promise<FormS
         authorUid: v?.authorId ?? undefined,
         postedAt: v?.postedAt,
         followers: v?.followers,
+        caption: v?.caption,
       });
       const clip = db.listClipsByClipper(u.id).find((k) => k.url === resolved.url);
       if (clip && v) db.setVerifiedViews(clip.id, v.views, v);
@@ -255,6 +257,9 @@ export async function createCampaignAction(_: FormState, f: FormData): Promise<F
       description: s(f, "description"),
       rules: s(f, "rules"),
       sourceUrl: s(f, "source_url"),
+      extraSources: [1, 2, 3].map((i) => s(f, `source_${i}`)),
+      contentMode: s(f, "content_mode") === "specific" ? "specific" : "any",
+      captionTags: s(f, "caption_tags"),
       platforms,
       ratePer1k: n(f, "rate"),
       maxPerClip: n(f, "cap"),

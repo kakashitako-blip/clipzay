@@ -89,13 +89,14 @@ export type ApiVideo = {
   comment_count?: number;
   share_count?: number;
   duration?: number;
+  video_description?: string;
 };
 
 /** Official stats for up to 20 of the user's OWN videos. A video missing from the answer = not theirs, or deleted. */
 export async function queryVideos(access: string, ids: string[]): Promise<ApiVideo[]> {
   if (!ids.length) return [];
   const d = await api<{ videos: ApiVideo[] }>(
-    "/v2/video/query/?fields=id,create_time,view_count,like_count,comment_count,share_count,duration",
+    "/v2/video/query/?fields=id,create_time,view_count,like_count,comment_count,share_count,duration,video_description",
     access,
     { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ filters: { video_ids: ids.slice(0, 20) } }) },
   );

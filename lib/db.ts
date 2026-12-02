@@ -16,6 +16,8 @@ import {
   type Platform,
 } from "./config";
 import { RISK_THRESHOLD, scoreRisk, type Snapshot } from "./fraud";
+import { parseCaptionTags } from "./caption-tags";
+export { campaignSources, missingCaptionTags, parseCaptionTags } from "./caption-tags";
 
 // ---------- types ----------
 export type Role = "clipper" | "brand" | "admin";
@@ -57,6 +59,7 @@ const SOCIAL_COLS =
   "id, user_id, platform, handle, profile_url, verify_code, status, created_at, verified_via, open_id, display_name, avatar_url, platform_uid, follower_count, video_count";
 
 export type CampaignStatus = "draft" | "active" | "paused" | "ended";
+export type ContentMode = "any" | "specific";
 export type Campaign = {
   id: number;
   brand_id: number;
@@ -65,6 +68,9 @@ export type Campaign = {
   description: string;
   rules: string;
   source_url: string;
+  content_mode: ContentMode;
+  extra_sources: string; // more links after source_url, one per line
+  caption_tags: string; // space-separated @tags / #hashtags required in the caption
   platforms: string; // csv of Platform
   rate_per_1k: number;
   max_per_clip: number;
@@ -115,6 +121,8 @@ export type Clip = {
   shares: number | null;
   risk: number;
   flags: string;
+  caption?: string | null;
+  caption_tags?: string; // the campaign's required tags (joined in CLIP_SELECT)
   frozen: number;
   cleared_views: number;
   saves: number | null;
@@ -366,6 +374,11 @@ function open(): DatabaseSync {
   addCol("social_accounts", "access_token", "TEXT");
   addCol("social_accounts", "refresh_token", "TEXT");
   addCol("social_accounts", "access_expires_at", "TEXT");
+  // campaign content brief (2026-12-02): "any" = clip anything from the source(s); "specific" = only the linked videos
+  addCol("campaigns", "content_mode", "TEXT NOT NULL DEFAULT 'any'");
+  addCol("campaigns", "extra_sources", "TEXT NOT NULL DEFAULT ''"); // more links after source_url, one per line
+  addCol("campaigns", "caption_tags", "TEXT NOT NULL DEFAULT ''"); // @tags / #hashtags clippers must put in the caption
+  addCol("clips", "caption", "TEXT"); // the video's caption when submitted (TikTok API / page)
   addCol("social_accounts", "refresh_expires_at", "TEXT");
   // TikTok's numeric user id, pinned at bio verification / first clip. Survives handle renames, so a
   // renamed-away handle can't be used to pass off the new owner's videos as ours.
@@ -696,6 +709,9 @@ export function createCampaign(
     description: string;
     rules: string;
     sourceUrl: string;
+    extraSources?: string[];
+    contentMode?: ContentMode;
+    captionTags?: string;
     platforms: Platform[];
     ratePer1k: number;
     maxPerClip: number;
@@ -705,19 +721,26 @@ export function createCampaign(
 ): number {
   if (c.title.length < 4 || c.title.length > 90) fail("bad_title");
   if (c.description.length < 10) fail("bad_description");
-  if (!/^https?:\/\//.test(c.sourceUrl)) fail("bad_source");
+  if (!/^https?:\/\/\S+$/.test(c.sourceUrl)) fail("bad_source");
+  const extra = (c.extraSources ?? []).map((x) => x.trim()).filter(Boolean);
+  if (extra.length > 3 || extra.some((x) => !/^https?:\/\/\S+$/.test(x) || x.length > 500)) fail("bad_source");
+  const mode: ContentMode = c.contentMode === "specific" ? "specific" : "any";
+  const tags = parseCaptionTags(c.captionTags ?? "").join(" ");
   if (c.platforms.length === 0) fail("pick_platform");
   if (!Number.isInteger(c.ratePer1k) || c.ratePer1k < MIN_RATE) fail("bad_rate");
   if (!Number.isInteger(c.maxPerClip) || c.maxPerClip < c.ratePer1k) fail("bad_cap");
   if (!Number.isInteger(c.minViews) || c.minViews < 0) fail("bad_min_views");
   const r = run(
-    `INSERT INTO campaigns (brand_id, title, description, rules, source_url, platforms, rate_per_1k, max_per_clip, min_views, ends_at)
-     VALUES (?,?,?,?,?,?,?,?,?,?)`,
+    `INSERT INTO campaigns (brand_id, title, description, rules, source_url, extra_sources, content_mode, caption_tags, platforms, rate_per_1k, max_per_clip, min_views, ends_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     brandId,
     c.title,
     c.description,
     c.rules,
     c.sourceUrl,
+    extra.join("\n"),
+    mode,
+    tags,
     c.platforms.join(","),
     c.ratePer1k,
     c.maxPerClip,
@@ -839,6 +862,7 @@ export type ClipMeta = {
   postedAt?: Date;
   followers?: number | null;
   ownerUnchecked?: boolean;
+  caption?: string;
 };
 
 export function submitClip(
@@ -875,7 +899,7 @@ export function submitClip(
     )!.n;
     if (today >= 30) fail("daily_limit");
     run(
-      "INSERT INTO clips (campaign_id, clipper_id, social_account_id, url, platform, posted_at, followers) VALUES (?,?,?,?,?,?,?)",
+      "INSERT INTO clips (campaign_id, clipper_id, social_account_id, url, platform, posted_at, followers, caption) VALUES (?,?,?,?,?,?,?,?)",
       campaignId,
       clipperId,
       socialAccountId,
@@ -883,6 +907,7 @@ export function submitClip(
       platform,
       meta.postedAt ? meta.postedAt.toISOString().replace("T", " ").slice(0, 19) : null,
       meta.followers ?? null,
+      meta.caption?.slice(0, 2200) ?? null,
     );
     // Owner couldn't be read automatically (e.g. YouTube page blocked): keep a sticky flag so the
     // reviewer checks the channel by hand before approving.
@@ -891,7 +916,7 @@ export function submitClip(
   });
 }
 
-const CLIP_SELECT = `SELECT k.*, u.display_name AS clipper_name, u.banned AS clipper_banned, s.handle, c.title AS campaign_title
+const CLIP_SELECT = `SELECT k.*, u.display_name AS clipper_name, u.banned AS clipper_banned, s.handle, c.title AS campaign_title, c.caption_tags
   FROM clips k JOIN users u ON u.id = k.clipper_id JOIN social_accounts s ON s.id = k.social_account_id
   JOIN campaigns c ON c.id = k.campaign_id`;
 
