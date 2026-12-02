@@ -4,7 +4,8 @@ import { getCampaign, listClipsByCampaign, listDeposits, listPendingViewReports 
 import { requireUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
 import { compact, FEE_PCT, MIN_DEPOSIT, mmk, PAY_LABEL, PAY_METHODS, PLATFORM_LABEL, receivingAccounts, mmDate } from "@/lib/config";
-import { campaignStatusAction, depositAction } from "../../../actions";
+import { campaignStatusAction, changeCoverAction, depositAction } from "../../../actions";
+import { coverSrc } from "@/lib/caption-tags";
 import { ActionForm, Submit } from "../../../components/client";
 import { Budget, Empty, ExtLink, Stat, Status } from "../../../components/ui";
 import { ClipReviewList, FlaggedList, RiskBadge, ViewReportList } from "../../../components/review";
@@ -80,7 +81,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {flagged.length > 0 && (
             <section className="card border-rose/40 p-5">
               <h2 className="mb-2 font-bold">
@@ -138,7 +139,43 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
           </section>
         </div>
 
-        <aside className="space-y-6">
+        <aside className="min-w-0 space-y-6">
+          <section className="card overflow-hidden">
+            {coverSrc(c.cover) ? (
+              <div className="aspect-[2/1] bg-panel-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={coverSrc(c.cover)!} alt="" className="h-full w-full object-cover" />
+              </div>
+            ) : (
+              <div className="flex aspect-[2/1] items-center justify-center bg-panel-2 px-6 text-center text-xs leading-relaxed text-muted">
+                {t("cover_none")}
+              </div>
+            )}
+            <div className="space-y-3 p-5">
+              <h2 className="font-bold"><IconLabel name="film">{t("cover_title")}</IconLabel></h2>
+              <ActionForm action={changeCoverAction} reset className="space-y-3">
+                <input type="hidden" name="id" value={c.id} />
+                <input
+                  name="cover"
+                  type="file"
+                  required
+                  accept="image/png,image/jpeg,image/webp"
+                  className="w-full text-xs text-muted file:mr-2 file:rounded-full file:border-0 file:bg-panel-2 file:px-3 file:py-1.5 file:text-fg"
+                />
+                <p className="text-xs text-muted">{t("cover_h")}</p>
+                <Submit className="w-full py-2 text-sm">{t(c.cover ? "cover_change" : "cover_add")}</Submit>
+              </ActionForm>
+              {c.cover && (
+                <ActionForm action={changeCoverAction} compact>
+                  <input type="hidden" name="id" value={c.id} />
+                  <input type="hidden" name="remove" value="1" />
+                  <Submit variant="ghost" className="w-full py-2 text-xs text-muted">
+                    {t("cover_remove")}
+                  </Submit>
+                </ActionForm>
+              )}
+            </div>
+          </section>
           {c.status !== "ended" && (
             <section className="card space-y-4 p-5">
               <h2 className="font-bold"><IconLabel name="card">{t("fund")}</IconLabel></h2>

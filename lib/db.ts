@@ -779,6 +779,13 @@ export function setCampaignStatus(id: number, brandId: number | null, status: Ca
   if (status === "active" && c.pool - c.spent < c.rate_per_1k) fail("needs_funding");
   run("UPDATE campaigns SET status = ? WHERE id = ?", status, id);
 }
+/** Replace (or clear, with null) a campaign's cover. Returns the previous cover so the caller can delete its file. */
+export function setCampaignCover(id: number, brandId: number | null, cover: string | null): string | null {
+  const c = getCampaign(id);
+  if (!c || (brandId !== null && c.brand_id !== brandId)) fail("not_found");
+  run("UPDATE campaigns SET cover = ? WHERE id = ?", cover, id);
+  return c.cover;
+}
 export function markRefunded(id: number) {
   tx(() => {
     const c = getCampaign(id);

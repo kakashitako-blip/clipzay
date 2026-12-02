@@ -7,7 +7,7 @@ import * as db from "@/lib/db";
 import { changePassword, currentUser, requireUser, signIn, signOut, signUp } from "@/lib/session";
 import { errText, getLang } from "@/lib/i18n";
 import { ACTIVE_PLATFORMS, BIO_VERIFY, normalizeUrl, platformFromUrl, profileUrl, PAY_METHODS, PLATFORMS, type PayMethod, type Platform } from "@/lib/config";
-import { saveCover, saveProof } from "@/lib/uploads";
+import { deleteCover, saveCover, saveProof } from "@/lib/uploads";
 import { fetchViews, profileHasCode, refreshAutoViews, youtubeOwner } from "@/lib/views";
 import { fetchVideo, resolveVideoUrl } from "@/lib/tiktok";
 import { queryVideos } from "@/lib/tiktok-auth";
@@ -293,6 +293,25 @@ export async function campaignStatusAction(_: FormState, f: FormData): Promise<F
     if (!["active", "paused", "ended"].includes(status)) throw new Error("bad_input");
     db.setCampaignStatus(n(f, "id"), u.role === "admin" ? null : u.id, status);
   });
+}
+
+// Brand changes or removes its campaign's cover after creating it.
+export async function changeCoverAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("brand");
+  const id = n(f, "id");
+  const res = await guard(async () => {
+    const remove = s(f, "remove") === "1";
+    const cover = remove ? null : await saveCover(f.get("cover"));
+    if (!remove && !cover) throw new Error("cover_missing");
+    const old = db.setCampaignCover(id, u.role === "admin" ? null : u.id, cover);
+    if (old !== cover) await deleteCover(old);
+  });
+  if (!res.error) {
+    revalidatePath(`/brand/campaigns/${id}`);
+    revalidatePath(`/campaigns/${id}`);
+    revalidatePath("/campaigns");
+  }
+  return res;
 }
 
 export async function reviewClipAction(_: FormState, f: FormData): Promise<FormState> {

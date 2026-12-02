@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, unlink, writeFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { UPLOAD_DIR } from "./db";
@@ -64,6 +64,12 @@ export async function saveCover(file: FormDataEntryValue | null): Promise<string
   const name = `${randomBytes(12).toString("hex")}.webp`;
   await writeFile(path.join(COVER_DIR, name), buf);
   return name;
+}
+
+/** Delete an uploaded cover file (ignores example covers, which are "/…" public paths, and missing files). */
+export async function deleteCover(name: string | null) {
+  if (!name || !/^[a-f0-9]{24}\.webp$/.test(name)) return;
+  await unlink(path.join(COVER_DIR, name)).catch(() => {});
 }
 
 export const UPLOAD_MIME: Record<string, string> = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" };
