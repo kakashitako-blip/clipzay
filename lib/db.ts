@@ -14,6 +14,7 @@ import {
   VIEW_DROP_SETTLE,
   type PayMethod,
   type Platform,
+  type DepositMethod,
 } from "./config";
 import { RISK_THRESHOLD, scoreRisk, type Snapshot } from "./fraud";
 import { parseCaptionTags } from "./caption-tags";
@@ -91,7 +92,7 @@ export type Deposit = {
   user_id: number;
   campaign_id: number;
   amount: number;
-  method: PayMethod;
+  method: DepositMethod;
   txn_ref: string;
   proof: string | null;
   status: "pending" | "approved" | "rejected";
@@ -329,6 +330,8 @@ function open(): DatabaseSync {
       payload TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+    -- admin-editable settings (payment QR, company details for receipts)
+    CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS idx_clips_campaign ON clips(campaign_id);
     CREATE INDEX IF NOT EXISTS idx_clips_clipper ON clips(clipper_id);
     CREATE INDEX IF NOT EXISTS idx_ledger_user ON ledger(user_id);
@@ -458,6 +461,76 @@ export function createUser(input: {
 export function getUser(id: number): User | undefined {
   return one<User>(`SELECT ${USER_COLS} FROM users WHERE id = ?`, id);
 }
+// ---- settings ----
+export type SettingKey = "mmqr_file" | "mmqr_name" | "company_name" | "company_address" | "company_phone";
+export function getSetting(key: SettingKey): string | null {
+  return one<{ value: string }>("SELECT value FROM settings WHERE key = ?", key)?.value ?? null;
+}
+export function setSetting(key: SettingKey, value: string | null) {
+  if (value === null || value === "") run("DELETE FROM settings WHERE key = ?", key);
+  else run("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", key, value);
+}
+
+// ---- money overview (admin) ----
+/**
+ * Where every kyat sits. Deposited − refunded − paid out = what the ShalClip account should hold, split into:
+ * brand money not spent yet, money owed to clippers (held + available + pending withdrawals), and ShalClip's fee.
+ */
+export function moneyOverview() {
+  const c = one<{ budget: number; fee: number; pool: number; spent: number; refunded: number; unspent: number; refund_due: number }>(
+    `SELECT COALESCE(SUM(budget),0) budget, COALESCE(SUM(fee),0) fee, COALESCE(SUM(pool),0) pool, COALESCE(SUM(spent),0) spent,
+            COALESCE(SUM(refunded),0) refunded, COALESCE(SUM(pool - spent - refunded),0) unspent,
+            COALESCE(SUM(CASE WHEN status = 'ended' THEN pool - spent - refunded ELSE 0 END),0) refund_due
+     FROM campaigns`,
+  )!;
+  const ledger = one<{ b: number; held: number }>(
+    `SELECT COALESCE(SUM(amount),0) b,
+            COALESCE(SUM(CASE WHEN amount > 0 AND available_at > datetime('now') THEN amount ELSE 0 END),0) held FROM ledger`,
+  )!;
+  const w = one<{ pending: number; pending_n: number; paid: number }>(
+    `SELECT COALESCE(SUM(CASE WHEN status='pending' THEN amount END),0) pending, COUNT(CASE WHEN status='pending' THEN 1 END) pending_n,
+            COALESCE(SUM(CASE WHEN status='paid' THEN amount END),0) paid FROM withdrawals`,
+  )!;
+  const pendingDeposits = one<{ n: number; total: number }>(
+    "SELECT COUNT(*) n, COALESCE(SUM(amount),0) total FROM deposits WHERE status = 'pending'",
+  )!;
+  const clipperOwed = ledger.b + w.pending;
+  return {
+    deposited: c.budget,
+    fee: c.fee,
+    spent: c.spent,
+    refunded: c.refunded,
+    paidOut: w.paid,
+    brandUnspent: c.unspent,
+    refundDue: c.refund_due,
+    clipperOwed,
+    clipperHeld: ledger.held,
+    pendingWithdrawals: w.pending,
+    pendingWithdrawalCount: w.pending_n,
+    pendingDeposits,
+    shouldHold: c.budget - c.refunded - w.paid, // = fee + brandUnspent + clipperOwed
+  };
+}
+/** Pending withdrawals with the clipper's details, oldest first — the Friday payout sheet. */
+export function payoutSheet() {
+  return all<{ id: number; created_at: string; username: string; display_name: string; amount: number; method: string; account: string; account_name: string; banned: number }>(
+    `SELECT w.id, w.created_at, u.username, u.display_name, w.amount, w.method, w.account, w.account_name, u.banned
+     FROM withdrawals w JOIN users u ON u.id = w.user_id WHERE w.status = 'pending' ORDER BY w.id`,
+  );
+}
+/** One approved deposit with everything a receipt needs; only for its brand (or an admin: brandId null). */
+export function receiptFor(depositId: number, brandId: number | null) {
+  const r = one<{ id: number; user_id: number; amount: number; method: string; txn_ref: string; status: string; decided_at: string | null; created_at: string;
+                  campaign_id: number; title: string; display_name: string; username: string; phone: string | null }>(
+    `SELECT d.id, d.user_id, d.amount, d.method, d.txn_ref, d.status, d.decided_at, d.created_at, d.campaign_id, c.title,
+            u.display_name, u.username, u.phone
+     FROM deposits d JOIN campaigns c ON c.id = d.campaign_id JOIN users u ON u.id = d.user_id WHERE d.id = ?`,
+    depositId,
+  );
+  if (!r || r.status !== "approved" || (brandId !== null && r.user_id !== brandId)) return null;
+  return r;
+}
+
 // ---- Telegram link ----
 export function tgChatOf(userId: number): string | null {
   return one<{ tg_chat_id: string | null }>("SELECT tg_chat_id FROM users WHERE id = ?", userId)?.tg_chat_id ?? null;
@@ -880,7 +953,7 @@ export function createDeposit(
   userId: number,
   campaignId: number,
   amount: number,
-  method: PayMethod,
+  method: DepositMethod,
   txnRef: string,
   proof: string | null,
 ) {

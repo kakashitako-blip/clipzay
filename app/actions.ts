@@ -7,8 +7,8 @@ import { cookies, headers } from "next/headers";
 import * as db from "@/lib/db";
 import { changePassword, currentUser, requireUser, signIn, signOut, signUp } from "@/lib/session";
 import { errText, getLang } from "@/lib/i18n";
-import { ACTIVE_PLATFORMS, BIO_VERIFY, mmk, normalizeUrl, platformFromUrl, profileUrl, PAY_METHODS, PLATFORMS, type PayMethod, type Platform } from "@/lib/config";
-import { deleteCover, saveCover, saveProof } from "@/lib/uploads";
+import { ACTIVE_PLATFORMS, BIO_VERIFY, DEPOSIT_METHODS, mmk, normalizeUrl, platformFromUrl, profileUrl, PAY_METHODS, PLATFORMS, type DepositMethod, type PayMethod, type Platform } from "@/lib/config";
+import { deleteCover, deleteUpload, saveCover, saveMmqr, saveProof } from "@/lib/uploads";
 import { fetchViews, profileHasCode, refreshAutoViews, youtubeOwner } from "@/lib/views";
 import { fetchVideo, resolveVideoUrl } from "@/lib/tiktok";
 import { queryVideos } from "@/lib/tiktok-auth";
@@ -307,8 +307,8 @@ export async function depositAction(_: FormState, f: FormData): Promise<FormStat
   const u = await requireUser("brand");
   if (await limited(`upload:${u.id}`, 10, 60_000)) return { error: errText("too_many", await getLang()) };
   return guard(async () => {
-    const method = s(f, "method") as PayMethod;
-    if (!PAY_METHODS.includes(method)) throw new Error("bad_input");
+    const method = s(f, "method") as DepositMethod;
+    if (!DEPOSIT_METHODS.includes(method)) throw new Error("bad_input");
     db.checkDeposit(u.id, n(f, "campaign_id"), n(f, "amount"), s(f, "txn_ref"));
     const proof = await saveProof(f.get("proof"));
     db.createDeposit(u.id, n(f, "campaign_id"), n(f, "amount"), method, s(f, "txn_ref"), proof);
@@ -485,6 +485,29 @@ export async function decideAccountAction(_: FormState, f: FormData): Promise<Fo
         ? `✅ <b>@${esc(a.handle)}</b> ကို အတည်ပြုပြီးပါပြီ။ Campaign တွေမှာ ကလစ် စတင်လို့ရပါပြီ။\n${SITE}/campaigns`
         : `❌ <b>@${esc(a.handle)}</b> ကို အတည်မပြုနိုင်ပါ။ Bio code ကို ပြန်စစ်ပါ ဒါမှမဟုတ် TikTok နဲ့ login ဝင်ပါ။\n${SITE}/dashboard/accounts`,
     );
+  return res;
+}
+
+// Payment setup: MMQR image + merchant name, and company details printed on brand receipts.
+export async function savePaymentSettingsAction(_: FormState, f: FormData): Promise<FormState> {
+  await requireAdmin();
+  const res = await guard(async () => {
+    if (s(f, "remove_mmqr") === "1") {
+      await deleteUpload(db.getSetting("mmqr_file"));
+      db.setSetting("mmqr_file", null);
+      return;
+    }
+    const file = await saveMmqr(f.get("mmqr"));
+    if (file) {
+      await deleteUpload(db.getSetting("mmqr_file"));
+      db.setSetting("mmqr_file", file);
+    }
+    db.setSetting("mmqr_name", s(f, "mmqr_name").slice(0, 80));
+    db.setSetting("company_name", s(f, "company_name").slice(0, 120));
+    db.setSetting("company_address", s(f, "company_address").slice(0, 300));
+    db.setSetting("company_phone", s(f, "company_phone").slice(0, 40));
+  });
+  if (!res.error) revalidatePath("/admin/money");
   return res;
 }
 

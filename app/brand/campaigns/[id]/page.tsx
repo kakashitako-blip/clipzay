@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCampaign, listClipsByCampaign, listDeposits, listPendingViewReports } from "@/lib/db";
+import { getCampaign, getSetting, listClipsByCampaign, listDeposits, listPendingViewReports } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
-import { compact, FEE_PCT, MIN_DEPOSIT, mmk, PAY_LABEL, PAY_METHODS, PLATFORM_LABEL, receivingAccounts, mmDate } from "@/lib/config";
+import { compact, FEE_PCT, MIN_DEPOSIT, mmk, PAY_LABEL, PLATFORM_LABEL, receivingAccounts, mmDate, type DepositMethod } from "@/lib/config";
 import { campaignStatusAction, changeCoverAction, depositAction } from "../../../actions";
 import { coverSrc } from "@/lib/caption-tags";
 import { ActionForm, Submit } from "../../../components/client";
@@ -26,6 +26,10 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
   const reports = listPendingViewReports(c.brand_id).filter((r) => r.campaign_id === c.id);
   const deposits = listDeposits({ campaignId: c.id });
   const totalViews = approved.reduce((a, k) => a + k.views, 0);
+  const mmqr = !!getSetting("mmqr_file");
+  const mmqrName = getSetting("mmqr_name");
+  const accounts = receivingAccounts();
+  const payMethods: DepositMethod[] = [...(mmqr ? (["mmqr"] as const) : []), ...accounts.map((a) => a.method)];
 
   return (
     <div className="space-y-6">
@@ -179,16 +183,40 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
           {c.status !== "ended" && (
             <section className="card space-y-4 p-5">
               <h2 className="font-bold"><IconLabel name="card">{t("fund")}</IconLabel></h2>
-              <p className="text-xs text-muted">{t("fund_help")}</p>
-              <ul className="space-y-2">
-                {receivingAccounts().map((a) => (
-                  <li key={a.method} className="rounded-lg bg-panel-2 p-3 text-sm">
-                    <div className="text-xs text-muted">{PAY_LABEL[a.method]}</div>
-                    <div className="font-mono">{a.number}</div>
-                    <div className="text-xs">{a.name}</div>
-                  </li>
-                ))}
-              </ul>
+              {!mmqr && accounts.length === 0 ? (
+                <p className="rounded-xl bg-panel-2 p-4 text-sm text-muted">{t("pay_soon")}</p>
+              ) : (
+                <>
+                  {mmqr ? (
+                    <div className="space-y-3">
+                      <div className="mx-auto w-full max-w-[15rem] rounded-2xl border border-line bg-white p-3">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/api/mmqr" alt="ShalClip MMQR" className="w-full" />
+                        {mmqrName && <div className="mt-2 text-center text-xs font-semibold">{mmqrName}</div>}
+                      </div>
+                      <ol className="space-y-1.5 text-xs leading-relaxed text-fg/80">
+                        <li>1. {t("mmqr_s1")}</li>
+                        <li>2. {t("mmqr_s2")}</li>
+                        <li>
+                          3. {t("mmqr_s3")} <span className="rounded bg-panel-2 px-1.5 py-0.5 font-mono font-semibold text-fg">ShalClip C{c.id}</span>
+                        </li>
+                        <li>4. {t("mmqr_s4")}</li>
+                      </ol>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-muted">{t("fund_help")}</p>
+                  )}
+                  {accounts.length > 0 && (
+                    <ul className="space-y-2">
+                      {accounts.map((a) => (
+                        <li key={a.method} className="rounded-lg bg-panel-2 p-3 text-sm">
+                          <div className="text-xs text-muted">{PAY_LABEL[a.method]}</div>
+                          <div className="font-mono">{a.number}</div>
+                          <div className="text-xs">{a.name}</div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
               <ActionForm action={depositAction} reset className="space-y-3">
                 <input type="hidden" name="campaign_id" value={c.id} />
                 <div className="grid grid-cols-2 gap-2">
@@ -199,7 +227,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
                   <div>
                     <label className="label">{t("payout_method")}</label>
                     <select name="method" className="input">
-                      {PAY_METHODS.map((m) => (
+                      {payMethods.map((m) => (
                         <option key={m} value={m}>
                           {PAY_LABEL[m]}
                         </option>
@@ -220,6 +248,8 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
                 </p>
                 <Submit className="w-full">{t("fund")}</Submit>
               </ActionForm>
+                </>
+              )}
             </section>
           )}
           <section className="card p-5">
@@ -236,7 +266,14 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
                         {PAY_LABEL[d.method]} · #{d.txn_ref} · {mmDate(d.created_at)}
                       </div>
                     </div>
-                    <Status s={d.status} t={t} />
+                    <div className="flex shrink-0 items-center gap-2">
+                      {d.status === "approved" && (
+                        <Link href={`/brand/receipts/${d.id}`} className="text-xs text-lime hover:underline">
+                          {t("receipt")}
+                        </Link>
+                      )}
+                      <Status s={d.status} t={t} />
+                    </div>
                   </li>
                 ))}
               </ul>

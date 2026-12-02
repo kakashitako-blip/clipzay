@@ -72,4 +72,27 @@ export async function deleteCover(name: string | null) {
   await unlink(path.join(COVER_DIR, name)).catch(() => {});
 }
 
+// Payment QR (MMQR) uploaded by an admin: re-encoded as lossless PNG (a QR must stay crisp), max 1000 px.
+export async function saveMmqr(file: FormDataEntryValue | null): Promise<string | null> {
+  if (!file || typeof file === "string" || file.size === 0) return null;
+  if (!TYPES[file.type]) throw new Error("cover_type");
+  if (file.size > MAX) throw new Error("cover_size");
+  const sharp = (await import("sharp")).default;
+  const buf = await sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 40_000_000 })
+    .rotate()
+    .resize(1000, 1000, { fit: "inside", withoutEnlargement: true })
+    .png()
+    .toBuffer()
+    .catch(() => {
+      throw new Error("cover_type");
+    });
+  const name = `mmqr-${randomBytes(8).toString("hex")}.png`;
+  await writeFile(path.join(UPLOAD_DIR, name), buf);
+  return name;
+}
+export async function deleteUpload(name: string | null) {
+  if (!name || !/^mmqr-[a-f0-9]{16}\.png$/.test(name)) return;
+  await unlink(path.join(UPLOAD_DIR, name)).catch(() => {});
+}
+
 export const UPLOAD_MIME: Record<string, string> = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" };

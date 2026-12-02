@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   expireCampaigns,
@@ -59,6 +60,9 @@ export default async function Admin() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-black">{t("admin")}</h1>
+        <Link href="/admin/money" className="btn btn-primary ml-auto mr-2 py-2 text-sm">
+          {t("mo_title")} →
+        </Link>
         <ActionForm action={refreshViewsAction} className="text-right">
           <Submit variant="ghost">↻ {t("refresh_views")}</Submit>
         </ActionForm>

@@ -354,3 +354,12 @@ export function AccountMenu({
     </div>
   );
 }
+
+/** Opens the browser's print dialog (receipts: "Save as PDF"). */
+export function PrintButton({ label }: { label: string }) {
+  return (
+    <button type="button" onClick={() => window.print()} className="btn btn-primary">
+      {label}
+    </button>
+  );
+}

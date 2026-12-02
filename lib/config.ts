@@ -29,7 +29,12 @@ export const PLATFORM_LABEL: Record<Platform, string> = {
 export const PAY_METHODS = ["kbzpay", "wavepay", "ayapay", "cbpay", "bank"] as const;
 export type PayMethod = (typeof PAY_METHODS)[number];
 
-export const PAY_LABEL: Record<PayMethod, string> = {
+// Ways a brand can pay ShalClip. MMQR (national QR, any bank/wallet app) is the main one once its QR is uploaded.
+export const DEPOSIT_METHODS = ["mmqr", ...PAY_METHODS] as const;
+export type DepositMethod = (typeof DEPOSIT_METHODS)[number];
+
+export const PAY_LABEL: Record<DepositMethod, string> = {
+  mmqr: "MMQR",
   kbzpay: "KBZPay",
   wavepay: "WavePay",
   ayapay: "AYA Pay",
@@ -46,9 +51,7 @@ export function receivingAccounts(): { method: PayMethod; number: string; name: 
     const [number, name = ""] = raw.split("|");
     out.push({ method: m, number: number.trim(), name: name.trim() });
   }
-  if (out.length === 0)
-    out.push({ method: "kbzpay", number: "09 000 000 000 (set PAY_KBZPAY)", name: "ShalClip" });
-  return out;
+  return out; // empty = nothing configured: the fund box says payments are coming soon (never a fake number)
 }
 
 /**
