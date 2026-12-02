@@ -22,6 +22,7 @@ import { Budget, Empty, ExtLink, Stat, Status, TagWarning } from "../components/
 import { ClipReviewList, FlaggedList, ViewReportList } from "../components/review";
 import { AppealBox } from "../components/appeal";
 import { Icon, IconLabel } from "../components/icons";
+import { TelegramCard } from "../components/telegram";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,7 @@ export default async function Dashboard() {
             + {t("new_campaign")}
           </Link>
         </div>
+        <TelegramCard userId={user.id} role="brand" t={t} nudge />
         {campaigns.length === 0 ? (
           <Empty>{t("nothing_here")}</Empty>
         ) : (
@@ -103,6 +105,8 @@ export default async function Dashboard() {
         <Stat label={t("views")} value={compact(totalViews)} />
         <Stat label={t("earned")} value={mmk(totalEarned, t("ks"))} />
       </div>
+
+      <TelegramCard userId={user.id} role="clipper" t={t} nudge />
 
       {user.banned === 1 && (
         <div className="rounded-2xl border border-rose/40 bg-rose/5 px-4 py-3 text-sm font-medium text-rose"><IconLabel name="ban">{t("banned_banner")}</IconLabel></div>

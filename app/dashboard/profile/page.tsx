@@ -8,6 +8,7 @@ import { changePasswordAction, updateProfileAction } from "../../actions";
 import { ActionForm, Submit } from "../../components/client";
 import { Status } from "../../components/ui";
 import { IconLabel } from "../../components/icons";
+import { TelegramCard } from "../../components/telegram";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +47,8 @@ export default async function Profile() {
           <div className="mt-0.5 font-mono text-white/80">{mmDate(user.created_at)}</div>
         </div>
       </section>
+
+      <TelegramCard userId={user.id} role={user.role} t={t} />
 
       {isClipper && (
         <section className="card p-5">

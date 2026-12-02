@@ -1,18 +1,20 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import * as db from "@/lib/db";
 import { changePassword, currentUser, requireUser, signIn, signOut, signUp } from "@/lib/session";
 import { errText, getLang } from "@/lib/i18n";
-import { ACTIVE_PLATFORMS, BIO_VERIFY, normalizeUrl, platformFromUrl, profileUrl, PAY_METHODS, PLATFORMS, type PayMethod, type Platform } from "@/lib/config";
+import { ACTIVE_PLATFORMS, BIO_VERIFY, mmk, normalizeUrl, platformFromUrl, profileUrl, PAY_METHODS, PLATFORMS, type PayMethod, type Platform } from "@/lib/config";
 import { deleteCover, saveCover, saveProof } from "@/lib/uploads";
 import { fetchViews, profileHasCode, refreshAutoViews, youtubeOwner } from "@/lib/views";
 import { fetchVideo, resolveVideoUrl } from "@/lib/tiktok";
 import { queryVideos } from "@/lib/tiktok-auth";
 import { accessTokenFor } from "@/lib/tiktok-session";
 import { finishPendingTikTok } from "@/lib/tiktok-link";
+import { esc, notify, notifyAdmins, notifyBrandNewClip, sendBudgetAlerts, SITE, tgBotLink, tgEnabled } from "@/lib/telegram";
 
 export type FormState = { error?: string; ok?: string };
 
@@ -130,7 +132,7 @@ export async function removeAccountAction(_: FormState, f: FormData): Promise<Fo
 export async function submitClipAction(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser("clipper");
   if (await limited(`clip:${u.id}`, 20, 60_000)) return { error: errText("too_many", await getLang()) };
-  return guard(async () => {
+  const res = await guard(async () => {
     const raw = s(f, "url");
     const platform = platformFromUrl(raw);
     if (!platform || !ACTIVE_PLATFORMS.includes(platform)) throw new Error("bad_link");
@@ -196,6 +198,11 @@ export async function submitClipAction(_: FormState, f: FormData): Promise<FormS
       if (v && v !== "missing") db.setVerifiedViews(clip.id, v.views, v);
     }
   });
+  if (!res.error) {
+    const c = db.getCampaign(n(f, "campaign_id"));
+    if (c) notifyBrandNewClip(c.brand_id, c.id, c.title);
+  }
+  return res;
 }
 
 export async function reportViewsAction(_: FormState, f: FormData): Promise<FormState> {
@@ -208,6 +215,26 @@ export async function reportViewsAction(_: FormState, f: FormData): Promise<Form
     if (!proof) throw new Error("need_proof");
     db.createViewReport(u.id, n(f, "clip_id"), n(f, "views"), n(f, "likes"), n(f, "comments"), proof);
   });
+}
+
+// ---------- Telegram alerts ----------
+/** Clip + its campaign, for alert texts. */
+function clipInfo(id: number) {
+  const k = db.getClip(id);
+  return k ? { k, title: esc(k.campaign_title ?? ""), brandId: db.getCampaign(k.campaign_id)?.brand_id } : null;
+}
+export async function connectTelegramAction(): Promise<FormState> {
+  const u = await requireUser();
+  if (!tgEnabled()) return { error: errText("tg_off", await getLang()) };
+  const code = randomBytes(12).toString("hex");
+  db.setTgCode(u.id, code);
+  redirect(tgBotLink(code)); // opens the bot; its "Start" button sends /start <code> to our webhook
+}
+export async function disconnectTelegramAction(): Promise<FormState> {
+  const u = await requireUser();
+  db.unlinkTg(u.id);
+  revalidatePath("/dashboard/profile");
+  return {};
 }
 
 // ---------- clipper: wallet ----------
@@ -242,7 +269,9 @@ export async function changePasswordAction(_: FormState, f: FormData): Promise<F
 
 export async function withdrawAction(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser("clipper");
-  return guard(() => db.requestWithdrawal(u.id, n(f, "amount")));
+  const res = await guard(() => db.requestWithdrawal(u.id, n(f, "amount")));
+  if (!res.error) notifyAdmins(`🏧 ငွေထုတ်ရန် တောင်းဆိုမှု: <b>${mmk(n(f, "amount"), "ကျပ်")}</b> — ${esc(u.display_name)}\n${SITE}/admin`);
+  return res;
 }
 
 // ---------- brand ----------
@@ -283,6 +312,7 @@ export async function depositAction(_: FormState, f: FormData): Promise<FormStat
     db.checkDeposit(u.id, n(f, "campaign_id"), n(f, "amount"), s(f, "txn_ref"));
     const proof = await saveProof(f.get("proof"));
     db.createDeposit(u.id, n(f, "campaign_id"), n(f, "amount"), method, s(f, "txn_ref"), proof);
+    notifyAdmins(`💰 ငွေဖြည့်မှု အသစ်: <b>${mmk(n(f, "amount"), "ကျပ်")}</b> (${method}) — ${esc(db.getCampaign(n(f, "campaign_id"))?.title ?? "")}\n${SITE}/admin`);
   });
 }
 
@@ -316,7 +346,19 @@ export async function changeCoverAction(_: FormState, f: FormData): Promise<Form
 
 export async function reviewClipAction(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser("brand");
-  return guard(() => db.reviewClip(n(f, "id"), u, s(f, "decision") === "approve", s(f, "reason")));
+  const approve = s(f, "decision") === "approve";
+  const res = await guard(() => db.reviewClip(n(f, "id"), u, approve, s(f, "reason")));
+  const ci = res.error ? null : clipInfo(n(f, "id"));
+  if (ci) {
+    notify(
+      ci.k.clipper_id,
+      approve
+        ? `✅ ကလစ် approve ဖြစ်ပါပြီ — <b>${ci.title}</b>\nView တက်လာတာနဲ့အမျှ ငွေဝင်ပါမယ်။\n${SITE}/dashboard`
+        : `❌ ကလစ် ပယ်ချခံရပါတယ် — <b>${ci.title}</b>${s(f, "reason") ? `\nအကြောင်းပြချက်: ${esc(s(f, "reason"))}` : ""}\nမမှန်ဘူးထင်ရင် dashboard ကနေ appeal လုပ်လို့ရပါတယ်။\n${SITE}/dashboard`,
+    );
+    sendBudgetAlerts();
+  }
+  return res;
 }
 
 export async function clearFlagAction(_: FormState, f: FormData): Promise<FormState> {
@@ -331,7 +373,10 @@ export async function markFraudAction(_: FormState, f: FormData): Promise<FormSt
 
 export async function requestProofAction(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser("brand");
-  return guard(() => db.requestProof(n(f, "id"), u, s(f, "message")));
+  const res = await guard(() => db.requestProof(n(f, "id"), u, s(f, "message")));
+  const ci = res.error ? null : clipInfo(n(f, "id"));
+  if (ci) notify(ci.k.clipper_id, `📎 <b>${ci.title}</b> အတွက် brand က proof တောင်းထားပါတယ်:\n${esc(s(f, "message"))}\n${SITE}/dashboard`);
+  return res;
 }
 
 export async function submitProofAction(_: FormState, f: FormData): Promise<FormState> {
@@ -345,22 +390,50 @@ export async function submitProofAction(_: FormState, f: FormData): Promise<Form
       if (name) files.push(name);
     }
     db.submitProof(u.id, n(f, "clip_id"), files, s(f, "note"));
+    const ci = clipInfo(n(f, "clip_id"));
+    if (ci?.brandId) notify(ci.brandId, `📎 Clipper က proof ပို့လိုက်ပါပြီ — <b>${ci.title}</b>\n${SITE}/brand/campaigns/${ci.k.campaign_id}`);
   });
 }
 
 export async function appealAction(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser("clipper");
-  return guard(() => db.submitAppeal(u.id, n(f, "clip_id"), s(f, "text")));
+  const res = await guard(() => db.submitAppeal(u.id, n(f, "clip_id"), s(f, "text")));
+  const ci = res.error ? null : clipInfo(n(f, "clip_id"));
+  if (ci) notifyAdmins(`⚖️ Appeal အသစ် — <b>${ci.title}</b> (${esc(u.display_name)})\n${SITE}/admin`);
+  return res;
 }
 
 export async function decideAppealAction(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser("admin");
-  return guard(() => db.decideAppeal(n(f, "id"), u, s(f, "decision") === "overturn", s(f, "note")));
+  const overturn = s(f, "decision") === "overturn";
+  const res = await guard(() => db.decideAppeal(n(f, "id"), u, overturn, s(f, "note")));
+  const ci = res.error ? null : clipInfo(n(f, "id"));
+  if (ci)
+    notify(
+      ci.k.clipper_id,
+      overturn
+        ? `✅ Appeal အောင်ပါတယ် — <b>${ci.title}</b> ကလစ်ကို ပြန် approve လုပ်ပေးပါပြီ။\n${SITE}/dashboard`
+        : `⚖️ Appeal ပယ်ချခံရပါတယ် — <b>${ci.title}</b>${s(f, "note") ? `\n${esc(s(f, "note"))}` : ""}\n${SITE}/dashboard`,
+    );
+  if (ci) sendBudgetAlerts();
+  return res;
 }
 
 export async function decideViewReportAction(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser("brand");
-  return guard(() => db.decideViewReport(n(f, "id"), u, s(f, "decision") === "accept", n(f, "views") || undefined));
+  const accept = s(f, "decision") === "accept";
+  const before = db.getViewReportRow(n(f, "id"));
+  const res = await guard(() => db.decideViewReport(n(f, "id"), u, accept, n(f, "views") || undefined));
+  if (!res.error && before) {
+    notify(
+      before.clipper_id,
+      accept
+        ? `✅ View screenshot ကို လက်ခံပြီးပါပြီ — ${(n(f, "views") || before.views).toLocaleString()} views\n${SITE}/dashboard`
+        : `❌ View screenshot ကို လက်မခံပါ။ မှန်ကန်တဲ့ analytics screenshot နဲ့ ထပ်တင်ပါ။\n${SITE}/dashboard`,
+    );
+    sendBudgetAlerts();
+  }
+  return res;
 }
 
 // ---------- admin ----------
@@ -372,17 +445,47 @@ async function requireAdmin() {
 
 export async function decideDepositAction(_: FormState, f: FormData): Promise<FormState> {
   await requireAdmin();
-  return guard(() => db.decideDeposit(n(f, "id"), s(f, "decision") === "approve", s(f, "note")));
+  const approve = s(f, "decision") === "approve";
+  const d = db.getDepositRow(n(f, "id"));
+  const res = await guard(() => db.decideDeposit(n(f, "id"), approve, s(f, "note")));
+  if (!res.error && d)
+    notify(
+      d.user_id,
+      approve
+        ? `✅ ငွေဖြည့်မှု <b>${mmk(d.amount, "ကျပ်")}</b> ကို အတည်ပြုပြီးပါပြီ — <b>${esc(d.title)}</b> run နေပါပြီ။\n${SITE}/brand/campaigns/${d.campaign_id}`
+        : `❌ ငွေဖြည့်မှု <b>${mmk(d.amount, "ကျပ်")}</b> ကို အတည်မပြုနိုင်ပါ${s(f, "note") ? `: ${esc(s(f, "note"))}` : ""}\n${SITE}/brand/campaigns/${d.campaign_id}`,
+    );
+  return res;
 }
 
 export async function decideWithdrawalAction(_: FormState, f: FormData): Promise<FormState> {
   await requireAdmin();
-  return guard(() => db.decideWithdrawal(n(f, "id"), s(f, "decision") === "paid", s(f, "txn_ref"), s(f, "note")));
+  const paid = s(f, "decision") === "paid";
+  const w = db.getWithdrawalRow(n(f, "id"));
+  const res = await guard(() => db.decideWithdrawal(n(f, "id"), paid, s(f, "txn_ref"), s(f, "note")));
+  if (!res.error && w)
+    notify(
+      w.user_id,
+      paid
+        ? `💸 <b>${mmk(w.amount, "ကျပ်")}</b> ကို လွှဲပေးပြီးပါပြီ${s(f, "txn_ref") ? ` (Ref: ${esc(s(f, "txn_ref"))})` : ""}။\n${SITE}/dashboard/wallet`
+        : `❌ ငွေထုတ်မှု <b>${mmk(w.amount, "ကျပ်")}</b> မအောင်မြင်ပါ${s(f, "note") ? `: ${esc(s(f, "note"))}` : ""}\n${SITE}/dashboard/wallet`,
+    );
+  return res;
 }
 
 export async function decideAccountAction(_: FormState, f: FormData): Promise<FormState> {
   await requireAdmin();
-  return guard(() => db.setSocialStatus(n(f, "id"), s(f, "decision") === "verify" ? "verified" : "rejected", "admin"));
+  const verify = s(f, "decision") === "verify";
+  const a = db.getSocialAccount(n(f, "id"));
+  const res = await guard(() => db.setSocialStatus(n(f, "id"), verify ? "verified" : "rejected", "admin"));
+  if (!res.error && a)
+    notify(
+      a.user_id,
+      verify
+        ? `✅ <b>@${esc(a.handle)}</b> ကို အတည်ပြုပြီးပါပြီ။ Campaign တွေမှာ ကလစ် စတင်လို့ရပါပြီ။\n${SITE}/campaigns`
+        : `❌ <b>@${esc(a.handle)}</b> ကို အတည်မပြုနိုင်ပါ။ Bio code ကို ပြန်စစ်ပါ ဒါမှမဟုတ် TikTok နဲ့ login ဝင်ပါ။\n${SITE}/dashboard/accounts`,
+    );
+  return res;
 }
 
 export async function refundAction(_: FormState, f: FormData): Promise<FormState> {

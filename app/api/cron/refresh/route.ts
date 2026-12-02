@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { expireCampaigns } from "@/lib/db";
 import { refreshAutoViews } from "@/lib/views";
+import { sendBudgetAlerts } from "@/lib/telegram";
 
 // constant-time compare (hash both sides so lengths always match)
 const same = (a: string, b: string) =>
@@ -14,5 +15,6 @@ export async function GET(req: Request) {
     return new Response("Unauthorized", { status: 401 });
   expireCampaigns();
   const r = await refreshAutoViews();
+  sendBudgetAlerts(); // views credited this run may have pushed a campaign's budget low
   return Response.json(r);
 }

@@ -380,7 +380,12 @@ function open(): DatabaseSync {
   addCol("campaigns", "extra_sources", "TEXT NOT NULL DEFAULT ''"); // more links after source_url, one per line
   addCol("campaigns", "caption_tags", "TEXT NOT NULL DEFAULT ''"); // @tags / #hashtags clippers must put in the caption
   addCol("clips", "caption", "TEXT");
-  addCol("campaigns", "cover", "TEXT"); // uploads/covers file name, or a /public path for the example campaigns // the video's caption when submitted (TikTok API / page)
+  addCol("campaigns", "cover", "TEXT");
+  // Telegram alerts (2026-12-02): each user links their own chat with a one-time /start code
+  addCol("users", "tg_chat_id", "TEXT");
+  addCol("users", "tg_code", "TEXT");
+  addCol("users", "tg_code_at", "TEXT");
+  addCol("campaigns", "budget_alert", "INTEGER NOT NULL DEFAULT 0"); // 0 none · 1 "running low" sent · 2 "used up" sent // uploads/covers file name, or a /public path for the example campaigns // the video's caption when submitted (TikTok API / page)
   addCol("social_accounts", "refresh_expires_at", "TEXT");
   // TikTok's numeric user id, pinned at bio verification / first clip. Survives handle renames, so a
   // renamed-away handle can't be used to pass off the new owner's videos as ours.
@@ -453,6 +458,72 @@ export function createUser(input: {
 export function getUser(id: number): User | undefined {
   return one<User>(`SELECT ${USER_COLS} FROM users WHERE id = ?`, id);
 }
+// ---- Telegram link ----
+export function tgChatOf(userId: number): string | null {
+  return one<{ tg_chat_id: string | null }>("SELECT tg_chat_id FROM users WHERE id = ?", userId)?.tg_chat_id ?? null;
+}
+export function setTgCode(userId: number, code: string) {
+  run("UPDATE users SET tg_code = ?, tg_code_at = datetime('now') WHERE id = ?", code, userId);
+}
+/** /start <code> from Telegram: link that chat to the user who made the code (codes live 30 min, single use). */
+export function linkTgByCode(code: string, chatId: string): { id: number; display_name: string } | null {
+  const u = one<{ id: number; display_name: string }>(
+    "SELECT id, display_name FROM users WHERE tg_code = ? AND tg_code_at >= datetime('now', '-30 minutes')",
+    code,
+  );
+  if (!u) return null;
+  run("UPDATE users SET tg_chat_id = ?, tg_code = NULL, tg_code_at = NULL WHERE id = ?", chatId, u.id);
+  return u;
+}
+export function unlinkTg(userId: number) {
+  run("UPDATE users SET tg_chat_id = NULL WHERE id = ?", userId);
+}
+/** The bot was blocked or the chat is gone: forget it everywhere. */
+export function unlinkTgChat(chatId: string) {
+  run("UPDATE users SET tg_chat_id = NULL WHERE tg_chat_id = ?", chatId);
+}
+export function tgAdminChats(usernames: string[]): string[] {
+  if (!usernames.length) return [];
+  return all<{ tg_chat_id: string; username: string }>("SELECT tg_chat_id, username FROM users WHERE role = 'admin' AND tg_chat_id IS NOT NULL")
+    .filter((r) => usernames.includes(r.username.toLowerCase()))
+    .map((r) => r.tg_chat_id);
+}
+/** Campaigns whose budget just crossed a line, marked so each alert goes out once (a new deposit resets it). */
+export function takeBudgetAlerts(): { id: number; brand_id: number; title: string; kind: "low" | "out"; left: number }[] {
+  const out: { id: number; brand_id: number; title: string; kind: "low" | "out"; left: number }[] = [];
+  for (const c of all<{ id: number; brand_id: number; title: string; status: string; pool: number; spent: number; budget_alert: number }>(
+    "SELECT id, brand_id, title, status, pool, spent, budget_alert FROM campaigns WHERE pool > 0 AND budget_alert < 2 AND status IN ('active','ended')",
+  )) {
+    const left = c.pool - c.spent;
+    if (c.status === "ended" && c.spent > 0 && left < c.pool * 0.2) {
+      run("UPDATE campaigns SET budget_alert = 2 WHERE id = ?", c.id);
+      out.push({ id: c.id, brand_id: c.brand_id, title: c.title, kind: "out", left });
+    } else if (c.status === "active" && c.budget_alert < 1 && left <= c.pool * 0.2) {
+      run("UPDATE campaigns SET budget_alert = 1 WHERE id = ?", c.id);
+      out.push({ id: c.id, brand_id: c.brand_id, title: c.title, kind: "low", left });
+    }
+  }
+  return out;
+}
+export function getDepositRow(id: number) {
+  return one<{ id: number; user_id: number; campaign_id: number; amount: number; status: string; title: string }>(
+    "SELECT d.id, d.user_id, d.campaign_id, d.amount, d.status, c.title FROM deposits d JOIN campaigns c ON c.id = d.campaign_id WHERE d.id = ?",
+    id,
+  );
+}
+export function getWithdrawalRow(id: number) {
+  return one<{ id: number; user_id: number; amount: number; status: string; admin_note: string | null }>(
+    "SELECT id, user_id, amount, status, admin_note FROM withdrawals WHERE id = ?",
+    id,
+  );
+}
+export function getViewReportRow(id: number) {
+  return one<{ id: number; clipper_id: number; clip_id: number; status: string; views: number }>(
+    "SELECT r.id, k.clipper_id, r.clip_id, r.status, r.views FROM view_reports r JOIN clips k ON k.id = r.clip_id WHERE r.id = ?",
+    id,
+  );
+}
+
 export function getAuthByUsername(username: string) {
   return one<{ id: number; password_hash: string }>(
     "SELECT id, password_hash FROM users WHERE username = ?",
@@ -861,7 +932,7 @@ export function decideDeposit(id: number, approve: boolean, note: string) {
     const fee = Math.round((d.amount * FEE_PCT) / 100);
     run(
       `UPDATE campaigns SET budget = budget + ?, fee = fee + ?, pool = pool + ?,
-       status = CASE WHEN status = 'draft' THEN 'active' ELSE status END WHERE id = ?`,
+       status = CASE WHEN status = 'draft' THEN 'active' ELSE status END, budget_alert = 0 WHERE id = ?`,
       d.amount,
       fee,
       d.amount - fee,
