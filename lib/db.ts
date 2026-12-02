@@ -71,6 +71,7 @@ export type Campaign = {
   content_mode: ContentMode;
   extra_sources: string; // more links after source_url, one per line
   caption_tags: string; // space-separated @tags / #hashtags required in the caption
+  cover: string | null; // uploads/covers file name, or a "/…" public path (examples)
   platforms: string; // csv of Platform
   rate_per_1k: number;
   max_per_clip: number;
@@ -378,7 +379,8 @@ function open(): DatabaseSync {
   addCol("campaigns", "content_mode", "TEXT NOT NULL DEFAULT 'any'");
   addCol("campaigns", "extra_sources", "TEXT NOT NULL DEFAULT ''"); // more links after source_url, one per line
   addCol("campaigns", "caption_tags", "TEXT NOT NULL DEFAULT ''"); // @tags / #hashtags clippers must put in the caption
-  addCol("clips", "caption", "TEXT"); // the video's caption when submitted (TikTok API / page)
+  addCol("clips", "caption", "TEXT");
+  addCol("campaigns", "cover", "TEXT"); // uploads/covers file name, or a /public path for the example campaigns // the video's caption when submitted (TikTok API / page)
   addCol("social_accounts", "refresh_expires_at", "TEXT");
   // TikTok's numeric user id, pinned at bio verification / first clip. Survives handle renames, so a
   // renamed-away handle can't be used to pass off the new owner's videos as ours.
@@ -712,6 +714,7 @@ export function createCampaign(
     extraSources?: string[];
     contentMode?: ContentMode;
     captionTags?: string;
+    cover?: string | null;
     platforms: Platform[];
     ratePer1k: number;
     maxPerClip: number;
@@ -731,8 +734,8 @@ export function createCampaign(
   if (!Number.isInteger(c.maxPerClip) || c.maxPerClip < c.ratePer1k) fail("bad_cap");
   if (!Number.isInteger(c.minViews) || c.minViews < 0) fail("bad_min_views");
   const r = run(
-    `INSERT INTO campaigns (brand_id, title, description, rules, source_url, extra_sources, content_mode, caption_tags, platforms, rate_per_1k, max_per_clip, min_views, ends_at)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    `INSERT INTO campaigns (brand_id, title, description, rules, source_url, extra_sources, content_mode, caption_tags, cover, platforms, rate_per_1k, max_per_clip, min_views, ends_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     brandId,
     c.title,
     c.description,
@@ -741,6 +744,7 @@ export function createCampaign(
     extra.join("\n"),
     mode,
     tags,
+    c.cover ?? null,
     c.platforms.join(","),
     c.ratePer1k,
     c.maxPerClip,
@@ -752,6 +756,10 @@ export function createCampaign(
 
 const CAMPAIGN_SELECT = `SELECT c.*, u.display_name AS brand_name FROM campaigns c JOIN users u ON u.id = c.brand_id`;
 
+/** True when this cover file belongs to a campaign (covers are public, but only real ones are served). */
+export function isCampaignCover(name: string): boolean {
+  return !!one("SELECT 1 FROM campaigns WHERE cover = ?", name);
+}
 export function getCampaign(id: number): Campaign | undefined {
   return one(`${CAMPAIGN_SELECT} WHERE c.id = ?`, id);
 }

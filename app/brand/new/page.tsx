@@ -51,6 +51,16 @@ export default async function NewCampaign() {
           <p className="mt-1.5 text-xs text-muted">{t("source_links_h")}</p>
         </div>
         <div>
+          <label className="label">{t("cover")}</label>
+          <input
+            name="cover"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-panel-2 file:px-4 file:py-2 file:text-fg"
+          />
+          <p className="mt-1.5 text-xs text-muted">{t("cover_h")}</p>
+        </div>
+        <div>
           <label className="label">{t("caption_tags")}</label>
           <input name="caption_tags" maxLength={200} placeholder="@yourname #yourhashtag" autoCapitalize="none" spellCheck={false} className="input font-mono" />
           <p className="mt-1.5 text-xs text-muted">{t("caption_tags_h")}</p>

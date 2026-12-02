@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { UPLOAD_DIR } from "./db";
@@ -40,6 +40,29 @@ export async function saveProof(file: FormDataEntryValue | null): Promise<string
   });
   const name = `${randomBytes(12).toString("hex")}.${ext}`;
   await writeFile(path.join(UPLOAD_DIR, name), buf);
+  return name;
+}
+
+// Campaign cover (public): validated like a proof, then cropped to 2:1 and stored as 1200×600 WebP in uploads/covers.
+export const COVER_DIR = path.join(UPLOAD_DIR, "covers");
+export async function saveCover(file: FormDataEntryValue | null): Promise<string | null> {
+  if (!file || typeof file === "string" || file.size === 0) return null;
+  const ext = TYPES[file.type];
+  if (!ext) throw new Error("cover_type");
+  if (file.size > MAX) throw new Error("cover_size");
+  const raw = Buffer.from(await file.arrayBuffer());
+  const sharp = (await import("sharp")).default;
+  const buf = await sharp(raw, { limitInputPixels: 40_000_000 })
+    .rotate()
+    .resize(1200, 600, { fit: "cover", position: "attention" })
+    .webp({ quality: 82 })
+    .toBuffer()
+    .catch(() => {
+      throw new Error("cover_type"); // not a decodable image
+    });
+  await mkdir(COVER_DIR, { recursive: true });
+  const name = `${randomBytes(12).toString("hex")}.webp`;
+  await writeFile(path.join(COVER_DIR, name), buf);
   return name;
 }
 

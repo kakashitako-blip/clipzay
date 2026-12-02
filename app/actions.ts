@@ -7,7 +7,7 @@ import * as db from "@/lib/db";
 import { changePassword, currentUser, requireUser, signIn, signOut, signUp } from "@/lib/session";
 import { errText, getLang } from "@/lib/i18n";
 import { ACTIVE_PLATFORMS, BIO_VERIFY, normalizeUrl, platformFromUrl, profileUrl, PAY_METHODS, PLATFORMS, type PayMethod, type Platform } from "@/lib/config";
-import { saveProof } from "@/lib/uploads";
+import { saveCover, saveProof } from "@/lib/uploads";
 import { fetchViews, profileHasCode, refreshAutoViews, youtubeOwner } from "@/lib/views";
 import { fetchVideo, resolveVideoUrl } from "@/lib/tiktok";
 import { queryVideos } from "@/lib/tiktok-auth";
@@ -249,10 +249,12 @@ export async function withdrawAction(_: FormState, f: FormData): Promise<FormSta
 export async function createCampaignAction(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser("brand");
   let id = 0;
-  const res = await guard(() => {
+  const res = await guard(async () => {
     const platforms = ACTIVE_PLATFORMS.filter((p) => f.get(`p_${p}`) === "on");
     const ends = s(f, "ends_at");
+    const cover = await saveCover(f.get("cover"));
     id = db.createCampaign(u.id, {
+      cover,
       title: s(f, "title"),
       description: s(f, "description"),
       rules: s(f, "rules"),

@@ -20,3 +20,9 @@ export function missingCaptionTags(tagsCsv: string, caption: string | null | und
   const cap = caption.toLowerCase();
   return tags.filter((t) => !cap.includes(t.toLowerCase()));
 }
+
+/** <img> src for a campaign cover: example covers are public paths, uploaded ones go through /api/covers. */
+export function coverSrc(cover: string | null | undefined): string | null {
+  if (!cover) return null;
+  return cover.startsWith("/") ? cover : `/api/covers/${cover}`;
+}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ACTIVE_PLATFORMS, compact, DEMO_MODE, mmk, PLATFORM_LABEL, type Platform } from "@/lib/config";
 import type { Campaign, Clip } from "@/lib/db";
-import { missingCaptionTags } from "@/lib/caption-tags";
+import { coverSrc, missingCaptionTags } from "@/lib/caption-tags";
 import type { Key } from "@/lib/i18n";
 
 type T = (k: Key) => string;
@@ -82,8 +82,15 @@ export function Budget({ c, t }: { c: Campaign; t: T }) {
 
 export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
   const sample = c.id < 0; // launch-preview example (lib/campaign-sample.ts): labelled; its detail page is viewable but not joinable
+  const cover = coverSrc(c.cover);
   const body = (
     <>
+      {cover && (
+        <div className="-mx-5 -mt-5 mb-1 aspect-[2/1] overflow-hidden rounded-t-[1.4rem] bg-panel-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={cover} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+        </div>
+      )}
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">

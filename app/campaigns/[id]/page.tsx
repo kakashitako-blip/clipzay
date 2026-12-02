@@ -11,6 +11,7 @@ import { currentUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
 import { ACTIVE_PLATFORMS, compact, mmk, PLATFORM_LABEL, type Platform, mmDate } from "@/lib/config";
 import { sampleCampaign, sampleCampaignBoard } from "@/lib/campaign-sample";
+import { coverSrc } from "@/lib/caption-tags";
 import { submitClipAction } from "../../actions";
 import { ActionForm, Submit } from "../../components/client";
 import {
@@ -63,7 +64,13 @@ export default async function CampaignPage({
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
         {/* min-w-0: long links/text must not stretch the grid column past the phone screen */}
         <div className="min-w-0 space-y-6">
-          <div className="card p-6">
+          <div className="card overflow-hidden p-6">
+            {coverSrc(c.cover) && (
+              <div className="-mx-6 -mt-6 mb-5 aspect-[2/1] bg-panel-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={coverSrc(c.cover)!} alt="" decoding="async" className="h-full w-full object-cover" />
+              </div>
+            )}
             <div className="flex items-center gap-2 text-xs text-muted">
               {c.brand_name} <Status s={c.status} t={t} />
             </div>
