@@ -88,7 +88,7 @@ export default async function Admin() {
                 <div className="min-w-0 flex-1 basis-72">
                   <div>
                     <span className="font-mono text-lime">{mmk(d.amount, t("ks"))}</span> · {PAY_LABEL[d.method]} ·{" "}
-                    <span className="font-mono">#{d.txn_ref}</span> <ProofLink file={d.proof} />
+                    <span className="font-mono">#{d.txn_ref}</span> <ProofLink file={d.proof} label={t("screenshot")} />
                     {d.dup_ref ? <span className="pill ml-1 border-rose/50 text-rose"><IconLabel name="alert">{t("dup_ref")}</IconLabel></span> : null}
                   </div>
                   <div className="text-xs text-muted">

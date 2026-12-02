@@ -112,7 +112,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
                 <table className="tbl">
                   <thead>
                     <tr>
-                      <th>Clip</th>
+                      <th>{t("clip_col")}</th>
                       <th className="text-right">{t("views")}</th>
                       <th className="text-right">{t("earned")}</th>
                     </tr>

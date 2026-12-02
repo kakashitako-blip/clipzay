@@ -153,11 +153,11 @@ export function Empty({ children }: { children: React.ReactNode }) {
   return <div className="rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">{children}</div>;
 }
 
-export function ProofLink({ file }: { file: string | null }) {
+export function ProofLink({ file, label = "screenshot" }: { file: string | null; label?: string }) {
   if (!file) return null;
   return (
     <a href={`/api/uploads/${file}`} target="_blank" className="text-xs text-lime underline">
-      screenshot ↗
+      {label} ↗
     </a>
   );
 }

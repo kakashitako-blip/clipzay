@@ -57,13 +57,16 @@ export default async function Home() {
     id: f.id,
     handle: f.handle,
     name: f.name,
-    kindLabel: t(f.kind === "streamer" ? "kind_streamer" : f.kind === "creator" ? "kind_creator" : "kind_clipzay"),
+    // famous creators' public TikToks are only examples: badge them so nobody reads them as ShalClip members
+    kindLabel: t(f.kind === "clipzay" ? "kind_clipzay" : "kind_example"),
     caption: f.caption.replace(/#\S+/g, "").trim(),
     views: compact(f.views),
     likes: compact(f.likes),
     duration: dur(f.duration),
   }));
   const heroCovers = featured.slice(0, 3).map((f) => f.id);
+  const realClip = featured.find((f) => f.kind === "clipzay"); // a real ShalClip clip, once campaigns run
+  const examplesOnly = !realClip;
 
   return (
     <div className="space-y-24 pb-8">
@@ -111,14 +114,22 @@ export default async function Home() {
 
       {/* ---------- TRENDING CLIPS CAROUSEL ---------- */}
       <section className="text-center">
-        <span className="eyebrow">{t("trending")}</span>
+        <span className="eyebrow">{t(examplesOnly ? "examples" : "trending")}</span>
         <h2 className="reveal mx-auto mt-5 max-w-2xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
-          <Words text={t("trend_pre")} /> <Em>{t("trend_em")}</Em> <Words text={t("trend_post")} />
+          {examplesOnly ? (
+            <>
+              <Words text={t("ex_pre")} /> <Em>{t("ex_em")}</Em> <Words text={t("ex_post")} />
+            </>
+          ) : (
+            <>
+              <Words text={t("trend_pre")} /> <Em>{t("trend_em")}</Em> <Words text={t("trend_post")} />
+            </>
+          )}
         </h2>
         <div className="mt-12">
           <ClipCarousel clips={clips} watchLabel={t("watch")} viewAllLabel={t("view_all")} />
         </div>
-        <p className="mx-auto mt-5 max-w-md text-[11px] text-muted">{t("sample_note")}</p>
+        <p className="mx-auto mt-5 max-w-lg text-xs leading-relaxed text-muted">{t("sample_note")}</p>
       </section>
 
       {/* ---------- ABOUT + BENTO ---------- */}
@@ -146,9 +157,12 @@ export default async function Home() {
           </div>
           {/* image card */}
           <div className="reveal lift relative min-h-[300px] overflow-hidden rounded-[1.6rem] bg-night">
-            {featured[1] && (
+            {/* never a famous creator's face in our own promo (MOTION.md §6.5): a real ShalClip clip, else the Night glow */}
+            {realClip ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={`/api/thumb/${featured[1].id}`} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={`/api/thumb/${realClip.id}`} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+            ) : (
+              <div className="absolute inset-0" style={{ background: "radial-gradient(85% 65% at 50% 0%, rgba(47,98,255,.6), transparent 72%)" }} />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
             <span className="absolute left-1/2 top-4 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/25 px-5 py-2 text-sm font-medium text-white backdrop-blur-md">

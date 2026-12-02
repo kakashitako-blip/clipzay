@@ -62,7 +62,7 @@ export function FlaggedList({ clips, t, lang, isAdmin }: { clips: Clip[]; t: T; 
                 {k.proof_note && <p className="mt-1 whitespace-pre-line text-fg">“{k.proof_note}”</p>}
                 <div className="mt-1 flex flex-wrap gap-2">
                   {(k.proof_files ?? "").split(",").filter(Boolean).map((f) => (
-                    <ProofLink key={f} file={f} />
+                    <ProofLink key={f} file={f} label={t("screenshot")} />
                   ))}
                 </div>
               </div>
@@ -163,7 +163,7 @@ export function ViewReportList({ reports, t }: { reports: ViewReport[]; t: T }) 
                   · ER {(((r.likes + (r.comments ?? 0)) / r.views) * 100).toFixed(1)}%
                 </span>
               )}{" "}
-              <ProofLink file={r.proof} />
+              <ProofLink file={r.proof} label={t("screenshot")} />
             </div>
           </div>
           <ActionForm action={decideViewReportAction} compact className="flex flex-wrap items-center gap-2">

@@ -53,7 +53,7 @@ export function AppealList({ clips, t }: { clips: Clip[]; t: T }) {
             <div className="text-xs text-muted">
               {k.clipper_name}
               {k.clipper_banned ? <> <Icon name="ban" className="-mt-0.5 h-3 w-3 text-rose" /></> : ""} · @{k.handle} · {k.campaign_title} · {PLATFORM_LABEL[k.platform]} ·{" "}
-              {k.views.toLocaleString()} views · risk {k.risk}
+              {k.views.toLocaleString()} {t("views")} · {t("risk")} {k.risk}
             </div>
           </div>
           <div className="rounded-lg bg-rose/5 px-3 py-2 text-xs">

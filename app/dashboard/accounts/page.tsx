@@ -67,7 +67,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
         <summary className="cursor-pointer text-sm font-medium">{t("tt_or_bio")}</summary>
         <ActionForm action={addAccountAction} reset className="mt-4 flex flex-wrap items-end gap-2">
           <div>
-            <label className="label">Platform</label>
+            <label className="label">{t("platform")}</label>
             <select name="platform" className="input">
               {ACTIVE_PLATFORMS.map((p) => (
                 <option key={p} value={p}>

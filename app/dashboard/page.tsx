@@ -211,7 +211,7 @@ export default async function Dashboard() {
             <table className="tbl">
               <thead>
                 <tr>
-                  <th>Clip</th>
+                  <th>{t("clip_col")}</th>
                   <th>{t("status")}</th>
                   <th className="text-right">{t("views")}</th>
                   <th className="text-right">{t("earned")}</th>
