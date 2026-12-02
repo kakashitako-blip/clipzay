@@ -10,6 +10,18 @@ const nextConfig: NextConfig = {
     // payment / view-count screenshots are uploaded through server actions
     serverActions: { bodySizeLimit: "6mb" },
   },
+  // One host only. The login cookie is per host, and TikTok's registered redirect URI is https://shalclip.com/…, so a
+  // visitor who signed in on www. came back from TikTok signed out and landed on the home page (2026-12-02, phone report).
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.shalclip.com" }],
+        destination: "https://shalclip.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     const security = [
       { key: "X-Content-Type-Options", value: "nosniff" },
