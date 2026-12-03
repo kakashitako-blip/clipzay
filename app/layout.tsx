@@ -7,7 +7,7 @@ import { getLang, getT, type Key } from "@/lib/i18n";
 import { balance, listSocialAccounts } from "@/lib/db";
 import { DEMO_MODE, mmk } from "@/lib/config";
 import { setLangAction, signOutAction } from "./actions";
-import { AccountMenu, HeaderFrame, LangToggle, NavLinks, PageTransition, ScrollReveal } from "./components/client";
+import { AccountMenu, HeaderFrame, LangToggle, MobileMenu, NavLinks, PageTransition, ScrollReveal } from "./components/client";
 import { SocialLinks } from "./components/social";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
@@ -71,6 +71,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     ["/brands", t("nav_brands")],
     ["/help", t("help")],
   ];
+  // Desktop bar: the logo already goes home, and signed-in pages live in the account menu.
+  const siteNav = nav.slice(1);
   if (user) nav.push([user.role === "admin" ? "/admin" : "/dashboard", t(user.role === "admin" ? "admin" : "dashboard")]);
   else if (DEMO_MODE) nav.push(["/demo/dashboard", t("dashboard")]);
 
@@ -81,21 +83,23 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <body className="flex min-h-screen flex-col overflow-x-clip font-sans">
         <HeaderFrame>
-          <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-4">
-            <Link href="/">
+          <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-4">
+            <Link href="/" aria-label="ShalClip">
               <Logo />
             </Link>
-            <nav className="mx-auto hidden gap-0.5 text-[13px] xl:flex">
-              <NavLinks items={nav} />
+            <nav className="hidden items-center gap-6 text-[13.5px] xl:flex">
+              <NavLinks items={siteNav} />
             </nav>
-            <div className="ml-auto flex items-center gap-2 xl:ml-0">
-              <LangToggle lang={lang} onSet={setLangAction} />
+            <div className="ml-auto flex items-center gap-2">
+              <div className="hidden xl:block">
+                <LangToggle lang={lang} onSet={setLangAction} />
+              </div>
               {user ? (
                 <>
                   {user.role === "clipper" && (
                     <Link
                       href="/dashboard/wallet"
-                      className="hidden whitespace-nowrap rounded-full border border-[var(--hdr-line)] px-3 py-1 font-mono text-xs xl:inline-flex"
+                      className="hidden h-9 items-center whitespace-nowrap rounded-full border border-[var(--hdr-line)] px-3.5 font-mono text-xs transition-colors duration-150 hover:bg-[var(--hdr-hover)] xl:inline-flex"
                     >
                       {mmk(balance(user.id), t("ks"))}
                     </Link>
@@ -121,18 +125,43 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   />
                 </>
               ) : (
-                <Link
-                  href="/login"
-                  className="flex items-center gap-2 h-9 rounded-full border border-[var(--hdr-line)] px-3.5 text-xs font-semibold uppercase tracking-wide transition hover:bg-[var(--hdr-hover)]"
-                >
-                  <span aria-hidden>→</span> {t("login")}
-                </Link>
+                <>
+                  <Link
+                    href="/login"
+                    className="hidden h-9 items-center rounded-full px-3.5 text-[13px] font-medium transition-colors duration-150 hover:bg-[var(--hdr-hover)] sm:inline-flex"
+                  >
+                    {t("login")}
+                  </Link>
+                  <Link
+                    href="/signup?role=clipper"
+                    className="inline-flex h-9 items-center whitespace-nowrap rounded-full bg-[var(--hdr-cta-bg)] px-4 text-[13px] font-semibold text-[var(--hdr-cta-fg)] transition-[filter,transform] duration-150 hover:brightness-110 active:scale-[0.97]"
+                  >
+                    {t("start_clipping")}
+                  </Link>
+                </>
               )}
+              <MobileMenu
+                logo={<Logo />}
+                items={nav}
+                lang={lang}
+                onSetLang={setLangAction}
+                menuLabel={t("nav_menu")}
+                closeLabel={t("nav_close")}
+                footer={
+                  user ? null : (
+                    <div className="grid grid-cols-2 gap-2">
+                      <Link href="/login" className="btn btn-ghost h-12">
+                        {t("login")}
+                      </Link>
+                      <Link href="/signup?role=clipper" className="btn btn-primary h-12">
+                        {t("start_clipping")}
+                      </Link>
+                    </div>
+                  )
+                }
+              />
             </div>
           </div>
-          <nav className="no-scrollbar nav-fade flex gap-1 overflow-x-auto pb-2 pl-3 pr-10 text-[13px] xl:hidden">
-            <NavLinks items={nav} mobile />
-          </nav>
         </HeaderFrame>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
           <PageTransition>{children}</PageTransition>

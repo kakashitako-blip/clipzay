@@ -101,13 +101,20 @@ export function PasswordInput({
 }
 
 export function LangToggle({ lang, onSet }: { lang: "my" | "en"; onSet: (l: "my" | "en") => Promise<void> }) {
+  // Quiet segmented control: the chosen language is a white chip on a soft track (no loud accent fill).
   return (
-    <div className="flex overflow-hidden rounded-full border border-[var(--hdr-line,var(--line))] text-xs">
+    <div className="inline-flex h-9 items-center rounded-full bg-[var(--hdr-hover,var(--panel-2))] p-1 align-middle text-xs">
       {(["my", "en"] as const).map((l) => (
         <button
           key={l}
+          type="button"
           onClick={() => onSet(l)}
-          className={`h-9 px-3 ${lang === l ? "bg-lime font-semibold text-white" : "text-[var(--hdr-muted,var(--muted))] hover:text-[var(--hdr-fg,var(--fg))]"}`}
+          aria-pressed={lang === l}
+          className={`h-7 rounded-full px-3 transition-colors duration-150 ${
+            lang === l
+              ? "bg-white font-semibold text-fg shadow-[0_1px_2px_rgba(13,22,48,0.12)]"
+              : "text-[var(--hdr-muted,var(--muted))] hover:text-[var(--hdr-fg,var(--fg))]"
+          }`}
         >
           {l === "my" ? "မြန်မာ" : "EN"}
         </button>
@@ -130,20 +137,20 @@ export function CopyCode({ code }: { code: string }) {
 }
 
 /**
- * Header nav with the current section highlighted. The active pill is a named view-transition element, so it
- * glides to the new tab; the page slides in the direction of travel (tab to the right = forward).
- * `mobile` = the scrollable row under the header.
+ * Header nav with the current section highlighted (plain text: the active link is full colour, the rest muted).
+ * The page slides in the direction of travel (link to the right = forward).
+ * `sheet` = the big rows inside the phone menu.
  */
-export function NavLinks({ items, mobile = false }: { items: [string, string][]; mobile?: boolean }) {
+export function NavLinks({ items, sheet = false }: { items: [string, string][]; sheet?: boolean }) {
   const path = usePathname();
-  // Tab the user just clicked: highlight it at once instead of after the server round trip
+  // Link the user just clicked: highlight it at once instead of after the server round trip
   // (the VPS is far from Myanmar/Vietnam, so a page can take a second to arrive). Cleared when the route lands.
   const [clicked, setClicked] = useState<{ href: string; from: string } | null>(null);
   const isActive = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
   const routeIndex = items.findIndex(([href]) => isActive(href));
   const pending = clicked && clicked.from === path ? items.findIndex(([href]) => href === clicked.href) : -1;
   const current = pending >= 0 ? pending : routeIndex;
-  useEffect(() => setClicked(null), [path]); // route landed (or back/forward): drop the optimistic tab
+  useEffect(() => setClicked(null), [path]); // route landed (or back/forward): drop the optimistic link
   return (
     <>
       {items.map(([href, label], i) => {
@@ -159,21 +166,104 @@ export function NavLinks({ items, mobile = false }: { items: [string, string][];
               if (i !== routeIndex) setClicked({ href, from: path });
             }}
             aria-current={i === routeIndex ? "page" : undefined}
-            className={`relative isolate whitespace-nowrap rounded-full px-3 ${mobile ? "py-2" : "py-1.5"} transition-colors duration-150 ${
-              active ? "font-medium text-[var(--hdr-fg)]" : "text-[var(--hdr-muted)] hover:bg-[var(--hdr-hover)] hover:text-[var(--hdr-fg)]"
-            }`}
+            className={
+              sheet
+                ? `flex items-center justify-between border-b border-line py-4 text-[17px] font-medium ${active ? "text-lime" : "text-fg"}`
+                : `whitespace-nowrap py-2 font-medium transition-colors duration-150 ${
+                    active ? "text-[var(--hdr-fg)]" : "text-[var(--hdr-muted)] hover:text-[var(--hdr-fg)]"
+                  }`
+            }
           >
-            {active && (
-              <span
-                aria-hidden
-                className="absolute inset-0 -z-10 rounded-full bg-[var(--hdr-hover)] ring-1 ring-[var(--hdr-line)]"
-                style={{ viewTransitionName: mobile ? "nav-pill-m" : "nav-pill" }}
-              />
-            )}
             {label}
+            {sheet && (
+              <svg viewBox="0 0 12 12" className="h-3 w-3 opacity-40" aria-hidden>
+                <path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            )}
           </Link>
         );
       })}
+    </>
+  );
+}
+
+/**
+ * Phone / tablet menu: a round menu button that opens a full-screen white sheet with the site map, the language
+ * switch and the sign-in buttons. Closes on route change, Escape, or the close button.
+ */
+export function MobileMenu({
+  logo,
+  items,
+  lang,
+  onSetLang,
+  menuLabel,
+  closeLabel,
+  footer,
+}: {
+  logo: React.ReactNode;
+  items: [string, string][];
+  lang: "my" | "en";
+  onSetLang: (l: "my" | "en") => Promise<void>;
+  menuLabel: string;
+  closeLabel: string;
+  footer?: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const path = usePathname();
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={menuLabel}
+        aria-expanded={open}
+        className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--hdr-line)] transition-colors duration-150 hover:bg-[var(--hdr-hover)] xl:hidden"
+      >
+        <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden>
+          <path d="M2.5 5.5h11M2.5 10.5h11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      </button>
+      {open && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={menuLabel}
+          className="menu-sheet fixed inset-0 z-50 flex flex-col bg-white text-fg [--hdr-fg:var(--fg)] [--hdr-muted:var(--muted)] [--hdr-line:var(--line)] [--hdr-hover:var(--panel-2)] [--hdr-accent:var(--lime)] xl:hidden"
+        >
+          <div className="mx-auto flex h-16 w-full max-w-6xl shrink-0 items-center justify-between px-4">
+            {logo}
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label={closeLabel}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-line transition-colors duration-150 hover:bg-panel-2"
+            >
+              <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden>
+                <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+          <nav className="mx-auto w-full max-w-6xl flex-1 overflow-y-auto px-4 pt-2">
+            <NavLinks items={items} sheet />
+          </nav>
+          <div className="mx-auto w-full max-w-6xl space-y-4 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4">
+            <LangToggle lang={lang} onSet={onSetLang} />
+            {footer}
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -224,8 +314,8 @@ export function HeaderFrame({ children }: { children: React.ReactNode }) {
     <header
       className={`${overHero ? "fixed" : "sticky"} inset-x-0 top-0 z-30 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-out ${
         transparent
-          ? "border-transparent bg-transparent [--hdr-fg:#fff] [--hdr-muted:rgba(255,255,255,.72)] [--hdr-line:rgba(255,255,255,.28)] [--hdr-hover:rgba(255,255,255,.12)] [--hdr-accent:#8fa9ff]"
-          : `border-line bg-white/85 backdrop-blur-md [--hdr-fg:var(--fg)] [--hdr-muted:var(--muted)] [--hdr-line:var(--line)] [--hdr-hover:var(--panel-2)] ${
+          ? "border-transparent bg-transparent [--hdr-fg:#fff] [--hdr-muted:rgba(255,255,255,.72)] [--hdr-line:rgba(255,255,255,.28)] [--hdr-hover:rgba(255,255,255,.12)] [--hdr-accent:#8fa9ff] [--hdr-cta-bg:#fff] [--hdr-cta-fg:#0d1630]"
+          : `border-line bg-white/85 backdrop-blur-md [--hdr-fg:var(--fg)] [--hdr-muted:var(--muted)] [--hdr-line:var(--line)] [--hdr-hover:var(--panel-2)] [--hdr-cta-bg:var(--fg)] [--hdr-cta-fg:#fff] ${
               scrolled ? "shadow-[0_8px_30px_-18px_rgba(13,22,48,0.35)]" : ""
             }`
       }`}
@@ -321,7 +411,7 @@ export function AccountMenu({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="flex items-center gap-2 rounded-full border border-[var(--hdr-line)] py-1 pl-1 pr-2.5 text-xs transition hover:bg-[var(--hdr-hover)]"
+        className="flex h-9 items-center gap-2 rounded-full border border-[var(--hdr-line)] pl-1 pr-2.5 text-xs transition hover:bg-[var(--hdr-hover)]"
       >
         {avatar("h-7 w-7")}
         <span className="hidden max-w-[9rem] truncate font-medium sm:inline">{name}</span>
