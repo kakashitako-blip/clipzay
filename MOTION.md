@@ -47,7 +47,12 @@ Feeling: **premium**. Calm confidence, expensive restraint. Never a scam ad.
   - Hero 42 px (phone) → 72 px (desktop), line-height 1.05, tracking −2%.
   - Section title 30 → 48 px.
   - Body 15 px / 1.6 (Burmese 1.75).
-  - Eyebrow pill 10 px, caps, +12% tracking.
+  - Eyebrow label 13 px, weight 500, Muted, plain text (no pill, no caps). The grey 10 px caps pill was retired on 2026-12-03 (owner: "looks vibe coded"), with the Navbar Gallery reference.
+- **Restraint rules for the website (decided 2026-12-03):**
+  - One highlight word per page, in the hero only. Section titles are plain Ink Navy (white on Night).
+  - No decorative chips above headlines. Section headers follow one pattern: title, optional muted line, a muted "see all →" link on the right.
+  - Header: one 64 px row. Plain-text links (active = full colour, no pill), a quiet segmented language switch (white chip on a soft track, never a Shal Blue fill), controls 36 px tall, one CTA pill. On phones, a menu button opens a full-screen white sheet.
+  - Arrows (→) only on text links, never inside filled buttons.
 - **Video text sizes (1080×1920), decided 2026-11-30:**
   - Headline 110 px, Geist Bold or Noto Sans Myanmar Bold.
   - Captions 72 px, at most 2 lines, inside the safe area.

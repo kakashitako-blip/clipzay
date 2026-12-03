@@ -204,17 +204,11 @@ body {
   border: 1px solid var(--line);
   white-space: nowrap;
 }
-/* small grey section label, like "YOUR JOURNEY" in the reference */
+/* small muted section label above a heading: plain text, no chip (header/home cleanup 2026-12-03) */
 .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  padding: 0.35rem 0.9rem;
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  background: var(--panel-2);
+  display: inline-block;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--muted);
 }
 .bar {

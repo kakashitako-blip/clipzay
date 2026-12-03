@@ -26,6 +26,23 @@ function Dots({ on, total = 12 }: { on: number; total?: number }) {
   );
 }
 
+// One section-header pattern for the whole page: title, an optional muted line, and a "see all" link on the right.
+function SectionHead({ title, sub, href, linkLabel }: { title: React.ReactNode; sub?: React.ReactNode; href?: string; linkLabel?: string }) {
+  return (
+    <div className="reveal mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div>
+        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h2>
+        {sub && <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">{sub}</div>}
+      </div>
+      {href && (
+        <Link href={href} className="text-sm font-medium text-muted transition-colors duration-150 hover:text-fg">
+          {linkLabel} →
+        </Link>
+      )}
+    </div>
+  );
+}
+
 export default async function Home() {
   expireCampaigns();
   const { t, lang } = await getT();
@@ -86,12 +103,8 @@ export default async function Home() {
           }}
         />
         <div className="hero-parallax relative mx-auto flex min-h-[600px] max-w-4xl flex-col items-center justify-center px-5 pb-20 pt-32 text-center sm:min-h-[680px]">
-          <span className="rise rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-white/85 backdrop-blur">
-            <span className="mr-1.5 inline-block h-1.5 w-1.5 -translate-y-px rounded-full bg-[#8FA9FF]" />
-            Myanmar · TikTok
-          </span>
           <h1
-            className={`rise mt-6 font-semibold leading-[1.05] tracking-tight [--d:80ms] sm:text-6xl lg:text-7xl ${lang === "my" ? "text-[2.1rem]" : "text-[2.6rem]"}`}
+            className={`rise font-semibold leading-[1.05] tracking-tight [--d:80ms] sm:text-6xl lg:text-7xl ${lang === "my" ? "text-[2.1rem]" : "text-[2.6rem]"}`}
           >
             <Words text={t("hero_pre")} /> <Em dark>{t("hero_em")}</Em>
             <br />
@@ -115,14 +128,14 @@ export default async function Home() {
       {/* ---------- TRENDING CLIPS CAROUSEL ---------- */}
       <section className="text-center">
         <span className="eyebrow">{t(examplesOnly ? "examples" : "trending")}</span>
-        <h2 className="reveal mx-auto mt-5 max-w-2xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
+        <h2 className="reveal mx-auto mt-3 max-w-2xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
           {examplesOnly ? (
             <>
-              <Words text={t("ex_pre")} /> <Em>{t("ex_em")}</Em> <Words text={t("ex_post")} />
+              <Words text={`${t("ex_pre")} ${t("ex_em")} ${t("ex_post")}`} />
             </>
           ) : (
             <>
-              <Words text={t("trend_pre")} /> <Em>{t("trend_em")}</Em> <Words text={t("trend_post")} />
+              <Words text={`${t("trend_pre")} ${t("trend_em")} ${t("trend_post")}`} />
             </>
           )}
         </h2>
@@ -132,54 +145,39 @@ export default async function Home() {
         <p className="mx-auto mt-5 max-w-lg text-xs leading-relaxed text-muted">{t("sample_note")}</p>
       </section>
 
-      {/* ---------- ABOUT + BENTO ---------- */}
+      {/* ---------- ABOUT: three matching cards ---------- */}
       <section>
-        <div className="grid items-start gap-6 md:grid-cols-[1fr_1.2fr]">
-          <span className="eyebrow w-fit">{t("about")}</span>
+        <div className="grid items-start gap-3 md:grid-cols-[1fr_1.4fr] md:gap-10">
+          <span className="eyebrow">{t("about")}</span>
           <p className="text-lg leading-relaxed tracking-tight sm:text-xl">{t("about_text")}</p>
         </div>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {/* dark card */}
-          <div className="reveal lift grain flex min-h-[300px] flex-col overflow-hidden rounded-[1.6rem] bg-night p-6 text-white">
-            <div className="flex items-center justify-between">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 "><Icon name="scissors" className="h-[18px] w-[18px]" /></span>
-              <span className="flex items-center gap-2 text-[11px] text-white/60">
-                {t("auto_verified")}
-                <span className="flex h-5 w-9 items-center rounded-full bg-lime p-0.5">
-                  <span className="ml-auto h-4 w-4 rounded-full bg-white" />
-                </span>
-              </span>
-            </div>
-            <p className="mt-6 text-lg leading-snug">{t("bento_dark")}</p>
-            <Link href="/signup?role=clipper" className="btn mt-auto w-full bg-white/10 py-3 text-white hover:bg-white/15">
-              {t("for_clippers")}
-            </Link>
-          </div>
-          {/* image card */}
-          <div className="reveal lift relative min-h-[300px] overflow-hidden rounded-[1.6rem] bg-night">
-            {/* never a famous creator's face in our own promo (MOTION.md §6.5): a real ShalClip clip, else the Night glow */}
-            {realClip ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={`/api/thumb/${realClip.id}`} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-            ) : (
-              <div className="absolute inset-0" style={{ background: "radial-gradient(85% 65% at 50% 0%, rgba(47,98,255,.6), transparent 72%)" }} />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-            <span className="absolute left-1/2 top-4 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/25 px-5 py-2 text-sm font-medium text-white backdrop-blur-md">
-              {t("made_for")}
+          <div className="reveal lift card flex min-h-[260px] flex-col p-6">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-panel-2">
+              <Icon name="scissors" className="h-[18px] w-[18px]" />
             </span>
-            <Link
-              href="/signup?role=brand"
-              className="btn btn-white absolute bottom-4 left-1/2 -translate-x-1/2 px-6 py-2.5"
-            >
-              {t("launch_campaign")}
+            <h3 className="mt-5 font-semibold">{t("for_clippers")}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{t("bento_dark")}</p>
+            <Link href="/signup?role=clipper" className="mt-auto pt-6 text-sm font-semibold text-lime hover:underline">
+              {t("start_clipping")} →
             </Link>
           </div>
-          {/* protection card */}
-          <div className="reveal lift flex min-h-[300px] flex-col rounded-[1.6rem] bg-panel-2 p-6">
-            <div className="text-4xl font-semibold tracking-tight">3</div>
-            <div className="mt-1 text-sm font-medium">{t("protect_title")}</div>
-            <p className="mt-2 text-xs text-muted">{t("protect_sub")}</p>
+          <div className="reveal lift card flex min-h-[260px] flex-col p-6">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-panel-2">
+              <Icon name="trend" className="h-[18px] w-[18px]" />
+            </span>
+            <h3 className="mt-5 font-semibold">{t("made_for")}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{t("bento_brand")}</p>
+            <Link href="/signup?role=brand" className="mt-auto pt-6 text-sm font-semibold text-lime hover:underline">
+              {t("launch_campaign")} →
+            </Link>
+          </div>
+          <div className="reveal lift card flex min-h-[260px] flex-col p-6">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-panel-2">
+              <Icon name="lock" className="h-[18px] w-[18px]" />
+            </span>
+            <h3 className="mt-5 font-semibold">{t("protect_title")}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{t("protect_sub")}</p>
             <div className="mt-auto space-y-3 pt-6 text-xs">
               {(
                 [
@@ -220,9 +218,9 @@ export default async function Home() {
         <div className="mx-auto max-w-6xl">
           <div className="grid items-end gap-6 md:grid-cols-[1.1fr_1fr]">
             <div>
-              <span className="eyebrow text-white/60">{t("trust_eyebrow")}</span>
-              <h2 className="reveal mt-4 text-3xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
-                <Words text={t("trust_pre")} /> <Em dark>{t("trust_em")}</Em>
+              <span className="eyebrow !text-white/60">{t("trust_eyebrow")}</span>
+              <h2 className="reveal mt-3 text-3xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
+                <Words text={`${t("trust_pre")} ${t("trust_em")}`} />
               </h2>
             </div>
             <p className="text-sm leading-relaxed text-white/65">{t("trust_sub")}</p>
@@ -238,14 +236,12 @@ export default async function Home() {
                 ["ban", "trust_6", "trust_6d"],
               ] as const
             ).map(([icon, title, desc], i) => (
-              <li key={title} className="reveal rounded-[1.4rem] bg-white/[.06] p-5 ring-1 ring-white/10">
+              <li key={title} className="reveal rounded-[1.4rem] bg-white/[.04] p-6 ring-1 ring-white/10">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[.08] text-[#8FA9FF] ring-1 ring-white/10">
-                    <Icon name={icon} className="h-5 w-5" />
-                  </span>
-                  <span className="font-mono text-xs text-white/50">0{i + 1}</span>
+                  <Icon name={icon} className="h-5 w-5 text-white/80" />
+                  <span className="font-mono text-xs text-white/40">0{i + 1}</span>
                 </div>
-                <h3 className="mt-4 font-semibold">{t(title)}</h3>
+                <h3 className="mt-5 font-semibold">{t(title)}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-white/60">{t(desc)}</p>
               </li>
             ))}
@@ -263,23 +259,20 @@ export default async function Home() {
 
       {/* ---------- LIVE CAMPAIGNS ---------- */}
       <section>
-        <div className="reveal mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <span className="eyebrow">{t("live_campaigns")}</span>
-            {cSample && !DEMO_MODE ? (
-              <div className="mt-3">
-                <span className="pill border-warn/40 bg-warn/10 text-warn">{t("lb_sample_badge")}</span>
-              </div>
+        <SectionHead
+          title={t("live_campaigns")}
+          sub={
+            cSample && !DEMO_MODE ? (
+              <span className="pill border-warn/40 bg-warn/10 text-warn">{t("lb_sample_badge")}</span>
             ) : (
-              <div className="mt-3 text-sm text-muted">
+              <>
                 {stats.live} · {mmk(stats.earned, t("ks"))} {t("stat_paid").toLowerCase()} · {compact(stats.views)} {t("views")}
-              </div>
-            )}
-          </div>
-          <Link href="/campaigns" className="text-sm font-medium hover:underline">
-            {t("view_all")} →
-          </Link>
-        </div>
+              </>
+            )
+          }
+          href="/campaigns"
+          linkLabel={t("view_all")}
+        />
         {campaigns.length ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {campaigns.slice(0, 6).map((c) => (
@@ -294,18 +287,17 @@ export default async function Home() {
       {/* ---------- TOP CLIPPERS ---------- */}
       {leaders.length > 0 && (
         <section>
-          <div className="reveal mb-6 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <span className="eyebrow">{t("lb_eyebrow")}</span>
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">
+          <SectionHead
+            title={t("lb_eyebrow")}
+            sub={
+              <>
                 {t("lb_month")}
                 {lbSample && !DEMO_MODE && <span className="pill border-warn/40 bg-warn/10 text-warn">{t("lb_sample_badge")}</span>}
-              </div>
-            </div>
-            <Link href="/leaderboard" className="text-sm font-medium hover:underline">
-              {t("lb_see_all")} →
-            </Link>
-          </div>
+              </>
+            }
+            href="/leaderboard"
+            linkLabel={t("lb_see_all")}
+          />
           <ol className="card divide-y divide-line overflow-hidden">
             {leaders.map((l, i) => (
               <LeaderRow key={l.user_id} l={l} rank={i + 1} labels={lbLabels} unit={t("ks")} />
@@ -316,7 +308,9 @@ export default async function Home() {
       )}
 
       {/* ---------- HOW IT WORKS ---------- */}
-      <section id="how" className="grid gap-4 md:grid-cols-2">
+      <section id="how">
+        <SectionHead title={t("how_it_works")} href="/how-it-works" linkLabel={t("view_all")} />
+        <div className="grid gap-4 md:grid-cols-2">
         {(
           [
             [t("for_clippers"), ["c_step1", "c_step2", "c_step3", "c_step4"], "/signup?role=clipper", t("start_clipping")],
@@ -324,12 +318,11 @@ export default async function Home() {
           ] as const
         ).map(([title, steps, href, cta]) => (
           <div key={href} className="reveal lift card p-7">
-            <span className="eyebrow">{t("how_it_works")}</span>
-            <h3 className="mt-4 text-2xl font-semibold tracking-tight">{title}</h3>
+            <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
             <ol className="mt-5 space-y-3">
               {steps.map((k, n) => (
                 <li key={k} className="flex gap-3 text-sm">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-lime/10 font-mono text-xs text-lime">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-panel-2 font-mono text-xs text-fg">
                     {n + 1}
                   </span>
                   <span>{t(k)}</span>
@@ -337,10 +330,11 @@ export default async function Home() {
               ))}
             </ol>
             <Link href={href} className="btn btn-primary mt-6">
-              {cta} →
+              {cta}
             </Link>
           </div>
         ))}
+        </div>
       </section>
     </div>
   );

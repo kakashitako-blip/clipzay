@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { ACTIVE_PLATFORMS, compact, DEMO_MODE, mmk, PLATFORM_LABEL, type Platform } from "@/lib/config";
 import type { Campaign, Clip } from "@/lib/db";
 import { coverSrc, missingCaptionTags } from "@/lib/caption-tags";
@@ -11,11 +12,12 @@ export function Words({ text }: { text: string }) {
   const parts = text.split(" ");
   return (
     <>
+      {/* the space sits OUTSIDE the no-wrap span, so a long headline can still break between words */}
       {parts.map((w, i) => (
-        <span key={i} className="whitespace-nowrap">
-          {w}
+        <Fragment key={i}>
+          <span className="whitespace-nowrap">{w}</span>
           {i < parts.length - 1 ? " " : ""}
-        </span>
+        </Fragment>
       ))}
     </>
   );
