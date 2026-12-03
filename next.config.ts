@@ -14,6 +14,15 @@ const nextConfig: NextConfig = {
   // visitor who signed in on www. came back from TikTok signed out and landed on the home page (2026-12-02, phone report).
   async redirects() {
     return [
+      // Plain http:// was served as-is (Cloudflare does not force https here). The session cookie is Secure, so on http
+      // the browser silently dropped it: login "worked" on the server but bounced back to /login every time, and Chrome
+      // warned the form "is not secure" (iPhone Chrome, 2026-12-03). cf-visitor is set by Cloudflare's edge only.
+      {
+        source: "/:path*",
+        has: [{ type: "header", key: "cf-visitor", value: '.*"scheme":"http".*' }],
+        destination: "https://shalclip.com/:path*",
+        permanent: true,
+      },
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.shalclip.com" }],
