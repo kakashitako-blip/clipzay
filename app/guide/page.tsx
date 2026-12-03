@@ -178,7 +178,7 @@ export default async function Guide() {
         <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {C.steps[lang].map(([h, d], i) => (
             <li key={h} className="reveal lift card flex flex-col gap-3 p-5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-lime/10 font-mono text-sm font-medium text-lime">{i + 1}</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-panel-2 font-mono text-sm font-medium text-fg">{i + 1}</span>
               <div className="font-semibold">{h}</div>
               <p className="text-[13px] leading-relaxed text-muted">{d}</p>
             </li>
@@ -191,7 +191,7 @@ export default async function Guide() {
           {C.moments[lang].map(([icon, h, d]) => (
             <div key={h} className="reveal card p-5">
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-panel-2">
-                <Icon name={icon as IconName} className="h-[18px] w-[18px] text-lime" />
+                <Icon name={icon as IconName} className="h-[18px] w-[18px] text-fg" />
               </span>
               <div className="mt-4 font-semibold">{h}</div>
               <p className="mt-1 text-[13px] leading-relaxed text-muted">{d}</p>
@@ -258,7 +258,7 @@ export default async function Guide() {
           </Link>
         </div>
         <Link href="/campaigns" className="btn btn-primary">
-          {C.cta[lang]} →
+          {C.cta[lang]}
         </Link>
       </section>
     </div>

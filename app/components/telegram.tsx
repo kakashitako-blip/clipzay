@@ -12,7 +12,7 @@ export function TelegramCard({ userId, role, t, nudge = false }: { userId: numbe
   if (nudge && linked) return null;
   return (
     <section className="card flex flex-wrap items-center gap-4 p-5">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-lime/10 text-lime" aria-hidden>
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-panel-2 text-fg" aria-hidden>
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
           <path d="M21.94 4.3 18.7 19.6c-.24 1.08-.88 1.35-1.78.84l-4.93-3.63-2.38 2.29c-.26.26-.48.48-.99.48l.35-5.02 9.13-8.25c.4-.35-.09-.55-.61-.2L6.2 13.2l-4.87-1.52c-1.06-.33-1.08-1.06.22-1.57L20.6 2.76c.88-.32 1.65.21 1.34 1.54Z" />
         </svg>

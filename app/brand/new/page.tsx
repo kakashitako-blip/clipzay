@@ -9,7 +9,7 @@ export default async function NewCampaign() {
   const { t } = await getT();
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-6 text-2xl font-black">{t("new_campaign")}</h1>
+      <h1 className="mb-6 text-3xl font-semibold tracking-tight">{t("new_campaign")}</h1>
       <ActionForm action={createCampaignAction} className="card space-y-4 p-6">
         <div>
           <label className="label">{t("title")}</label>

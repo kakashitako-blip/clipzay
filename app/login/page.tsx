@@ -5,7 +5,7 @@ import Link from "next/link";
 import { errText, getT } from "@/lib/i18n";
 import { HOLD_DAYS } from "@/lib/config";
 import { PasswordInput, SignedInRedirect } from "../components/client";
-import { AuthShell, Field, fieldInput, Icon, StagePanel } from "../components/auth";
+import { AuthShell, Field, fieldInput, StagePanel } from "../components/auth";
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ tt?: string; e?: string; u?: string }> }) {
   // Already signed in → dashboard. Not while handling this page's own form submit (the re-render after sign-in):
@@ -50,7 +50,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
             </p>
           )}
           <button className="btn btn-accent h-12 w-full text-[15px]">
-            {t("login")} <Icon name="arrow" />
+            {t("login")}
           </button>
         </form>
         <p className="mt-8 border-t border-line pt-6 text-center text-sm text-muted">

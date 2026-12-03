@@ -53,6 +53,8 @@ Feeling: **premium**. Calm confidence, expensive restraint. Never a scam ad.
   - No decorative chips above headlines. Section headers follow one pattern: title, optional muted line, a muted "see all →" link on the right.
   - Header: one 64 px row. Plain-text links (active = full colour, no pill), a quiet segmented language switch (white chip on a soft track, never a Shal Blue fill), controls 36 px tall, one CTA pill. On phones, a menu button opens a full-screen white sheet.
   - Arrows (→) only on text links, never inside filled buttons.
+  - Every app page opens with an h1 at 30 px, Geist 600, tracking −2%. No weight above 700 anywhere (no font-black).
+  - Step numbers and icon tiles are neutral: Mist disc, Ink Navy number or icon. Shal Blue stays for the one CTA, links, key money numbers and selected states.
 - **Video text sizes (1080×1920), decided 2026-11-30:**
   - Headline 110 px, Geist Bold or Noto Sans Myanmar Bold.
   - Captions 72 px, at most 2 lines, inside the safe area.

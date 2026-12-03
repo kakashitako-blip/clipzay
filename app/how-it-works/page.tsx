@@ -21,13 +21,13 @@ function Steps({ title, keys, href, cta, t }: { title: string; keys: Key[]; href
       <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {keys.map((k, i) => (
           <li key={k} className="reveal lift card flex flex-col gap-4 p-5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-lime/10 font-mono text-sm font-medium text-lime">{i + 1}</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-panel-2 font-mono text-sm font-medium text-fg">{i + 1}</span>
             <p className="text-sm leading-relaxed">{t(k)}</p>
           </li>
         ))}
       </ol>
       <Link href={href} className="btn btn-primary mt-6">
-        {cta} →
+        {cta}
       </Link>
     </div>
   );
@@ -82,7 +82,7 @@ export default async function HowItWorks() {
 
       <Band>
         <div className="mx-auto max-w-6xl">
-          <span className="eyebrow bg-white/10 text-white/60">{t("trust_eyebrow")}</span>
+          <span className="eyebrow !text-white/60">{t("trust_eyebrow")}</span>
           <h2 className="reveal mt-4 max-w-2xl text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl">{t("hw_trust")}</h2>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {([1, 2, 3, 4, 5, 6] as const).map((n) => (

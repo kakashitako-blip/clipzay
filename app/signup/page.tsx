@@ -100,7 +100,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
           </p>
         )}
         <button className="btn btn-accent h-12 w-full text-[15px]">
-          {t("su_cta")} <Icon name="arrow" />
+          {t("su_cta")}
         </button>
         <p className="text-center text-[11px] leading-relaxed text-muted">
           {t("su_agree")}{" "}

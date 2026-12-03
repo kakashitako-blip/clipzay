@@ -38,7 +38,7 @@ export default async function Brands() {
           }}
         />
         <div className="relative mx-auto max-w-4xl py-20 text-center sm:py-28">
-          <span className="rise eyebrow bg-white/10 text-white/65">{t("pb_eyebrow")}</span>
+          <span className="rise eyebrow !text-white/65">{t("pb_eyebrow")}</span>
           <h1 className="rise mt-6 text-[2.2rem] font-semibold leading-[1.1] tracking-tight [--d:80ms] sm:text-6xl">
             <Words text={t("br_pre")} />
             <br />
@@ -65,7 +65,7 @@ export default async function Brands() {
           ] as [Key, Key, IconName][]
         ).map(([h, p, icon]) => (
           <div key={h} className="reveal lift card flex flex-col gap-3 p-6">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-lime/10 text-lime">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-panel-2 text-fg">
               <Icon name={icon} className="h-5 w-5" />
             </span>
             <h2 className="text-lg font-semibold tracking-tight">{t(h)}</h2>
@@ -79,7 +79,7 @@ export default async function Brands() {
         <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {(["b_step1", "b_step2", "b_step3", "b_step4"] as Key[]).map((k, i) => (
             <li key={k} className="reveal lift card flex flex-col gap-4 p-5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-lime/10 font-mono text-sm font-medium text-lime">{i + 1}</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-panel-2 font-mono text-sm font-medium text-fg">{i + 1}</span>
               <p className="text-sm leading-relaxed">{t(k)}</p>
             </li>
           ))}
@@ -91,7 +91,7 @@ export default async function Brands() {
         <div>
           <span className="eyebrow">{t("br_price")}</span>
           <h2 className="reveal mt-4 text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl">
-            {FEE_PCT}% <Em>{t("br_p1")}</Em>
+            {FEE_PCT}% {t("br_p1")}
           </h2>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
             <span className="font-medium text-fg">{t("br_ex")}:</span> {example}
@@ -127,7 +127,7 @@ export default async function Brands() {
             <p className="mt-1 text-sm text-white/60">{t("pb_1")} · {t("pb_1d")}</p>
           </div>
           <Link href="/signup?role=brand" className="btn btn-white px-7 py-3.5">
-            {t("launch_campaign")} →
+            {t("launch_campaign")}
           </Link>
         </div>
       </section>

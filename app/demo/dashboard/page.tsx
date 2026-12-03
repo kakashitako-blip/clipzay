@@ -145,7 +145,7 @@ function ClipperDemo({ t, lang }: { t: T; lang: "my" | "en" }) {
           </div>
         </div>
         <span className="btn btn-white px-6">
-          {t("wallet")} →
+          {t("wallet")}
         </span>
       </div>
 
@@ -218,7 +218,7 @@ function BrandDemo({ t, lang }: { t: T; lang: "my" | "en" }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="text-xs text-muted">{live.brand_name}</div>
-          <h1 className="text-2xl font-black">{t("my_campaigns")}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">{t("my_campaigns")}</h1>
         </div>
         <span className="btn btn-accent">
           + {t("new_campaign")}

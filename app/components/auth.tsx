@@ -58,7 +58,7 @@ export function StagePanel({
   return (
     <div className={`flex flex-col gap-8 ${className}`}>
       <div>
-        <span className="eyebrow bg-white/10 text-white/65">{eyebrow}</span>
+        <span className="eyebrow !text-white/65">{eyebrow}</span>
         <h2 className="mt-5 text-[2.1rem] font-semibold leading-[1.12] tracking-tight text-white sm:text-[2.75rem]">
           <Words text={pre} />
           <br />

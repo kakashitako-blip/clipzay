@@ -102,7 +102,7 @@ export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
           <h3 className="mt-0.5 font-bold leading-snug group-hover:text-lime">{c.title}</h3>
         </div>
         <div className="shrink-0 text-right">
-          <div className="font-mono text-xl font-black text-lime">{c.rate_per_1k.toLocaleString()}</div>
+          <div className="font-mono text-xl font-semibold text-lime">{c.rate_per_1k.toLocaleString()}</div>
           <div className="text-[10px] text-muted">{t("ks")} {t("per_1k")}</div>
         </div>
       </div>
@@ -145,7 +145,7 @@ export function Stat({ label, value }: { label: string; value: string }) {
   const m = /^(.*\d) (\D+)$/.exec(value);
   return (
     <div className="card p-4">
-      <div className="font-mono text-xl font-black sm:text-2xl">
+      <div className="font-mono text-xl font-semibold sm:text-2xl">
         {m ? (
           <>
             {m[1]} <span className="text-sm font-semibold text-muted">{m[2]}</span>

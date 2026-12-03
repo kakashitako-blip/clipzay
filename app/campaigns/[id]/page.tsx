@@ -74,16 +74,16 @@ export default async function CampaignPage({
             <div className="flex items-center gap-2 text-xs text-muted">
               {c.brand_name} <Status s={c.status} t={t} />
             </div>
-            <h1 className="mt-1 text-2xl font-black">{c.title}</h1>
+            <h1 className="mt-1 text-3xl font-semibold tracking-tight">{c.title}</h1>
             <div className="mt-4 grid grid-cols-3 gap-3 text-center">
               <div className="rounded-xl bg-panel-2 p-3">
-                <div className="font-mono text-xl font-black text-lime">
+                <div className="font-mono text-xl font-semibold text-lime">
                   {c.rate_per_1k.toLocaleString()}
                 </div>
                 <div className="text-[11px] text-muted">{t("ks")} {t("per_1k")}</div>
               </div>
               <div className="rounded-xl bg-panel-2 p-3">
-                <div className="font-mono text-xl font-black">
+                <div className="font-mono text-xl font-semibold">
                   {compact(c.max_per_clip)}
                 </div>
                 <div className="text-[11px] text-muted">
@@ -91,7 +91,7 @@ export default async function CampaignPage({
                 </div>
               </div>
               <div className="rounded-xl bg-panel-2 p-3">
-                <div className="font-mono text-xl font-black">
+                <div className="font-mono text-xl font-semibold">
                   {compact(c.min_views)}
                 </div>
                 <div className="text-[11px] text-muted">{t("min_views")}</div>

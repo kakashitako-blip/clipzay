@@ -40,7 +40,7 @@ export default async function Dashboard() {
     return (
       <div className="space-y-8">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-black">{t("my_campaigns")}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">{t("my_campaigns")}</h1>
           <Link href="/brand/new" className="btn btn-primary">
             + {t("new_campaign")}
           </Link>
@@ -99,6 +99,7 @@ export default async function Dashboard() {
 
   return (
     <div className="space-y-8">
+      <h1 className="text-3xl font-semibold tracking-tight">{t("dashboard")}</h1>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label={t("balance")} value={mmk(availableBalance(user.id), t("ks"))} />
         <Stat label={t("on_hold")} value={mmk(held.amount, t("ks"))} />

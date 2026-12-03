@@ -6,7 +6,6 @@ import { getT, getLang } from "@/lib/i18n";
 import { compact, DEMO_MODE } from "@/lib/config";
 import { Avatar, LeaderRow, StatusChip, type StatusLabels } from "../components/leaderboard";
 import { SAMPLE_LEADERS } from "@/lib/leaderboard-sample";
-import { Em } from "../components/ui";
 import { CountUp } from "../components/countup";
 import { SwapFade } from "../components/client";
 import { RankBadge } from "../components/icons";
@@ -46,10 +45,8 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
     <div className="space-y-6">
       <section className="grain relative left-1/2 -mt-8 w-screen -translate-x-1/2 bg-night px-4 pb-12 pt-12 text-white">
         <div className="mx-auto max-w-4xl text-center">
-          <span className="eyebrow text-white/60">{t("lb_eyebrow")}</span>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
-            <Em dark>{t("lb_title")}</Em>
-          </h1>
+          <span className="eyebrow !text-white/60">{t("lb_eyebrow")}</span>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">{t("lb_title")}</h1>
           <p className="mx-auto mt-3 max-w-xl text-sm text-white/60">{t("lb_sub")}</p>
 
           <div className="mt-6 inline-flex rounded-full bg-white/10 p-1 text-sm">

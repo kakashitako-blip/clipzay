@@ -69,7 +69,7 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-black">{t("live_campaigns")}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{t("live_campaigns")}</h1>
         {all.length > 0 && (
           <span className="text-xs text-muted">
             {list.length} / {all.length}
