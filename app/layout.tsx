@@ -166,7 +166,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
             {(
               [
-                [t("ft_product"), [["/campaigns", t("campaigns")], ["/leaderboard", t("lb_title")], ["/how-it-works", t("nav_how")], ["/brands", t("nav_brands")]]],
+                [t("ft_product"), [["/campaigns", t("campaigns")], ["/leaderboard", t("lb_title")], ["/how-it-works", t("nav_how")], ["/guide", t("nav_guide")], ["/brands", t("nav_brands")]]],
                 [t("ft_support"), [["/help", t("help")], ["/help#money", "FAQ"], ["/signup", t("signup")], ["/login", t("login")]]],
                 [t("ft_legal"), [["/terms", t("terms")], ["/privacy", t("privacy")]]],
               ] as [string, [string, string][]][]

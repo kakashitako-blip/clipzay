@@ -180,7 +180,12 @@ export default async function CampaignPage({
 
         <aside className="min-w-0 space-y-6">
           <div className="card p-5">
-            <h2 className="mb-3 font-bold"><IconLabel name="scissors">{t("submit_clip")}</IconLabel></h2>
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="font-bold"><IconLabel name="scissors">{t("submit_clip")}</IconLabel></h2>
+              <Link href="/guide" className="shrink-0 text-xs text-lime hover:underline">
+                {t("nav_guide")} →
+              </Link>
+            </div>
             {!user ? (
               <Link
                 href="/signup?role=clipper"

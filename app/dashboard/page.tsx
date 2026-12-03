@@ -167,9 +167,14 @@ export default async function Dashboard() {
       <section className="card p-5">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-bold">{t("clips")}</h2>
-          <Link href="/campaigns" className="text-sm text-lime hover:underline">
-            {t("campaigns")} →
-          </Link>
+          <div className="flex items-center gap-4 text-sm">
+            <Link href="/guide" className="text-muted hover:text-fg hover:underline">
+              {t("nav_guide")}
+            </Link>
+            <Link href="/campaigns" className="text-lime hover:underline">
+              {t("campaigns")} →
+            </Link>
+          </div>
         </div>
         {clips.length === 0 ? (
           <Empty>{t("nothing_here")}</Empty>
