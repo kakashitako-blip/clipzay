@@ -1,13 +1,14 @@
-import { tgChatOf } from "@/lib/db";
+import { tgCampaignsOn, tgChatOf } from "@/lib/db";
 import { tgEnabled } from "@/lib/telegram";
 import type { Key } from "@/lib/i18n";
-import { connectTelegramAction, disconnectTelegramAction } from "../actions";
+import { connectTelegramAction, disconnectTelegramAction, toggleCampaignAlertsAction } from "../actions";
 import { ActionForm, Submit } from "./client";
 
 /** Connect / status card for Telegram alerts. `nudge` = dashboard version: only shown while not connected. */
 export function TelegramCard({ userId, role, t, nudge = false }: { userId: number; role: string; t: (k: Key) => string; nudge?: boolean }) {
   if (!tgEnabled()) return null;
   const linked = !!tgChatOf(userId);
+  const campaignsOn = linked && tgCampaignsOn(userId);
   if (nudge && linked) return null;
   return (
     <section className="card flex flex-wrap items-center gap-4 p-5">
@@ -33,6 +34,16 @@ export function TelegramCard({ userId, role, t, nudge = false }: { userId: numbe
           </ActionForm>
           <p className="mt-1.5 text-[11px] text-muted">{t("tg_connect_h")}</p>
         </div>
+      )}
+      {linked && role === "clipper" && (
+        <ActionForm action={toggleCampaignAlertsAction} compact className="flex w-full items-center justify-between gap-3 border-t border-line pt-4">
+          <input type="hidden" name="on" value={campaignsOn ? "0" : "1"} />
+          <span className="text-sm">
+            {t("tg_campaigns")}
+            <span className="block text-xs text-muted">{t(campaignsOn ? "tg_campaigns_on" : "tg_campaigns_off")}</span>
+          </span>
+          <Submit variant="ghost" className="shrink-0 py-2 text-xs">{t(campaignsOn ? "tg_turn_off" : "tg_turn_on")}</Submit>
+        </ActionForm>
       )}
     </section>
   );

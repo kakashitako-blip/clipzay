@@ -14,7 +14,7 @@ import { fetchVideo, resolveVideoUrl } from "@/lib/tiktok";
 import { queryVideos } from "@/lib/tiktok-auth";
 import { accessTokenFor } from "@/lib/tiktok-session";
 import { finishPendingTikTok } from "@/lib/tiktok-link";
-import { esc, notify, notifyAdmins, notifyBrandNewClip, sendBudgetAlerts, SITE, tgBotLink, tgEnabled } from "@/lib/telegram";
+import { announceCampaign, esc, notify, notifyAdmins, notifyBrandNewClip, sendBudgetAlerts, SITE, tgBotLink, tgEnabled } from "@/lib/telegram";
 
 export type FormState = { error?: string; ok?: string };
 
@@ -229,6 +229,12 @@ export async function connectTelegramAction(): Promise<FormState> {
   const code = randomBytes(12).toString("hex");
   db.setTgCode(u.id, code);
   redirect(tgBotLink(code)); // opens the bot; its "Start" button sends /start <code> to our webhook
+}
+export async function toggleCampaignAlertsAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser();
+  db.setTgCampaigns(u.id, s(f, "on") === "1");
+  revalidatePath("/dashboard/profile");
+  return {};
 }
 export async function disconnectTelegramAction(): Promise<FormState> {
   const u = await requireUser();
@@ -448,6 +454,11 @@ export async function decideDepositAction(_: FormState, f: FormData): Promise<Fo
   const approve = s(f, "decision") === "approve";
   const d = db.getDepositRow(n(f, "id"));
   const res = await guard(() => db.decideDeposit(n(f, "id"), approve, s(f, "note")));
+  if (!res.error && d && approve) {
+    // first deposit puts a draft campaign live: tell the clippers (once per campaign)
+    const c = db.getCampaign(d.campaign_id);
+    if (c?.status === "active") announceCampaign(c);
+  }
   if (!res.error && d)
     notify(
       d.user_id,

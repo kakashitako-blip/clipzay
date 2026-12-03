@@ -388,7 +388,9 @@ function open(): DatabaseSync {
   addCol("users", "tg_chat_id", "TEXT");
   addCol("users", "tg_code", "TEXT");
   addCol("users", "tg_code_at", "TEXT");
-  addCol("campaigns", "budget_alert", "INTEGER NOT NULL DEFAULT 0"); // 0 none · 1 "running low" sent · 2 "used up" sent // uploads/covers file name, or a /public path for the example campaigns // the video's caption when submitted (TikTok API / page)
+  addCol("campaigns", "budget_alert", "INTEGER NOT NULL DEFAULT 0");
+  addCol("users", "tg_campaigns", "INTEGER NOT NULL DEFAULT 1"); // clipper wants "new campaign" alerts (opt-out)
+  addCol("campaigns", "announced", "INTEGER NOT NULL DEFAULT 0"); // "new campaign" alert already sent // 0 none · 1 "running low" sent · 2 "used up" sent // uploads/covers file name, or a /public path for the example campaigns // the video's caption when submitted (TikTok API / page)
   addCol("social_accounts", "refresh_expires_at", "TEXT");
   // TikTok's numeric user id, pinned at bio verification / first clip. Survives handle renames, so a
   // renamed-away handle can't be used to pass off the new owner's videos as ours.
@@ -554,6 +556,25 @@ export function unlinkTg(userId: number) {
 /** The bot was blocked or the chat is gone: forget it everywhere. */
 export function unlinkTgChat(chatId: string) {
   run("UPDATE users SET tg_chat_id = NULL WHERE tg_chat_id = ?", chatId);
+}
+/** Clippers who linked Telegram, aren't banned and still want "new campaign" alerts. */
+export function campaignAlertChats(): string[] {
+  return all<{ tg_chat_id: string }>(
+    "SELECT tg_chat_id FROM users WHERE role = 'clipper' AND banned = 0 AND tg_chat_id IS NOT NULL AND tg_campaigns = 1",
+  ).map((r) => r.tg_chat_id);
+}
+/** Claim the one-time "new campaign" broadcast. True only for the first caller (atomic). */
+export function claimAnnouncement(campaignId: number): boolean {
+  return run("UPDATE campaigns SET announced = 1 WHERE id = ? AND announced = 0 AND status = 'active'", campaignId).changes === 1;
+}
+export function setTgCampaigns(userId: number, on: boolean) {
+  run("UPDATE users SET tg_campaigns = ? WHERE id = ?", on ? 1 : 0, userId);
+}
+export function setTgCampaignsByChat(chatId: string, on: boolean): number {
+  return Number(run("UPDATE users SET tg_campaigns = ? WHERE tg_chat_id = ?", on ? 1 : 0, chatId).changes);
+}
+export function tgCampaignsOn(userId: number): boolean {
+  return one<{ tg_campaigns: number }>("SELECT tg_campaigns FROM users WHERE id = ?", userId)?.tg_campaigns === 1;
 }
 export function tgAdminChats(usernames: string[]): string[] {
   if (!usernames.length) return [];

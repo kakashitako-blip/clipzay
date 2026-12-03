@@ -4,7 +4,7 @@
 // With no token everything here is a no-op and the UI hides the Telegram section.
 // TELEGRAM_API_BASE can point at a fake server for local tests.
 import { mmk } from "./config";
-import { takeBudgetAlerts, tgAdminChats, tgChatOf, unlinkTgChat } from "./db";
+import { campaignAlertChats, claimAnnouncement, takeBudgetAlerts, tgAdminChats, tgChatOf, unlinkTgChat } from "./db";
 
 export const SITE = process.env.SITE_URL ?? "https://shalclip.com";
 
@@ -76,4 +76,23 @@ export function sendBudgetAlerts() {
         : `🏁 <b>${esc(a.title)}</b> ရဲ့ budget ကုန်သွားလို့ campaign ရပ်သွားပါပြီ။ ငွေဖြည့်ရင် ပြန်စလို့ရပါတယ်။\n${SITE}/brand/campaigns/${a.id}`,
     );
   }
+}
+
+/**
+ * "New campaign" broadcast to every clipper who opted in — once per campaign, the first time it goes live.
+ * Sent in the background ~25 messages/second (Telegram allows ~30/s per bot), so the admin's click returns at once.
+ */
+export function announceCampaign(c: { id: number; title: string; brand_name?: string; rate_per_1k: number; pool: number }) {
+  if (!tgEnabled() || !claimAnnouncement(c.id)) return;
+  const chats = campaignAlertChats();
+  const html =
+    `🆕 <b>Campaign အသစ်</b>${c.brand_name ? ` — ${esc(c.brand_name)}` : ""}\n<b>${esc(c.title)}</b>\n` +
+    `View ၁,၀၀၀ ကို <b>${mmk(c.rate_per_1k, "ကျပ်")}</b> · Budget ${mmk(c.pool, "ကျပ်")}\n${SITE}/campaigns/${c.id}\n\n` +
+    `<i>ဒီ alert မလိုရင် /nocampaigns</i>`;
+  void (async () => {
+    for (const chat of chats) {
+      await sendTg(chat, html);
+      await new Promise((r) => setTimeout(r, 40));
+    }
+  })();
 }
