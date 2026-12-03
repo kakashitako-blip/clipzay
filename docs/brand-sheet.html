@@ -2,15 +2,17 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Myanmar:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&family=Noto+Sans+Myanmar:wght@400;600;700&display=swap">
 <style>
 /* Layout: one long spec sheet in the brand's own clothes — white editorial page, navy "night" bands for dark specimens, pill-shaped everything. */
 :root {
-  --shal-blue: #2f62ff;
+  --shal-orange: #c94208;
   --ink-navy: #0d1630;
   --night: #0b1226;
-  --violet: #7b5cff;
-  --rose: #e2335f;
+  --amber: #ffa21f;
+  --flame: #ef4a0d;
+  --grad: linear-gradient(135deg in oklch, #f5680f, #d4370a);
+  --rose: #c92a52;
   --mist: #f3f5fa;
 
   --bg: #ffffff;
@@ -18,7 +20,7 @@
   --fg: #0d1630;
   --muted: #626a88;
   --line: #e4e7ef;
-  --accent: #2f62ff;
+  --accent: #c94208;
   --band: #0b1226;
   --band-fg: #eef1fa;
   --band-muted: #95a0c2;
@@ -26,7 +28,6 @@
 
   --f-ui: "Geist", "Noto Sans Myanmar", system-ui, -apple-system, sans-serif;
   --f-my: "Noto Sans Myanmar", "Geist", system-ui, sans-serif;
-  --f-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --f-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
@@ -56,7 +57,9 @@ body {
 h1, h2, h3 { text-wrap: balance; margin: 0; letter-spacing: -0.02em; }
 p { margin: 0; }
 .my { font-family: var(--f-my); line-height: 1.8; }
-.em { font-family: var(--f-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+/* highlight words: same font, bold, the orange gradient clipped to the text (serif italic retired 2026-12-01) */
+.em, .hl { font-style: normal; font-weight: 700; color: var(--accent); background: linear-gradient(100deg in oklch, #e0560c, #bf300a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding-block: .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.em-dark { background-image: linear-gradient(100deg in oklch, #ffc27a, #ff7d3a); }
 .mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
 .eyebrow {
   display: inline-flex; align-items: center; gap: .4rem; width: fit-content;
@@ -70,8 +73,8 @@ p { margin: 0; }
   margin-top: calc(-1 * env(safe-area-inset-top, 0px));
   padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem); padding-bottom: 3.5rem;
   background:
-    radial-gradient(60% 80% at 85% 10%, rgba(47,98,255,.35), transparent 60%),
-    radial-gradient(40% 60% at 10% 100%, rgba(123,92,255,.22), transparent 60%),
+    radial-gradient(60% 80% at 85% 10%, rgba(245,104,15,.35), transparent 60%),
+    radial-gradient(40% 60% at 10% 100%, rgba(255,162,31,.2), transparent 60%),
     var(--night);
   color: #eef1fa;
 }
@@ -79,7 +82,7 @@ p { margin: 0; }
 .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .hero-top .meta { font-size: .75rem; color: #95a0c2; }
 .hero h1 { font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 1.02; font-weight: 700; }
-.hero h1 .em { color: #8fa9ff; }
+.hero h1 .em { color: #ffa463; background-image: linear-gradient(100deg in oklch, #ffc27a, #ff7d3a); }
 .hero .lede { max-width: 58ch; color: #c3cbe4; font-size: 1.02rem; }
 .hero .lede .my { display: block; margin-top: .5rem; color: #95a0c2; font-size: .95rem; }
 .index { display: flex; flex-wrap: wrap; gap: .4rem; }
@@ -95,7 +98,7 @@ section.band { background: var(--band); color: var(--band-fg); border-bottom: 0;
 .sec-head { display: grid; gap: .7rem; margin-bottom: 2rem; max-width: 70ch; }
 .sec-head h2 { font-size: clamp(1.7rem, 3.6vw, 2.4rem); font-weight: 700; line-height: 1.1; }
 .sec-head h2 .em { color: var(--accent); }
-.band .sec-head h2 .em { color: #8fa9ff; }
+.band .sec-head h2 .em { color: #ffa463; background-image: linear-gradient(100deg in oklch, #ffc27a, #ff7d3a); }
 .sec-head p { color: var(--muted); }
 .band .sec-head p { color: var(--band-muted); }
 .grid { display: grid; gap: 1rem; }
@@ -122,11 +125,13 @@ section.band { background: var(--band); color: var(--band-fg); border-bottom: 0;
 .logo-stage { border-radius: 1.4rem; min-height: 200px; display: grid; place-items: center; padding: 2rem; }
 .st-white { background: #fff; border: 1px solid var(--line); color: #0d1630; }
 .st-navy { background: #0b1226; color: #fff; }
-.st-blue { background: #2f62ff; color: #fff; }
+.st-blue { background: var(--grad); color: #fff; }
 .st-mist { background: #f3f5fa; color: #0d1630; }
 .lockup { display: inline-flex; align-items: center; gap: .55em; font-family: var(--f-ui); font-weight: 600; letter-spacing: -0.02em; font-size: 2.2rem; }
 .lockup svg { width: 1.6em; height: 1.6em; flex: none; }
-.lockup .em { font-size: 1.12em; }
+.lockup .em { font-size: 1em; font-weight: 600; background: none; -webkit-text-fill-color: currentColor; color: var(--accent); }
+.st-navy .lockup .em, .hero .lockup .em { color: #ffa463; }
+.st-blue .lockup .em { color: #fff; }
 .cap { font-size: .78rem; color: var(--muted); margin-top: .5rem; }
 .construct { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: stretch; }
 .construct svg text { font-family: var(--f-mono); font-size: 1.6px; fill: var(--muted); }
@@ -148,19 +153,20 @@ section.band { background: var(--band); color: var(--band-fg); border-bottom: 0;
 .sw-sm .sw .chip { height: 80px; }
 .ratio { display: flex; height: 54px; border-radius: 999px; overflow: hidden; margin-top: 1.5rem; border: 1px solid var(--line); }
 .ratio div { display: grid; place-items: center; font-size: .72rem; font-weight: 600; }
-.grad { height: 70px; border-radius: 1.1rem; background: linear-gradient(90deg in oklch, #2f62ff, #7b5cff); }
+.grad { height: 70px; border-radius: 1.1rem; background: linear-gradient(90deg in oklch, #ffa21f, #ef4a0d); }
+.grad.fill { background: var(--grad); }
 .looks { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
 .look { border: 1px solid var(--line); border-radius: 1.4rem; overflow: hidden; display: grid; align-content: start; }
 .look .pv { height: 190px; padding: 1.1rem; display: flex; flex-direction: column; justify-content: flex-end; gap: .5rem; position: relative; overflow: hidden; }
 .look .txt { padding: 1.1rem 1.2rem 1.3rem; display: grid; gap: .4rem; }
 .look .txt p { color: var(--muted); font-size: .88rem; }
-.pv-a { background: radial-gradient(70% 55% at 50% 0%, rgba(47,98,255,.45), transparent 70%), linear-gradient(180deg, #2a3350 0%, #1a2240 45%, #0b1226 100%); color: #fff; text-align: center; align-items: center; }
+.pv-a { background: radial-gradient(70% 55% at 50% 0%, rgba(245,104,15,.42), transparent 70%), linear-gradient(180deg, #2a3350 0%, #1a2240 45%, #0b1226 100%); color: #fff; text-align: center; align-items: center; }
 .pv-a .blob { position: absolute; border-radius: 50%; filter: blur(22px); opacity: .5; }
 .pv-b { background: #fff; color: #0d1630; border-bottom: 1px solid #e4e7ef; }
 .pv-b .cardx { border: 1px solid #e4e7ef; border-radius: 1rem; padding: .7rem .8rem; display: grid; gap: .4rem; background: #fff; }
 .pv-c { background: #0b1226; color: #fff; flex-direction: row; align-items: flex-end; justify-content: center; gap: .5rem; }
 .pv-c .pod { width: 30%; border-radius: .9rem; padding: .6rem .4rem; display: grid; justify-items: center; gap: .3rem; font-family: var(--f-mono); font-size: .7rem; }
-.pv-c .disc { width: 26px; height: 26px; border-radius: 50%; background: #2f62ff; display: grid; place-items: center; font: 700 .7rem var(--f-ui); }
+.pv-c .disc { width: 26px; height: 26px; border-radius: 50%; background: var(--grad); display: grid; place-items: center; font: 700 .7rem var(--f-ui); }
 .nevers { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; counter-reset: n; }
 .nevers li { display: grid; grid-template-columns: 1.8rem 1fr; gap: .6rem; align-items: start; font-size: .9rem; color: var(--muted); }
 .nevers li b { color: var(--fg); }
@@ -196,7 +202,7 @@ section.band { background: var(--band); color: var(--band-fg); border-bottom: 0;
 .canvas-box .tags { position: absolute; inset: .7rem .7rem auto; display: flex; justify-content: space-between; pointer-events: none; }
 .canvas-box .tags span { font-size: .66rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; background: rgba(11,18,38,.75); color: #fff; padding: .25rem .6rem; border-radius: 999px; }
 .slider { display: grid; gap: .3rem; margin-top: .8rem; }
-.slider input { width: 100%; accent-color: #2f62ff; }
+.slider input { width: 100%; accent-color: #c94208; }
 .slider label { font-size: .75rem; color: var(--band-muted); }
 .recipe { width: 100%; border-collapse: collapse; font-size: .86rem; }
 .recipe td { padding: .45rem .3rem; border-bottom: 1px solid var(--band-line); }
@@ -208,7 +214,7 @@ section.band { background: var(--band); color: var(--band-fg); border-bottom: 0;
 /* social */
 .phone-row { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); align-items: start; }
 .phone { aspect-ratio: 9 / 16; max-width: 300px; width: 100%; border-radius: 1.6rem; position: relative; overflow: hidden; margin-inline: auto;
-  background: radial-gradient(70% 50% at 50% 35%, #3b5bd6, #0b1226 75%); color: #fff; }
+  background: radial-gradient(70% 50% at 50% 35%, #b8470f, #0b1226 75%); color: #fff; }
 .phone .safe { position: absolute; border: 1.5px dashed rgba(255,255,255,.55); border-radius: .6rem; top: 13%; left: 6%; right: 15%; bottom: 25%; }
 .phone .ui-r { position: absolute; right: 0; top: 30%; bottom: 25%; width: 13%; background: rgba(226,51,95,.25); }
 .phone .ui-b { position: absolute; left: 0; right: 0; bottom: 0; height: 23%; background: rgba(226,51,95,.25); }
@@ -216,14 +222,14 @@ section.band { background: var(--band); color: var(--band-fg); border-bottom: 0;
 .phone .zl { position: absolute; font-size: .58rem; font-family: var(--f-mono); color: #ffd1dc; }
 .phone .cap1 { position: absolute; left: 10%; right: 19%; top: 50%; text-align: center; font-weight: 800; font-size: 1.05rem; line-height: 1.25; }
 .phone .cap1 span { background: #fff; color: #0d1630; padding: .1em .35em; border-radius: .3em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.phone .cap1 .hl { background: #2f62ff; color: #fff; }
+.phone .cap1 .hl { background: var(--grad); color: #fff; -webkit-text-fill-color: #fff; padding-block: .1em; }
 .phone .wm { position: absolute; left: 7%; top: 14.5%; display: flex; align-items: center; gap: .3rem; font-size: .7rem; font-weight: 600; opacity: .9; }
 .phone .wm svg { width: 16px; height: 16px; }
 .cover { aspect-ratio: 9 / 16; max-width: 300px; width: 100%; margin-inline: auto; border-radius: 1.6rem; overflow: hidden; position: relative;
   background: #f3f5fa; color: #0d1630; display: flex; flex-direction: column; justify-content: space-between; padding: 1.4rem; }
 .cover .top { display: flex; justify-content: space-between; align-items: center; font-size: .7rem; font-weight: 600; }
 .cover .t { font-size: 1.9rem; font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; }
-.cover .t .em { color: #2f62ff; font-weight: 400; }
+.cover .t .em { font-weight: 800; }
 .cover .money { font-family: var(--f-mono); font-size: 1.05rem; background: #0d1630; color: #fff; padding: .45rem .8rem; border-radius: 999px; width: fit-content; }
 .cover .my { font-size: .82rem; color: #3a4466; }
 
@@ -231,22 +237,22 @@ section.band { background: var(--band); color: var(--band-fg); border-bottom: 0;
 .ui-demo { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
 .btn { display: inline-flex; align-items: center; gap: .4rem; border-radius: 999px; padding: .6rem 1.15rem; font: 600 .875rem var(--f-ui); border: 1px solid transparent; cursor: pointer; transition: transform .08s, filter .15s, background .15s; }
 .btn:active { transform: scale(.97); }
-.btn:focus-visible { outline: 2px solid #2f62ff; outline-offset: 2px; }
+.btn:focus-visible { outline: 2px solid #c94208; outline-offset: 2px; }
 .b-primary { background: #0d1630; color: #fff; }
 .b-primary:hover { filter: brightness(1.25); }
-.b-accent { background: #2f62ff; color: #fff; }
+.b-accent { background: var(--grad); color: #fff; box-shadow: 0 10px 24px -12px rgba(226,74,12,.75); }
 .b-white { background: #fff; color: #0d1630; box-shadow: 0 1px 2px rgba(13,22,48,.08); border-color: #e4e7ef; }
-.b-danger { background: #fff; color: #e2335f; border-color: rgba(226,51,95,.4); }
+.b-danger { background: #fff; color: #c92a52; border-color: rgba(201,42,82,.4); }
 .pill { display: inline-flex; border-radius: 999px; padding: .12rem .6rem; font-size: .7rem; font-weight: 600; border: 1px solid var(--line); }
 .p-ok { color: #047857; border-color: rgba(4,120,87,.35); }
 .p-wait { color: #b45309; border-color: rgba(217,119,6,.45); }
-.p-bad { color: #e2335f; border-color: rgba(226,51,95,.45); }
+.p-bad { color: #c92a52; border-color: rgba(201,42,82,.45); }
 .mini-card { border: 1px solid var(--line); border-radius: 1.4rem; padding: 1.2rem; display: grid; gap: .7rem; }
 .mini-card .row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
 .bar { height: 6px; border-radius: 999px; background: var(--surface); overflow: hidden; }
-.bar span { display: block; height: 100%; width: 64%; background: linear-gradient(90deg in oklch, #2f62ff, #7b5cff); }
+.bar span { display: block; height: 100%; width: 64%; background: linear-gradient(90deg in oklch, #ffa21f, #ef4a0d); }
 .input { width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: .8rem; padding: .6rem .85rem; color: var(--fg); font: inherit; outline: none; }
-.input:focus { border-color: #2f62ff; }
+.input:focus { border-color: #c94208; }
 .tokens { width: 100%; border-collapse: collapse; font-size: .84rem; }
 .tokens td { padding: .5rem .4rem; border-bottom: 1px solid var(--line); }
 .tokens td:first-child { color: var(--muted); }
@@ -269,7 +275,7 @@ section.band { background: var(--band); color: var(--band-fg); border-bottom: 0;
 /* motion */
 .motion-demo { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 .track { height: 46px; border-radius: 999px; background: var(--surface); position: relative; overflow: hidden; }
-.dot { position: absolute; top: 8px; left: 8px; width: 30px; height: 30px; border-radius: 999px; background: #2f62ff; }
+.dot { position: absolute; top: 8px; left: 8px; width: 30px; height: 30px; border-radius: 999px; background: var(--grad); }
 .play .dot { animation: slide var(--d) var(--e) infinite alternate; }
 @keyframes slide { to { left: calc(100% - 38px); } }
 @media (prefers-reduced-motion: reduce) { .play .dot { animation: none; } }
@@ -280,8 +286,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="mark" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="8" fill="#2f62ff"/><path d="M11 8.5v11l9-5.5z" fill="#fff"/></symbol>
-    <symbol id="mark-w" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="8" fill="#fff"/><path d="M11 8.5v11l9-5.5z" fill="#2f62ff"/></symbol>
+    <linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa21f"/><stop offset="1" stop-color="#e23d0b"/></linearGradient>
+    <symbol id="mark" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="8" fill="url(#mg)"/><path d="M11 8.5v11l9-5.5z" fill="#fff"/></symbol>
+    <symbol id="mark-w" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="8" fill="#fff"/><path d="M11 8.5v11l9-5.5z" fill="#e8500c"/></symbol>
     <symbol id="mark-n" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="8" fill="#0d1630"/><path d="M11 8.5v11l9-5.5z" fill="#fff"/></symbol>
   </defs>
 </svg>
@@ -290,7 +297,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
   <div class="wrap">
     <div class="hero-top">
       <span class="lockup" style="font-size:1.3rem;color:#fff"><svg><use href="#mark"/></svg><span><span class="em">Shal</span>Clip</span></span>
-      <span class="meta mono">Brand Book · v1.1 · Nov 2026</span>
+      <span class="meta mono">Brand Book · v2.0 · Dec 2026</span>
     </div>
     <h1>Clip Myanmar's <span class="em">biggest moments.</span><br>Get paid for every view.</h1>
     <p class="lede">The rules for how ShalClip looks, sounds and moves: logo, colour, type, video grade, social formats, UI and voice. Everything here matches what is already live on the site.
@@ -362,21 +369,21 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
       <div class="look">
         <div class="pv pv-a" aria-hidden="true">
           <span class="blob" style="width:120px;height:120px;background:#c2416b;left:8%;top:30%"></span>
-          <span class="blob" style="width:140px;height:140px;background:#3b5bd6;right:4%;top:10%"></span>
-          <span style="position:relative;font:700 1.35rem/1.15 var(--f-my)">ကလစ်လုပ်ပြီး<br><span class="em" style="font-family:var(--f-serif);font-weight:400;font-size:1.5rem">moments</span></span>
-          <span style="position:relative;background:#fff;color:#0d1630;border-radius:999px;padding:.3rem .9rem;font:600 .75rem var(--f-my)">Clip စလုပ်မယ်</span>
+          <span class="blob" style="width:140px;height:140px;background:#e8500c;right:4%;top:10%"></span>
+          <span style="position:relative;font:700 1.35rem/1.15 var(--f-my)">ကလစ်လုပ်ပြီး<br><span class="em em-dark" style="font-size:1.5rem">moments</span></span>
+          <span style="position:relative;background:var(--grad);color:#fff;border-radius:999px;padding:.3rem .9rem;font:600 .75rem var(--f-my)">Clip စလုပ်မယ်</span>
         </div>
-        <div class="txt"><span class="lbl">A · Night stage</span><p>Night ground, a blurred creator collage under a Shal Blue glow, white type, one serif-italic word, white pill CTA.</p><p><b style="color:var(--fg)">Use for:</b> video openers, ads, heroes, end cards.</p></div>
+        <div class="txt"><span class="lbl">A · Night stage</span><p>Night ground, a blurred creator collage under an orange glow, white type, one bold word in the light orange gradient, orange gradient pill CTA.</p><p><b style="color:var(--fg)">Use for:</b> video openers, ads, heroes, end cards.</p></div>
       </div>
       <div class="look">
         <div class="pv pv-b" aria-hidden="true">
           <div class="cardx">
-            <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:.85rem">Shwe Cola challenge</b><span class="mono" style="color:#2f62ff;font-size:1.2rem;font-weight:500">2,500</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:.85rem">Shwe Cola challenge</b><span class="mono" style="color:#c94208;font-size:1.2rem;font-weight:500">2,500</span></div>
             <div class="bar" style="background:#f3f5fa"><span style="width:40%"></span></div>
             <span class="mono" style="font-size:.68rem;color:#626a88">4,049,250 Ks budget · 10%</span>
           </div>
         </div>
-        <div class="txt"><span class="lbl">B · Daylight ledger</span><p>White ground, hairline cards, big mono numbers in Shal Blue, the blue→violet progress bar.</p><p><b style="color:var(--fg)">Use for:</b> product UI, explainers, numbers, how-it-works.</p></div>
+        <div class="txt"><span class="lbl">B · Daylight ledger</span><p>White ground, hairline cards, big mono numbers in Shal Orange, the amber→flame progress bar.</p><p><b style="color:var(--fg)">Use for:</b> product UI, explainers, numbers, how-it-works.</p></div>
       </div>
       <div class="look">
         <div class="pv pv-c" aria-hidden="true">
@@ -384,7 +391,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
           <div class="pod" style="background:linear-gradient(180deg,rgba(252,211,77,.25),rgba(255,255,255,.05));box-shadow:inset 0 0 0 1px rgba(252,211,77,.5);height:85%"><span class="disc">C</span>326,250</div>
           <div class="pod" style="background:linear-gradient(180deg,rgba(251,146,60,.2),rgba(255,255,255,.05));box-shadow:inset 0 0 0 1px rgba(251,146,60,.4);height:62%"><span class="disc">T</span>300,750</div>
         </div>
-        <div class="txt"><span class="lbl">C · Podium glass</span><p>Night ground, translucent gold / silver / bronze cards, Shal Blue avatar discs, white mono money.</p><p><b style="color:var(--fg)">Use for:</b> payouts, ranks, milestones, celebrations.</p></div>
+        <div class="txt"><span class="lbl">C · Podium glass</span><p>Night ground, translucent gold / silver / bronze cards, orange gradient avatar discs, white mono money.</p><p><b style="color:var(--fg)">Use for:</b> payouts, ranks, milestones, celebrations.</p></div>
       </div>
     </div>
     <div class="box" style="margin-top:1rem">
@@ -393,7 +400,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
         <li><span><b>Look like a scam ad.</b> No cash or coin piles, no flashing red/yellow, no "earn lakhs from home" claims, no fake countdowns.</span></li>
         <li><span><b>Look like a CapCut template.</b> No neon, glitch, RGB split, shake or lens-flare packs. One effect per shot at most.</span></li>
         <li><span><b>Slant Burmese.</b> No fake italics or serif on Myanmar text, never below 1.6 line-height. The site enforces this with its <span class="mono">&lt;Em&gt;</span> component.</span></li>
-        <li><span><b>Bend the brand colours.</b> No rainbow gradients, no glow on the logo, no second loud accent beside Shal Blue.</span></li>
+        <li><span><b>Bend the brand colours.</b> No rainbow gradients, no glow on the logo, no second loud accent beside Shal Orange.</span></li>
         <li><span><b>Use real creators' faces in our own ads</b> without permission. The covers on the homepage are demo placeholders.</span></li>
       </ol>
     </div>
@@ -406,12 +413,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
     <div class="sec-head">
       <span class="eyebrow">Logo</span>
       <h2>A play button in a <span class="em">soft square.</span></h2>
-      <p>The mark is a Shal Blue rounded square with a white play triangle: a clip, ready to run. The wordmark sets <i>Shal</i> in Instrument Serif italic and <b>Clip</b> in Geist Semibold, the same contrast we use in headlines.</p>
+      <p>The mark is a rounded square in the amber→red-orange brand gradient with a white play triangle: a clip, ready to run. The wordmark is Geist Semibold, <b>Shal</b> in Shal Orange and <b>Clip</b> in Ink Navy (Light Orange and white on dark).</p>
     </div>
     <div class="grid g2">
       <div><div class="logo-stage st-white"><span class="lockup"><svg><use href="#mark"/></svg><span><span class="em">Shal</span>Clip</span></span></div><p class="cap">Primary: on white or Mist. Use this whenever you can.</p></div>
-      <div><div class="logo-stage st-navy"><span class="lockup"><svg><use href="#mark"/></svg><span><span class="em">Shal</span>Clip</span></span></div><p class="cap">Reversed: on Night or Ink Navy. Mark stays blue.</p></div>
-      <div><div class="logo-stage st-blue"><span class="lockup"><svg><use href="#mark-w"/></svg><span><span class="em">Shal</span>Clip</span></span></div><p class="cap">On Shal Blue: the square flips to white, triangle goes blue.</p></div>
+      <div><div class="logo-stage st-navy"><span class="lockup"><svg><use href="#mark"/></svg><span><span class="em">Shal</span>Clip</span></span></div><p class="cap">Reversed: on Night or Ink Navy. The mark keeps its gradient.</p></div>
+      <div><div class="logo-stage st-blue"><span class="lockup"><svg><use href="#mark-w"/></svg><span><span class="em">Shal</span>Clip</span></span></div><p class="cap">On the brand gradient: the square flips to white, triangle goes orange.</p></div>
       <div><div class="logo-stage st-mist" style="gap:2rem;display:flex;flex-wrap:wrap;justify-content:center">
         <svg width="72" height="72" aria-label="Mark"><use href="#mark"/></svg>
         <svg width="72" height="72" aria-label="Mark, navy"><use href="#mark-n"/></svg>
@@ -428,7 +435,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
           <g stroke="var(--line)" stroke-width=".12">
             <path d="M0 0v28M7 0v28M14 0v28M21 0v28M28 0v28M0 0h28M0 7h28M0 14h28M0 21h28M0 28h28"/>
           </g>
-          <rect x="2" y="2" width="24" height="24" rx="8" fill="#2f62ff"/>
+          <rect x="2" y="2" width="24" height="24" rx="8" fill="url(#mg)"/>
           <path d="M11 8.5v11l9-5.5z" fill="#fff"/>
           <circle cx="10" cy="10" r="8" fill="none" stroke="#fff" stroke-width=".15" stroke-dasharray=".6 .5"/>
           <text x="2" y="31">24 × 24, radius 8</text>
@@ -453,8 +460,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
     <div class="donts">
       <div class="dont"><div class="pic"><svg width="90" height="50" viewBox="0 0 28 28" preserveAspectRatio="none"><use href="#mark"/></svg></div><span>Stretch or squash</span></div>
       <div class="dont"><div class="pic"><svg width="56" height="56" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="8" fill="#22c55e"/><path d="M11 8.5v11l9-5.5z" fill="#fff"/></svg></div><span>Recolour the mark</span></div>
-      <div class="dont"><div class="pic"><svg width="56" height="56" viewBox="0 0 28 28"><defs><linearGradient id="gx" x1="0" x2="1"><stop offset="0" stop-color="#ff3fa4"/><stop offset="1" stop-color="#ffb400"/></linearGradient></defs><rect x="2" y="2" width="24" height="24" rx="8" fill="url(#gx)"/><path d="M11 8.5v11l9-5.5z" fill="#fff"/></svg></div><span>Add gradients or glow</span></div>
-      <div class="dont"><div class="pic"><svg width="56" height="56" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="1" fill="#2f62ff"/><path d="M11 8.5v11l9-5.5z" fill="#fff"/></svg></div><span>Change the corners</span></div>
+      <div class="dont"><div class="pic"><svg width="56" height="56" viewBox="0 0 28 28"><defs><linearGradient id="gx" x1="0" x2="1"><stop offset="0" stop-color="#ff3fa4"/><stop offset="1" stop-color="#ffb400"/></linearGradient></defs><rect x="2" y="2" width="24" height="24" rx="8" fill="url(#gx)"/><path d="M11 8.5v11l9-5.5z" fill="#fff"/></svg></div><span>Swap the gradient or add glow</span></div>
+      <div class="dont"><div class="pic"><svg width="56" height="56" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="1" fill="url(#mg)"/><path d="M11 8.5v11l9-5.5z" fill="#fff"/></svg></div><span>Change the corners</span></div>
       <div class="dont"><div class="pic" style="background:linear-gradient(135deg,#ff9a3c,#3cb371);border-radius:.8rem;width:100%"><svg width="40" height="40"><use href="#mark"/></svg></div><span>Place on busy photos without a plate</span></div>
     </div>
   </div>
@@ -465,24 +472,27 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Colour</span>
-      <h2>Lots of white, navy ink, <span class="em">one electric blue.</span></h2>
-      <p>The palette is cool and clean so money figures and creator thumbnails carry the colour. Shal Blue is the only loud colour; use it for the one thing you want tapped or noticed.</p>
+      <h2>Deep navy, warm light, <span class="em">one orange flame.</span></h2>
+      <p>Navy neutrals with one warm accent: orange is navy's complement, so it pops without a second colour. Shal Orange is the only loud colour; use it for the one thing you want tapped or noticed. Changed from Shal Blue #2F62FF on 3 Dec 2026. The site opens in dark mode by default; light mode is one tap away.</p>
     </div>
     <div class="sw-main">
-      <div class="sw"><div class="chip" style="background:#2f62ff;color:#fff"><span class="role">Primary · accent</span><b>Shal Blue</b></div><div class="codes"><span>HEX #2F62FF</span><span>RGB 47 98 255</span><span>CMYK 82 62 0 0</span><span>OKLCH .564 .239 265</span><span class="use">Links, highlights, the logo, one CTA per screen.</span></div></div>
+      <div class="sw"><div class="chip" style="background:#c94208;color:#fff"><span class="role">Primary · accent</span><b>Shal Orange</b></div><div class="codes"><span>HEX #C94208</span><span>RGB 201 66 8</span><span>CMYK 0 67 96 21</span><span>OKLCH .566 .180 38</span><span class="use">Links, key numbers, selected states, "Shal" in the wordmark.</span></div></div>
+      <div class="sw"><div class="chip" style="background:linear-gradient(135deg in oklch,#f5680f,#d4370a);color:#fff"><span class="role">Primary · fill</span><b>Brand gradient</b></div><div class="codes"><span>#F5680F → #D4370A</span><span>135° in OKLCH</span><span>Logo mark: #FFA21F → #E23D0B</span><span class="use">CTA pills, the logo mark, app icon, avatar discs. White text on it.</span></div></div>
       <div class="sw"><div class="chip" style="background:#0d1630;color:#fff"><span class="role">Primary · text</span><b>Ink Navy</b></div><div class="codes"><span>HEX #0D1630</span><span>RGB 13 22 48</span><span>CMYK 73 54 0 81</span><span>OKLCH .208 .053 267</span><span class="use">All body text, primary buttons, headlines.</span></div></div>
       <div class="sw"><div class="chip" style="background:#0b1226;color:#fff"><span class="role">Primary · dark ground</span><b>Night</b></div><div class="codes"><span>HEX #0B1226</span><span>RGB 11 18 38</span><span>CMYK 71 53 0 85</span><span>OKLCH .188 .042 268</span><span class="use">Hero bands, video end cards, dark sections.</span></div></div>
       <div class="sw"><div class="chip" style="background:#ffffff;color:#0d1630;border-bottom:1px solid #e4e7ef"><span class="role">Primary · page</span><b>White</b></div><div class="codes"><span>HEX #FFFFFF</span><span>RGB 255 255 255</span><span>CMYK 0 0 0 0</span><span>OKLCH 1 0 0</span><span class="use">The page. Most of every layout is white.</span></div></div>
     </div>
     <div class="sw-sm">
-      <div class="sw"><div class="chip" style="background:#8fa9ff;color:#0b1226"><b>Light Blue</b></div><div class="codes"><span>#8FA9FF</span><span class="use">Shal Blue on dark grounds.</span></div></div>
-      <div class="sw"><div class="chip" style="background:#7b5cff;color:#fff"><b>Violet</b></div><div class="codes"><span>#7B5CFF</span><span class="use">Gradient partner only.</span></div></div>
+      <div class="sw"><div class="chip" style="background:#ffa463;color:#0b1226"><b>Light Orange</b></div><div class="codes"><span>#FFA463</span><span class="use">Shal Orange on Night (9.5:1).</span></div></div>
+      <div class="sw"><div class="chip" style="background:#ff8a3d;color:#0b1226"><b>Orange (dark mode)</b></div><div class="codes"><span>#FF8A3D</span><span class="use">Links and numbers in dark mode.</span></div></div>
+      <div class="sw"><div class="chip" style="background:#ffa21f;color:#0b1226"><b>Amber</b></div><div class="codes"><span>#FFA21F</span><span class="use">Progress gradient start only.</span></div></div>
+      <div class="sw"><div class="chip" style="background:#ef4a0d;color:#fff"><b>Flame</b></div><div class="codes"><span>#EF4A0D</span><span class="use">Progress gradient end only.</span></div></div>
       <div class="sw"><div class="chip" style="background:#f3f5fa;color:#0d1630"><b>Mist</b></div><div class="codes"><span>#F3F5FA</span><span class="use">Panels, inputs, chips.</span></div></div>
       <div class="sw"><div class="chip" style="background:#e4e7ef;color:#0d1630"><b>Line</b></div><div class="codes"><span>#E4E7EF</span><span class="use">Borders, dividers.</span></div></div>
       <div class="sw"><div class="chip" style="background:#626a88;color:#fff"><b>Muted</b></div><div class="codes"><span>#626A88</span><span class="use">Captions, labels.</span></div></div>
-      <div class="sw"><div class="chip" style="background:#e2335f;color:#fff"><b>Rose</b></div><div class="codes"><span>#E2335F</span><span class="use">Errors, reject, ban.</span></div></div>
+      <div class="sw"><div class="chip" style="background:#c92a52;color:#fff"><b>Rose</b></div><div class="codes"><span>#C92A52</span><span class="use">Errors, reject, ban.</span></div></div>
       <div class="sw"><div class="chip" style="background:#047857;color:#fff"><b>Paid green</b></div><div class="codes"><span>#047857</span><span class="use">Approved, paid.</span></div></div>
-      <div class="sw"><div class="chip" style="background:#d97706;color:#fff"><b>Amber</b></div><div class="codes"><span>#D97706</span><span class="use">Pending, under review.</span></div></div>
+      <div class="sw"><div class="chip" style="background:#b45309;color:#fff"><b>Pending</b></div><div class="codes"><span>#B45309</span><span class="use">Pending, under review (status only).</span></div></div>
     </div>
 
     <div class="grid g2" style="margin-top:2rem">
@@ -491,21 +501,22 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
         <div class="ratio">
           <div style="flex:60;background:#fff;color:#0d1630">White 60%</div>
           <div style="flex:28;background:#0d1630;color:#fff">Navy 28%</div>
-          <div style="flex:10;background:#2f62ff;color:#fff">Blue 10</div>
-          <div style="flex:2;background:#e2335f"></div>
+          <div style="flex:10;background:linear-gradient(135deg in oklch,#f5680f,#d4370a);color:#fff">Orange 10</div>
+          <div style="flex:2;background:#c92a52"></div>
         </div>
         <p>Semantic colours (green, amber, rose) only ever mean status. Never use them for decoration.</p>
       </div>
       <div class="box">
         <span class="lbl">Signature gradient</span>
         <div class="grad"></div>
-        <p><span class="mono">linear-gradient(90deg in oklch, #2F62FF, #7B5CFF)</span>. Always interpolate in OKLCH so the middle stays vivid. Progress bars, budget meters, and at most one big shape per video. Never behind body text, never on the logo.</p>
+        <div class="grad fill" style="margin-top:.6rem;height:40px"></div>
+        <p>Progress: <span class="mono">linear-gradient(90deg in oklch, #FFA21F, #EF4A0D)</span>. Fill (buttons, mark): <span class="mono">linear-gradient(135deg in oklch, #F5680F, #D4370A)</span>. Always interpolate in OKLCH so the middle stays vivid, never muddy. Never behind body text.</p>
       </div>
     </div>
 
     <div class="box" style="margin-top:1rem">
       <span class="lbl">OKLCH audit</span>
-      <p>Every neutral (Navy, Night, Mist, Line, Muted) sits at hue 267–273, right next to Shal Blue at 265, with chroma under 0.06. That faint blue tint is why the palette feels like one family. Keep any new grey inside that band. Light Blue (L .75, C .13) is the right strength for an accent on dark: bright, not vibrating.</p>
+      <p>Every neutral (Navy, Night, Mist, Line, Muted) sits at hue 267–273 with chroma under 0.06: a faint navy tint that makes the palette feel like one family. Shal Orange sits at hue 38, almost exactly opposite, which is why one accent is enough. Keep any new grey inside the navy band. Light Orange (L .80, C .135) is the right strength for an accent on dark: bright, not vibrating.</p>
     </div>
     <div class="box" style="margin-top:1rem;overflow-x:auto">
       <span class="lbl">Contrast check (WCAG 2.1)</span>
@@ -514,13 +525,14 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
         <tbody>
           <tr><td><span class="smp" style="background:#fff;color:#0d1630;border:1px solid #e4e7ef">Navy on White</span></td><td class="mono">17.9 : 1</td><td class="ok">Any text</td></tr>
           <tr><td><span class="smp" style="background:#0b1226;color:#fff">White on Night</span></td><td class="mono">18.6 : 1</td><td class="ok">Any text</td></tr>
-          <tr><td><span class="smp" style="background:#fff;color:#2f62ff;border:1px solid #e4e7ef">Blue on White</span></td><td class="mono">4.9 : 1</td><td class="ok">Text 14 px+, links</td></tr>
-          <tr><td><span class="smp" style="background:#2f62ff;color:#fff">White on Blue</span></td><td class="mono">4.9 : 1</td><td class="ok">Buttons, labels</td></tr>
+          <tr><td><span class="smp" style="background:#fff;color:#c94208;border:1px solid #e4e7ef">Orange on White</span></td><td class="mono">4.9 : 1</td><td class="ok">Text 14 px+, links</td></tr>
+          <tr><td><span class="smp" style="background:linear-gradient(135deg in oklch,#f5680f,#d4370a);color:#fff">White on gradient</span></td><td class="mono">3.1–4.8 : 1</td><td class="warn">Button labels, semibold 14 px+ only</td></tr>
           <tr><td><span class="smp" style="background:#fff;color:#626a88;border:1px solid #e4e7ef">Muted on White</span></td><td class="mono">5.3 : 1</td><td class="ok">Captions</td></tr>
           <tr><td><span class="smp" style="background:#f3f5fa;color:#626a88">Muted on Mist</span></td><td class="mono">4.9 : 1</td><td class="ok">Labels in panels (was 4.35 with the old grey, now fixed)</td></tr>
-          <tr><td><span class="smp" style="background:#0b1226;color:#8fa9ff">Light Blue on Night</span></td><td class="mono">8.2 : 1</td><td class="ok">Highlight words on dark</td></tr>
-          <tr><td><span class="smp" style="background:#0b1226;color:#2f62ff">Blue on Night</span></td><td class="mono">3.8 : 1</td><td class="warn">Large text only; use #8FA9FF for small text</td></tr>
-          <tr><td><span class="smp" style="background:#7b5cff;color:#2f62ff">Blue on Violet</span></td><td class="mono">1.1 : 1</td><td class="bad">Never</td></tr>
+          <tr><td><span class="smp" style="background:#0b1226;color:#ffa463">Light Orange on Night</span></td><td class="mono">9.5 : 1</td><td class="ok">Highlight words on dark</td></tr>
+          <tr><td><span class="smp" style="background:#192136;color:#ff8a3d">Orange on dark Mist</span></td><td class="mono">6.8 : 1</td><td class="ok">Links in dark mode</td></tr>
+          <tr><td><span class="smp" style="background:#0b1226;color:#c94208">Shal Orange on Night</span></td><td class="mono">3.8 : 1</td><td class="warn">Large text only; use #FFA463 for small text</td></tr>
+          <tr><td><span class="smp" style="background:#ffa21f;color:#ef4a0d">Flame on Amber</span></td><td class="mono">1.6 : 1</td><td class="bad">Never</td></tr>
         </tbody>
       </table>
     </div>
@@ -532,12 +544,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Typography</span>
-      <h2>Clean sans, with <span class="em">one italic word</span> that sings.</h2>
-      <p>Four free Google fonts. Geist does the work, Instrument Serif italic adds the voice, Noto Sans Myanmar carries every Burmese line, and Geist Mono makes money look exact.</p>
+      <h2>Clean sans, with <span class="em">one orange word</span> that sings.</h2>
+      <p>Three free Google fonts. Geist does the work, Noto Sans Myanmar carries every Burmese line, and Geist Mono makes money look exact. The voice comes from one bold word in the orange gradient.</p>
     </div>
     <div class="grid g2">
       <div class="specimen"><div class="role"><b>Geist</b><span>UI · headlines · body · 400 / 600 / 700</span></div><div class="big" style="font-weight:700;letter-spacing:-0.03em">Aa Bb 123</div><p style="color:var(--muted)">Get paid for every view your clips get. Weekly payouts every Friday.</p></div>
-      <div class="specimen"><div class="role"><b>Instrument Serif Italic</b><span>Highlight words only · 400</span></div><div class="big em">biggest moments.</div><p style="color:var(--muted)">One to three English words per headline. Never a full sentence, never body text.</p></div>
+      <div class="specimen"><div class="role"><b>Highlight word</b><span>Headline font · 700 · orange gradient</span></div><div class="big" style="font-weight:700;letter-spacing:-0.03em"><span class="em">biggest moments.</span></div><p style="color:var(--muted)">One to three English words per headline. Never a full sentence, never body text.</p></div>
       <div class="specimen"><div class="role"><b>Noto Sans Myanmar</b><span>All Burmese · 400 / 600 / 700</span></div><div class="big my" style="font-weight:700;font-size:2.4rem;line-height:1.4">ကလစ် ငွေရှာ</div><p class="my" style="color:var(--muted)">သင့်ကလစ်တွေ ရတဲ့ view တိုင်းအတွက် ငွေရယူပါ</p></div>
       <div class="specimen"><div class="role"><b>Geist Mono</b><span>Money · views · codes · 400 / 500</span></div><div class="big mono" style="font-size:2.4rem">20,000 Ks</div><p class="mono" style="color:var(--muted);font-size:.85rem">1,000 Ks / 1K views · 12.4K views · #TXN-88231</p></div>
     </div>
@@ -546,7 +558,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
       <span class="lbl">The headline pattern</span>
       <div class="h">How we catch <span class="em">fake views</span></div>
       <div class="hm">View အတုကို <span class="hl">ဘယ်လို ဖမ်းလဲ</span></div>
-      <p style="color:var(--muted);font-size:.9rem;max-width:62ch">English: highlight words go in Instrument Serif italic, coloured Shal Blue. Burmese: the serif has no Myanmar letters and fake italics break the script, so highlight the Burmese words with <b>Shal Blue colour in Noto Sans Myanmar Bold</b> instead (Light Blue #8FA9FF on dark). The site now does this automatically through its <span class="mono">&lt;Em&gt;</span> component; the Help page title used to slant.</p>
+      <p style="color:var(--muted);font-size:.9rem;max-width:62ch">English and Burmese work the same way: the highlight word stays in the headline font, bold, filled with the orange gradient (the light orange gradient on dark). No serif, no italics, so Burmese never slants. One highlight per page, in the hero only. The site does this through its <span class="mono">&lt;Em&gt;</span> component.</p>
     </div>
 
     <div class="box" style="margin-top:1rem">
@@ -572,7 +584,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Colour grade</span>
-      <h2>The <span class="em">Shal Grade:</span> cool shadows, true skin, punchy blue.</h2>
+      <h2>The <span class="em">Shal Grade:</span> navy shadows, true skin, warm light.</h2>
       <p>For ShalClip's own videos and photos: promos, ads, tutorials, social posts. Shadows lean toward Ink Navy, skin stays warm and natural, blues get a lift, highlights stay clean. Clippers' campaign videos follow the brand that pays, not this grade.</p>
     </div>
     <div class="grade">
@@ -660,7 +672,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
         <span class="lbl">On-video captions</span>
         <ul>
           <li><b>Font:</b> Geist ExtraBold for English, Noto Sans Myanmar Bold for Burmese. In CapCut, pick the closest bold sans and stay with it.</li>
-          <li><b>Box:</b> white box, navy text, 0.3 em radius. Key word or number gets a Shal Blue box with white text.</li>
+          <li><b>Box:</b> white box, navy text, 0.3 em radius. Key word or number gets an orange gradient box with white text.</li>
           <li><b>Size:</b> captions 72 px, headlines 110 px on 1080 width. Two lines at most, 3–5 words a line.</li>
           <li><b>Timing:</b> whole phrase fades up in 300 ms, holds at least 1.2 s, leaves in 150 ms. No word-by-word karaoke.</li>
           <li><b>Position:</b> middle third of the frame, never under the TikTok caption.</li>
@@ -669,7 +681,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
         <ul>
           <li>White mark + "ShalClip", top-left inside the safe area, 70% opacity.</li>
           <li>End card 1.5 s: Night ground, centred lockup, URL in Geist Mono.</li>
-          <li>Profile picture: the mark alone, centred on Shal Blue.</li>
+          <li>Profile picture: the mark alone, centred on Night.</li>
         </ul>
       </div>
     </div>
@@ -693,7 +705,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
           <button class="btn b-white" type="button">Cancel</button>
           <button class="btn b-danger" type="button">Reject</button>
         </div>
-        <p>Navy is the default primary. Use Blue for the single most important action on a page. Danger buttons are outlined, never filled red.</p>
+        <p>Navy (light ink in dark mode) is the default primary. Use the orange gradient for the single most important action on a page. Danger buttons are outlined, never filled red.</p>
         <span class="lbl" style="margin-top:.6rem">Status pills</span>
         <div class="ui-demo">
           <span class="pill p-ok">Approved</span><span class="pill p-wait">On hold · 7 days</span><span class="pill p-bad">Rejected</span><span class="pill">TikTok</span>
@@ -783,7 +795,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
 <footer>
   <div class="wrap">
     <span class="lockup" style="font-size:1rem"><svg><use href="#mark"/></svg><span><span class="em">Shal</span>Clip</span></span>
-    <span>Brand Book v1.1 · source of truth: <span class="mono">brand.md</span> + <span class="mono">MOTION.md</span> in the ShalClip repo</span>
+    <span>Brand Book v2.0 · source of truth: <span class="mono">brand.md</span> + <span class="mono">MOTION.md</span> in the ShalClip repo</span>
   </div>
 </footer>
 

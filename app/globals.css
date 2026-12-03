@@ -1,16 +1,7 @@
 @import "tailwindcss";
 
-/* dark: utilities follow the same rule as the tokens: saved choice first, else the device setting */
-@custom-variant dark {
-  &:where([data-theme="dark"], [data-theme="dark"] *) {
-    @slot;
-  }
-  @media (prefers-color-scheme: dark) {
-    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
-      @slot;
-    }
-  }
-}
+/* dark: utilities follow <html data-theme> (dark unless the visitor picked light) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* Light, editorial theme: white space, navy ink, Shal Orange accent + the amber→red-orange brand gradient (2026-12-03).
    Token names are kept from v1 (lime = brand accent, ink = surface behind pills/buttons text). */
@@ -47,8 +38,8 @@
   --dur-slow: 500ms; /* card moves */
 }
 
-/* Dark mode (2026-12-03). Follows the phone/computer setting; the header switch saves a choice in the "theme" cookie,
-   which the server writes to <html data-theme> so the first paint is already right. Same navy family, lifted orange. */
+/* Dark mode is the DEFAULT (owner's call, 2026-12-03). The server writes <html data-theme="dark"> unless the "theme"
+   cookie says light (set by the sun/moon switch), so the first paint is already right. Same navy family, lifted orange. */
 :root[data-theme="dark"] {
   --ink: #0a0f1e;
   --page: #0a0f1e;
@@ -69,28 +60,6 @@
   --grad-text: linear-gradient(100deg in oklch, #ffc27a, #ff7d3a);
   color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --ink: #0a0f1e;
-    --page: #0a0f1e;
-    --panel: #111829;
-    --panel-2: #192136;
-    --line: #243049;
-    --fg: #e8ecf6;
-    --muted: #8f98b5; /* 5.6:1 on panel-2 */
-    --lime: #ff8a3d; /* Shal Orange lifted for dark grounds: 6.8:1 on panel-2 */
-    --sky: #ffa463;
-    --night: #05080f;
-    --rose: #fb7185;
-    --ok: #34d399;
-    --warn: #fbbf24;
-    --btn: #e8ecf6;
-    --btn-fg: #0a0f1e;
-    --shade: rgba(0, 0, 0, 0.5);
-    --grad-text: linear-gradient(100deg in oklch, #ffc27a, #ff7d3a);
-    color-scheme: dark;
-  }
-}
 /* sun/moon icons in the theme switch: pure CSS so server and client markup match */
 .theme-dark-only {
   display: none;
@@ -100,14 +69,6 @@
 }
 :root[data-theme="dark"] .theme-light-only {
   display: none;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-dark-only {
-    display: inline;
-  }
-  :root:not([data-theme="light"]) .theme-light-only {
-    display: none;
-  }
 }
 
 @theme inline {

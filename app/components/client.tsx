@@ -124,14 +124,14 @@ export function LangToggle({ lang, onSet }: { lang: "my" | "en"; onSet: (l: "my"
 }
 
 /**
- * Light / dark switch. No saved choice = follow the device. A click saves the opposite of what is showing in the
+ * Light / dark switch. Dark is the default; a click saves the opposite of what is showing in the
  * "theme" cookie (read by the server into <html data-theme>, so the next page load paints right first time).
  * Icons swap in CSS (.theme-dark-only / .theme-light-only) so server and client markup always match.
  */
 export function ThemeToggle({ label }: { label: string }) {
   const flip = () => {
     const root = document.documentElement;
-    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    const dark = root.dataset.theme !== "light";
     const next = dark ? "light" : "dark";
     document.cookie = `theme=${next}; path=/; max-age=31536000; samesite=lax`;
     const apply = () => {

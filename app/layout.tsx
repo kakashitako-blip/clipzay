@@ -69,9 +69,8 @@ function Logo() {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   const { lang, t } = await getT();
-  // saved light/dark choice; none = follow the device (CSS media query)
-  const savedTheme = (await cookies()).get("theme")?.value;
-  const theme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : undefined;
+  // dark by default (owner's call 2026-12-03); light only when the visitor picked it with the sun/moon switch
+  const theme = (await cookies()).get("theme")?.value === "light" ? "light" : "dark";
   // Wallet / admin / profile live in the account menu; the top nav stays the public site map.
   const nav: [string, string][] = [
     ["/", t("home")],

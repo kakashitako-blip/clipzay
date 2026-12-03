@@ -38,7 +38,7 @@ Feeling: **premium**. Calm confidence, expensive restraint. Never a scam ad.
 
 - **Hero glow:** `radial-gradient(70% 55% at 50% 0%, rgba(47,98,255,.45), transparent 70%)` over a Night fade (35% → 55% → 95%).
 - **Brand colour changed 2026-12-03 (owner's call):** Shal Orange #2F62FF → Shal Orange + an amber→red-orange gradient. Navy neutrals stay: orange on navy is the pair.
-- **Dark mode (added 2026-12-03):** follows the device unless the visitor taps the sun/moon switch (header on desktop, menu sheet on phones), which saves a `theme` cookie the server writes to `<html data-theme>`. Same navy family, lifted orange:
+- **Dark mode is the DEFAULT (owner's call, 2026-12-03).** Every visitor gets dark on the first visit, whatever the device setting. The sun/moon switch (header on desktop, menu sheet on phones) saves a `theme=light` cookie; the server writes `<html data-theme>` from it, so there is no flash. Design and check every new screen dark first, then light. Same navy family, lifted orange:
 
   | Hex | Name | Use in dark mode |
   |---|---|---|
