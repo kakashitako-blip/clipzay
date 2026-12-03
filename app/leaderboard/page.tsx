@@ -54,7 +54,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
               <Link
                 key={x}
                 href={`/leaderboard?p=${x}`}
-                className={`relative isolate rounded-full px-4 py-1.5 transition-colors duration-150 ${x === period ? "text-fg" : "text-white/70 hover:text-white"}`}
+                className={`relative isolate rounded-full px-4 py-1.5 transition-colors duration-150 ${x === period ? "text-[#0d1630]" : "text-white/70 hover:text-white"}`}
               >
                 {x === period && (
                   <span aria-hidden className="absolute inset-0 -z-10 rounded-full bg-white" style={{ viewTransitionName: "lb-pill" }} />

@@ -52,7 +52,7 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
       key={href}
       href={href}
       className={`relative isolate whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs transition-colors duration-150 ${
-        active ? "border border-transparent text-white" : "border border-line text-muted hover:border-lime/50 hover:text-fg"
+        active ? "border border-transparent text-page" : "border border-line text-muted hover:border-lime/50 hover:text-fg"
       }`}
     >
       {active && <span aria-hidden className="absolute -inset-px -z-10 rounded-full bg-fg" style={{ viewTransitionName: vt }} />}

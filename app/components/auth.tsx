@@ -24,7 +24,7 @@ export function Field({
       <label htmlFor={id} className="mb-1.5 block text-[13px] font-medium text-fg">
         {label}
       </label>
-      <div className="group relative flex items-center rounded-2xl border border-line bg-panel-2 transition-[border-color,background,box-shadow] duration-150 focus-within:border-lime focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(242,98,15,0.14)]">
+      <div className="group relative flex items-center rounded-2xl border border-line bg-panel-2 transition-[border-color,background,box-shadow] duration-150 focus-within:border-lime focus-within:bg-panel focus-within:shadow-[0_0_0_4px_rgba(242,98,15,0.14)]">
         <span className="pointer-events-none pl-4 text-muted transition-colors group-focus-within:text-lime">
           <Icon name={icon} />
         </span>
@@ -86,7 +86,7 @@ export function StagePanel({
 /** Two-pane auth shell: form first on phones, stage panel on the left from lg. */
 export function AuthShell({ panel, children }: { panel: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="su mx-auto grid max-w-5xl overflow-hidden rounded-[1.8rem] border border-line bg-white shadow-[0_30px_80px_-40px_rgba(13,22,48,0.45)] lg:grid-cols-[1fr_1.05fr]">
+    <div className="su mx-auto grid max-w-5xl overflow-hidden rounded-[1.8rem] border border-line bg-panel shadow-[0_30px_80px_-40px_rgba(13,22,48,0.45)] lg:grid-cols-[1fr_1.05fr]">
       <div className="grain relative order-2 overflow-hidden bg-night px-6 py-10 sm:px-10 lg:order-1 lg:py-14">
         <div
           aria-hidden

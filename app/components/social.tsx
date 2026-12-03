@@ -59,7 +59,7 @@ export function SocialLinks({ soonLabel }: { soonLabel: string }) {
             rel="noopener noreferrer"
             aria-label={b.name}
             title={b.name}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors duration-150 hover:bg-white hover:text-fg"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors duration-150 hover:bg-panel hover:text-fg"
           >
             {icon}
           </a>

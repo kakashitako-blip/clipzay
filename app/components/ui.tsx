@@ -134,7 +134,7 @@ export function SampleNote({ t, text }: { t: T; text: string }) {
   if (DEMO_MODE) return null;
   return (
     <div className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl border border-warn/30 bg-warn/[0.06] px-4 py-3 text-sm">
-      <span className="pill border-warn/40 bg-white text-warn">{t("lb_sample_badge")}</span>
+      <span className="pill border-warn/40 bg-panel text-warn">{t("lb_sample_badge")}</span>
       <span className="text-fg/80">{text}</span>
     </div>
   );

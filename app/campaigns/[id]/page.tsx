@@ -297,7 +297,7 @@ export default async function CampaignPage({
                         className="h-7 w-7 shrink-0 rounded-full object-cover"
                       />
                     ) : (
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-lime text-xs font-semibold text-white">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-grad text-xs font-semibold text-white">
                         {r.name.trim().charAt(0).toUpperCase() || "?"}
                       </span>
                     )}

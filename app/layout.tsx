@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Noto_Sans_Myanmar } from "next/font/google";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import "./globals.css";
 import { currentUser } from "@/lib/session";
 import { getLang, getT, type Key } from "@/lib/i18n";
 import { balance, listSocialAccounts } from "@/lib/db";
 import { DEMO_MODE, mmk } from "@/lib/config";
 import { setLangAction, signOutAction } from "./actions";
-import { AccountMenu, HeaderFrame, LangToggle, MobileMenu, NavLinks, PageTransition, ScrollReveal } from "./components/client";
+import { AccountMenu, HeaderFrame, LangToggle, MobileMenu, ThemeToggle, NavLinks, PageTransition, ScrollReveal } from "./components/client";
 import { SocialLinks } from "./components/social";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
@@ -68,6 +69,9 @@ function Logo() {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   const { lang, t } = await getT();
+  // saved light/dark choice; none = follow the device (CSS media query)
+  const savedTheme = (await cookies()).get("theme")?.value;
+  const theme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : undefined;
   // Wallet / admin / profile live in the account menu; the top nav stays the public site map.
   const nav: [string, string][] = [
     ["/", t("home")],
@@ -85,6 +89,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html
       lang={lang}
+      data-theme={theme}
       className={`${geist.variable} ${geistMono.variable} ${myanmar.variable} overflow-x-clip antialiased`}
     >
       <body className="flex min-h-screen flex-col overflow-x-clip font-sans">
@@ -97,8 +102,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <NavLinks items={siteNav} />
             </nav>
             <div className="ml-auto flex items-center gap-2">
-              <div className="hidden xl:block">
+              <div className="hidden items-center gap-2 xl:flex">
                 <LangToggle lang={lang} onSet={setLangAction} />
+                <ThemeToggle label={t("theme_toggle")} />
               </div>
               {user ? (
                 <>
@@ -153,6 +159,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 onSetLang={setLangAction}
                 menuLabel={t("nav_menu")}
                 closeLabel={t("nav_close")}
+                themeLabel={t("theme_toggle")}
                 footer={
                   user ? null : (
                     <div className="grid grid-cols-2 gap-2">
@@ -193,7 +200,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {["TikTok", "KBZPay", "WavePay"].map((x) => (
-                  <span key={x} className="pill border-line bg-white text-[10px] text-muted">
+                  <span key={x} className="pill border-line bg-panel text-[10px] text-muted">
                     {x}
                   </span>
                 ))}

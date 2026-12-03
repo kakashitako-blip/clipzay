@@ -117,7 +117,7 @@ export default async function Dashboard() {
         <section className="space-y-3 rounded-[1.4rem] border border-warn/50 bg-warn/10 p-5">
           <p className="text-sm font-medium text-warn"><Icon name="alert" className="mr-1.5 -mt-0.5 h-4 w-4" />{t("review_banner").replace("{n}", String(underReview.length))}</p>
           {underReview.map((k) => (
-            <div key={k.id} className="rounded-xl bg-white p-4 text-sm">
+            <div key={k.id} className="rounded-xl bg-panel p-4 text-sm">
               <ExtLink href={k.url} />
               <div className="text-xs text-muted">{k.campaign_title}</div>
               {k.proof_status === "requested" && (

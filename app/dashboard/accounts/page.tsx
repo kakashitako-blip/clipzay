@@ -52,7 +52,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
       <div className="rounded-[1.6rem] bg-night p-6 text-white">
         <p className="text-sm leading-relaxed text-white/75">{t("tt_why")}</p>
         {loginOn ? (
-          <a href="/api/auth/tiktok/start" className="btn mt-5 w-full bg-white py-3.5 text-base text-fg hover:bg-white/90">
+          <a href="/api/auth/tiktok/start" className="btn mt-5 w-full bg-white py-3.5 text-base text-[#0d1630] hover:bg-white/90">
             <TikTokMark /> {t("tt_continue")}
           </a>
         ) : (

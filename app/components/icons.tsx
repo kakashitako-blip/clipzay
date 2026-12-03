@@ -69,9 +69,9 @@ export function IconLabel({ name, children, className = "" }: { name: IconName; 
 
 /** Rank 1–3 badge in the podium tints (gold / silver / bronze) instead of medal emoji. */
 const RANK_TINT = [
-  "bg-[#FCD34D]/25 text-[#9A6B00] ring-[#FCD34D]/60",
-  "bg-[#E2E8F0]/70 text-[#4B5570] ring-[#CBD2DE]",
-  "bg-[#FB923C]/20 text-[#A4480F] ring-[#FB923C]/50",
+  "bg-[#FCD34D]/25 text-[#9A6B00] ring-[#FCD34D]/60 dark:bg-[#FCD34D]/20 dark:text-[#FCD34D] dark:ring-[#FCD34D]/50",
+  "bg-[#E2E8F0]/70 text-[#4B5570] ring-[#CBD2DE] dark:bg-[#E2E8F0]/15 dark:text-[#E2E8F0] dark:ring-[#E2E8F0]/45",
+  "bg-[#FB923C]/20 text-[#A4480F] ring-[#FB923C]/50 dark:bg-[#FB923C]/20 dark:text-[#FDBA74] dark:ring-[#FB923C]/45",
 ];
 const RANK_TINT_DARK = [
   "bg-[#FCD34D]/20 text-[#FCD34D] ring-[#FCD34D]/50",

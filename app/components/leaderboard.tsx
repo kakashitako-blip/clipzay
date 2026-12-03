@@ -7,7 +7,7 @@ export function Avatar({ l, size }: { l: Leader; size: string }) {
     // eslint-disable-next-line @next/next/no-img-element
     <img src={l.avatar_url} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className={`${size} shrink-0 rounded-full object-cover`} />
   ) : (
-    <span className={`${size} flex shrink-0 items-center justify-center rounded-full bg-lime font-semibold text-white`}>
+    <span className={`${size} flex shrink-0 items-center justify-center rounded-full bg-grad font-semibold text-white`}>
       {l.display_name.trim().charAt(0).toUpperCase() || "?"}
     </span>
   );
@@ -54,7 +54,7 @@ export function LeaderRow({
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
           <span className="min-w-0 truncate">{l.display_name}</span>
-          {you && <span className="shrink-0 rounded-full bg-lime px-1.5 py-0.5 text-[10px] font-semibold text-white">{youLabel}</span>}
+          {you && <span className="shrink-0 rounded-full bg-grad px-1.5 py-0.5 text-[10px] font-semibold text-white">{youLabel}</span>}
           {labels && <StatusChip trusted={l.trusted} labels={labels} />}
         </div>
         {l.handle && <div className="truncate text-xs text-muted">@{l.handle}</div>}

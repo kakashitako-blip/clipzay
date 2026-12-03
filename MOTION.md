@@ -38,6 +38,21 @@ Feeling: **premium**. Calm confidence, expensive restraint. Never a scam ad.
 
 - **Hero glow:** `radial-gradient(70% 55% at 50% 0%, rgba(47,98,255,.45), transparent 70%)` over a Night fade (35% → 55% → 95%).
 - **Brand colour changed 2026-12-03 (owner's call):** Shal Orange #2F62FF → Shal Orange + an amber→red-orange gradient. Navy neutrals stay: orange on navy is the pair.
+- **Dark mode (added 2026-12-03):** follows the device unless the visitor taps the sun/moon switch (header on desktop, menu sheet on phones), which saves a `theme` cookie the server writes to `<html data-theme>`. Same navy family, lifted orange:
+
+  | Hex | Name | Use in dark mode |
+  |---|---|---|
+  | #0A0F1E | Page | Ground |
+  | #111829 | Panel | Cards, inputs, menus |
+  | #192136 | Mist (dark) | Chips, tracks, soft panels |
+  | #243049 | Line | Hairlines |
+  | #E8ECF6 | Ink (light) | Text; also the fill of secondary buttons (with Page-colour text) |
+  | #8F98B5 | Muted | Captions (5.6:1 on Mist dark) |
+  | #FF8A3D | Shal Orange (lifted) | Links, key numbers, selected states (6.8:1 on Mist dark) |
+  | #05080F | Night | Hero and dark sections, now a shade below Page |
+  | #34D399 · #FBBF24 · #FB7185 | Green · Amber · Rose | Status text |
+
+  Discs and badges with white text use the brand gradient (`bg-grad`), never the lifted orange. White-only things (the white pill button, QR codes, print) stay white in both themes, with Ink Navy text hard-set. Printing is always light.
 - **Progress gradient:** `linear-gradient(90deg in oklch, #FFA21F, #EF4A0D)`. Always interpolate in OKLCH, never raw sRGB.
 - **Highlight-word gradient:** on light `#E0560C → #BF300A` (both ends ≥ 4.3:1 on White); on Night `#FFC27A → #FF7D3A`. Clipped to the text (`background-clip: text`) with 0.12 em vertical padding so Burmese marks are not cut.
 - **Contrast audit (2026-12-01):** every text colour is ≥ 4.5:1 on its ground. Links are Shal Orange (Light Orange on dark), never the light end of a gradient. On dark grounds, status text uses lifted tints (green #6EE7B7, amber #FDE68A). Rank badge text on light uses darker shades of the medal tints (#9A6B00 · #4B5570 · #A4480F). On Night, white text is at least 50% opacity.

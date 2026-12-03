@@ -66,7 +66,7 @@ export default async function HowItWorks() {
             <li key={h} className="relative flex gap-4 md:flex-col md:gap-3">
               <span
                 className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-mono text-sm font-medium ring-4 ring-white ${
-                  i === money.length - 1 ? "bg-lime text-white" : "bg-panel-2 text-fg"
+                  i === money.length - 1 ? "bg-grad text-white" : "bg-panel-2 text-fg"
                 }`}
               >
                 {i + 1}

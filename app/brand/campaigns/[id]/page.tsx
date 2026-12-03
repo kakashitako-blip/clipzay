@@ -189,7 +189,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
                 <>
                   {mmqr ? (
                     <div className="space-y-3">
-                      <div className="mx-auto w-full max-w-[15rem] rounded-2xl border border-line bg-white p-3">
+                      <div className="mx-auto w-full max-w-[15rem] rounded-2xl border border-line bg-panel p-3">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src="/api/mmqr" alt="ShalClip MMQR" className="w-full" />
                         {mmqrName && <div className="mt-2 text-center text-xs font-semibold">{mmqrName}</div>}

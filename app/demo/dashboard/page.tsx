@@ -62,7 +62,7 @@ export default async function DemoDashboard({ searchParams }: { searchParams: Pr
   const view = v === "brand" ? "brand" : "clipper";
   const { t, lang } = await getT();
   const chip = (on: boolean) =>
-    `relative isolate rounded-full px-4 py-1.5 text-sm transition-colors ${on ? "border border-transparent text-white" : "border border-line text-muted hover:text-fg"}`;
+    `relative isolate rounded-full px-4 py-1.5 text-sm transition-colors ${on ? "border border-transparent text-page" : "border border-line text-muted hover:text-fg"}`;
   const pill = (on: boolean) =>
     on ? <span aria-hidden className="absolute -inset-px -z-10 rounded-full bg-fg" style={{ viewTransitionName: "demo-pill" }} /> : null;
 

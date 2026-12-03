@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, ViewTransition } from "react";
-import { useFormStatus } from "react-dom";
+import { createPortal, useFormStatus } from "react-dom";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import type { FormState } from "../actions";
@@ -112,7 +112,7 @@ export function LangToggle({ lang, onSet }: { lang: "my" | "en"; onSet: (l: "my"
           aria-pressed={lang === l}
           className={`h-7 rounded-full px-3 transition-colors duration-150 ${
             lang === l
-              ? "bg-white font-semibold text-fg shadow-[0_1px_2px_rgba(13,22,48,0.12)]"
+              ? "bg-panel font-semibold text-fg shadow-[0_1px_2px_rgba(13,22,48,0.12)]"
               : "text-[var(--hdr-muted,var(--muted))] hover:text-[var(--hdr-fg,var(--fg))]"
           }`}
         >
@@ -120,6 +120,44 @@ export function LangToggle({ lang, onSet }: { lang: "my" | "en"; onSet: (l: "my"
         </button>
       ))}
     </div>
+  );
+}
+
+/**
+ * Light / dark switch. No saved choice = follow the device. A click saves the opposite of what is showing in the
+ * "theme" cookie (read by the server into <html data-theme>, so the next page load paints right first time).
+ * Icons swap in CSS (.theme-dark-only / .theme-light-only) so server and client markup always match.
+ */
+export function ThemeToggle({ label }: { label: string }) {
+  const flip = () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    const next = dark ? "light" : "dark";
+    document.cookie = `theme=${next}; path=/; max-age=31536000; samesite=lax`;
+    const apply = () => {
+      root.dataset.theme = next;
+    };
+    const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    if (d.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) d.startViewTransition(apply);
+    else apply();
+  };
+  return (
+    <button
+      type="button"
+      onClick={flip}
+      aria-label={label}
+      title={label}
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--hdr-line,var(--line))] transition-colors duration-150 hover:bg-[var(--hdr-hover,var(--panel-2))]"
+    >
+      {/* moon while light (tap for dark), sun while dark */}
+      <svg viewBox="0 0 16 16" className="theme-light-only h-4 w-4" aria-hidden>
+        <path d="M13.2 9.6A5.5 5.5 0 0 1 6.4 2.8a5.5 5.5 0 1 0 6.8 6.8z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      </svg>
+      <svg viewBox="0 0 16 16" className="theme-dark-only h-4 w-4" aria-hidden>
+        <circle cx="8" cy="8" r="2.8" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+    </button>
   );
 }
 
@@ -198,6 +236,7 @@ export function MobileMenu({
   onSetLang,
   menuLabel,
   closeLabel,
+  themeLabel,
   footer,
 }: {
   logo: React.ReactNode;
@@ -206,6 +245,7 @@ export function MobileMenu({
   onSetLang: (l: "my" | "en") => Promise<void>;
   menuLabel: string;
   closeLabel: string;
+  themeLabel: string;
   footer?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -235,12 +275,13 @@ export function MobileMenu({
           <path d="M2.5 5.5h11M2.5 10.5h11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
       </button>
-      {open && (
+      {open &&
+        createPortal(
         <div
           role="dialog"
           aria-modal="true"
           aria-label={menuLabel}
-          className="menu-sheet fixed inset-0 z-50 flex flex-col bg-white text-fg [--hdr-fg:var(--fg)] [--hdr-muted:var(--muted)] [--hdr-line:var(--line)] [--hdr-hover:var(--panel-2)] [--hdr-accent:var(--lime)] xl:hidden"
+          className="menu-sheet fixed inset-0 z-50 flex flex-col bg-page text-fg [--hdr-fg:var(--fg)] [--hdr-muted:var(--muted)] [--hdr-line:var(--line)] [--hdr-hover:var(--panel-2)] [--hdr-accent:var(--lime)] xl:hidden"
         >
           <div className="mx-auto flex h-16 w-full max-w-6xl shrink-0 items-center justify-between px-4">
             {logo}
@@ -259,11 +300,16 @@ export function MobileMenu({
             <NavLinks items={items} sheet />
           </nav>
           <div className="mx-auto w-full max-w-6xl space-y-4 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4">
-            <LangToggle lang={lang} onSet={onSetLang} />
+            <div className="flex items-center gap-2">
+              <LangToggle lang={lang} onSet={onSetLang} />
+              <ThemeToggle label={themeLabel} />
+            </div>
             {footer}
           </div>
-        </div>
-      )}
+        </div>,
+          // portal to <body>: the solid header's backdrop-filter would otherwise trap a fixed child inside its 64 px
+          document.body,
+        )}
     </>
   );
 }
@@ -315,7 +361,7 @@ export function HeaderFrame({ children }: { children: React.ReactNode }) {
       className={`${overHero ? "fixed" : "sticky"} inset-x-0 top-0 z-30 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-out ${
         transparent
           ? "border-transparent bg-transparent [--hdr-fg:#fff] [--hdr-muted:rgba(255,255,255,.72)] [--hdr-line:rgba(255,255,255,.28)] [--hdr-hover:rgba(255,255,255,.12)] [--hdr-accent:#ffa463] [--hdr-cta-bg:var(--grad)] [--hdr-cta-fg:#fff]"
-          : `border-line bg-white/85 backdrop-blur-md [--hdr-fg:var(--fg)] [--hdr-muted:var(--muted)] [--hdr-line:var(--line)] [--hdr-hover:var(--panel-2)] [--hdr-cta-bg:var(--grad)] [--hdr-cta-fg:#fff] ${
+          : `border-line bg-page/85 backdrop-blur-md [--hdr-fg:var(--fg)] [--hdr-muted:var(--muted)] [--hdr-line:var(--line)] [--hdr-hover:var(--panel-2)] [--hdr-cta-bg:var(--grad)] [--hdr-cta-fg:#fff] ${
               scrolled ? "shadow-[0_8px_30px_-18px_rgba(13,22,48,0.35)]" : ""
             }`
       }`}
@@ -399,7 +445,7 @@ export function AccountMenu({
       // eslint-disable-next-line @next/next/no-img-element
       <img src={avatarUrl} alt="" referrerPolicy="no-referrer" className={`${size} rounded-full object-cover`} />
     ) : (
-      <span className={`${size} flex items-center justify-center rounded-full bg-lime text-sm font-semibold text-white`}>
+      <span className={`${size} flex items-center justify-center rounded-full bg-grad text-sm font-semibold text-white`}>
         {name.trim().charAt(0).toUpperCase() || "?"}
       </span>
     );
@@ -422,7 +468,7 @@ export function AccountMenu({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-40 mt-2 w-64 overflow-hidden rounded-2xl border border-line bg-white text-fg shadow-xl"
+          className="absolute right-0 top-full z-40 mt-2 w-64 overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-xl"
         >
           <div className="flex items-center gap-3 border-b border-line p-4">
             {avatar("h-10 w-10")}

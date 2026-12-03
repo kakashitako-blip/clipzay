@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/* dark: utilities follow the same rule as the tokens: saved choice first, else the device setting */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
 /* Light, editorial theme: white space, navy ink, Shal Orange accent + the amber→red-orange brand gradient (2026-12-03).
    Token names are kept from v1 (lime = brand accent, ink = surface behind pills/buttons text). */
 :root {
@@ -22,6 +34,9 @@
   --night: #0b1226; /* dark cards / hero */
   --sky: #ffa463; /* Shal Orange lifted for dark grounds (9.5:1 on Night) */
   --ok: #047857; /* paid / approved */
+  --btn: #0d1630; /* filled secondary button */
+  --btn-fg: #ffffff;
+  --shade: rgba(13, 22, 48, 0.35);
   --warn: #b45309; /* pending / under review — 4.6:1 on Mist (old #d97706 was 2.9) */
 
   /* Motion tokens — MOTION.md §3 */
@@ -30,6 +45,69 @@
   --dur-fast: 150ms; /* hovers, colour changes */
   --dur-base: 300ms; /* enters, captions */
   --dur-slow: 500ms; /* card moves */
+}
+
+/* Dark mode (2026-12-03). Follows the phone/computer setting; the header switch saves a choice in the "theme" cookie,
+   which the server writes to <html data-theme> so the first paint is already right. Same navy family, lifted orange. */
+:root[data-theme="dark"] {
+  --ink: #0a0f1e;
+  --page: #0a0f1e;
+  --panel: #111829;
+  --panel-2: #192136;
+  --line: #243049;
+  --fg: #e8ecf6;
+  --muted: #8f98b5; /* 5.6:1 on panel-2 */
+  --lime: #ff8a3d; /* Shal Orange lifted for dark grounds: 6.8:1 on panel-2 */
+  --sky: #ffa463;
+  --night: #05080f;
+  --rose: #fb7185;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --btn: #e8ecf6;
+  --btn-fg: #0a0f1e;
+  --shade: rgba(0, 0, 0, 0.5);
+  --grad-text: linear-gradient(100deg in oklch, #ffc27a, #ff7d3a);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #0a0f1e;
+    --page: #0a0f1e;
+    --panel: #111829;
+    --panel-2: #192136;
+    --line: #243049;
+    --fg: #e8ecf6;
+    --muted: #8f98b5; /* 5.6:1 on panel-2 */
+    --lime: #ff8a3d; /* Shal Orange lifted for dark grounds: 6.8:1 on panel-2 */
+    --sky: #ffa463;
+    --night: #05080f;
+    --rose: #fb7185;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --btn: #e8ecf6;
+    --btn-fg: #0a0f1e;
+    --shade: rgba(0, 0, 0, 0.5);
+    --grad-text: linear-gradient(100deg in oklch, #ffc27a, #ff7d3a);
+    color-scheme: dark;
+  }
+}
+/* sun/moon icons in the theme switch: pure CSS so server and client markup match */
+.theme-dark-only {
+  display: none;
+}
+:root[data-theme="dark"] .theme-dark-only {
+  display: inline;
+}
+:root[data-theme="dark"] .theme-light-only {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-dark-only {
+    display: inline;
+  }
+  :root:not([data-theme="light"]) .theme-light-only {
+    display: none;
+  }
 }
 
 @theme inline {
@@ -131,7 +209,7 @@ body {
 }
 .input:focus {
   border-color: var(--lime);
-  background: #fff;
+  background: var(--panel);
 }
 .label {
   display: block;
@@ -159,8 +237,8 @@ body {
   opacity: 0.5;
 }
 .btn-primary {
-  background: var(--fg);
-  color: #fff;
+  background: var(--btn);
+  color: var(--btn-fg);
 }
 .btn-primary:hover {
   filter: brightness(1.25);
@@ -187,16 +265,17 @@ body {
 }
 .btn-white {
   background: #fff;
-  color: var(--fg);
+  color: #0d1630;
   box-shadow: 0 1px 2px rgba(13, 22, 48, 0.08);
 }
 .btn-white:hover {
   background: #f3f5fa;
+  color: #0d1630;
 }
 .btn-ghost {
   border: 1px solid var(--line);
   color: var(--fg);
-  background: #fff;
+  background: var(--panel);
 }
 .btn-ghost:hover {
   border-color: var(--muted);
@@ -204,7 +283,7 @@ body {
 .btn-danger {
   border: 1px solid rgba(201, 42, 82, 0.4);
   color: var(--rose);
-  background: #fff;
+  background: var(--panel);
 }
 .btn-danger:hover {
   background: rgba(201, 42, 82, 0.06);
@@ -231,6 +310,10 @@ body {
   border-radius: 999px;
   background: var(--panel-2);
   overflow: hidden;
+}
+/* brand-gradient fill for discs and badges with white text (bg-lime is too light for white text in dark mode) */
+@utility bg-grad {
+  background: var(--grad);
 }
 .bar > span {
   display: block;
@@ -417,7 +500,7 @@ a.card,
 a.card:hover,
 .lift:hover {
   transform: translate3d(0, -3px, 0);
-  box-shadow: 0 18px 40px -24px rgba(13, 22, 48, 0.35);
+  box-shadow: 0 18px 40px -24px var(--shade);
 }
 .btn-accent:hover,
 .btn-primary:hover {
@@ -549,5 +632,19 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .menu-sheet {
     animation: none;
+  }
+}
+
+/* Printing (receipts) is always on paper colours, whatever the screen theme */
+@media print {
+  :root:root:root {
+    --page: #ffffff;
+    --panel: #ffffff;
+    --panel-2: #f3f5fa;
+    --line: #e4e7ef;
+    --fg: #0d1630;
+    --muted: #626a88;
+    --lime: #c94208;
+    color-scheme: light;
   }
 }

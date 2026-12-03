@@ -109,7 +109,7 @@ export function ClipCarousel({
                     <span className="rounded-full bg-white/20 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md">
                       {c.kindLabel}
                     </span>
-                    <span className="rounded-full bg-white px-2.5 py-1 font-mono text-[10px] font-bold text-fg">▶ {c.views}</span>
+                    <span className="rounded-full bg-white px-2.5 py-1 font-mono text-[10px] font-bold text-[#0d1630]">▶ {c.views}</span>
                   </div>
                   <div className="absolute inset-x-0 bottom-0 p-3.5 text-white sm:p-4">
                     <div className="truncate text-[15px] font-semibold leading-tight sm:text-base">{c.name}</div>
@@ -127,7 +127,7 @@ export function ClipCarousel({
                         if (center) setPlaying(c.id);
                         else go(off);
                       }}
-                      className="mt-3 w-full rounded-full bg-white py-2.5 text-sm font-semibold text-fg transition hover:bg-white/90"
+                      className="mt-3 w-full rounded-full bg-white py-2.5 text-sm font-semibold text-[#0d1630] transition hover:bg-white/90"
                     >
                       {watchLabel}
                     </button>
@@ -155,7 +155,7 @@ export function ClipCarousel({
           type="button"
           aria-label="Next"
           onClick={() => go(1)}
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-fg text-fg transition hover:bg-fg hover:text-white"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-fg text-fg transition hover:bg-fg hover:text-page"
         >
           →
         </button>

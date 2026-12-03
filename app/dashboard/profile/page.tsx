@@ -30,7 +30,7 @@ export default async function Profile() {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={avatar} alt="" referrerPolicy="no-referrer" className="h-16 w-16 rounded-full object-cover" />
         ) : (
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-lime text-2xl font-semibold">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-grad text-2xl font-semibold text-white">
             {user.display_name.trim().charAt(0).toUpperCase()}
           </span>
         )}
