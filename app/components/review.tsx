@@ -54,11 +54,11 @@ export function FlaggedList({ clips, t, lang, isAdmin }: { clips: Clip[]; t: T; 
             </div>
             <RiskBadge k={k} lang={lang} />
             {k.proof_status === "requested" && (
-              <div className="text-[11px] text-warn"><IconLabel name="hourglass">{t("proof_requested")}</IconLabel>: {k.proof_request}</div>
+              <div className="text-[11px] text-wait"><IconLabel name="hourglass">{t("proof_requested")}</IconLabel>: {k.proof_request}</div>
             )}
             {k.proof_status === "submitted" && (
               <div className="mt-1 rounded-xl bg-panel-2 p-2.5 text-xs">
-                <div className="font-semibold text-lime"><IconLabel name="clip">{t("proof_submitted")}</IconLabel></div>
+                <div className="font-semibold text-wait"><IconLabel name="clip">{t("proof_submitted")}</IconLabel></div>
                 {k.proof_note && <p className="mt-1 whitespace-pre-line text-fg">“{k.proof_note}”</p>}
                 <div className="mt-1 flex flex-wrap gap-2">
                   {(k.proof_files ?? "").split(",").filter(Boolean).map((f) => (

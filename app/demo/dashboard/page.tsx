@@ -176,7 +176,7 @@ function ClipperDemo({ t, lang }: { t: T; lang: "my" | "en" }) {
                       {k.campaign_title} · {PLATFORM_LABEL[k.platform as Platform]}
                     </div>
                     {k.reject_reason && <div className="text-xs text-rose">{k.reject_reason}</div>}
-                    {k.appeal_status === "open" && <div className="mt-1 text-xs text-warn"><IconLabel name="hourglass">{t("appeal_open")}</IconLabel></div>}
+                    {k.appeal_status === "open" && <div className="mt-1 text-xs text-wait"><IconLabel name="hourglass">{t("appeal_open")}</IconLabel></div>}
                   </td>
                   <td>
                     <Status s={k.status} t={t} />

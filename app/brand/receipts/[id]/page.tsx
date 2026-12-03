@@ -49,7 +49,7 @@ export default async function Receipt({ params }: { params: Promise<{ id: string
             <div className="text-lg font-bold">{t("rc_title")}</div>
             <div className="mt-1 font-mono text-sm">{no}</div>
             <div className="text-xs text-muted">{mmDate(r.decided_at ?? r.created_at)}</div>
-            <span className="mt-2 inline-block rounded-full border border-lime/40 px-3 py-1 text-xs font-semibold text-lime">{t("rc_paid")}</span>
+            <span className="mt-2 inline-block rounded-full border border-ok/40 px-3 py-1 text-xs font-semibold text-ok">{t("rc_paid")}</span>
           </div>
         </div>
 

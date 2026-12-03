@@ -34,7 +34,7 @@ function Section({ title, count, children }: { title: React.ReactNode; count?: n
   return (
     <section className="card p-5">
       <h2 className="mb-2 font-bold">
-        {title} {count !== undefined && <span className={count ? "text-warn" : "text-muted"}>({count})</span>}
+        {title} {count !== undefined && <span className={count ? "text-wait" : "text-muted"}>({count})</span>}
       </h2>
       {children}
     </section>
@@ -131,7 +131,7 @@ export default async function Admin() {
                     @{w.username} · {w.created_at}
                   </div>
                   {w.banned === 1 && <span className="pill mt-1 border-rose/50 text-rose"><IconLabel name="ban">{t("badge_banned")}</IconLabel></span>}
-                  {w.under_review === 1 && <span className="pill mt-1 border-warn/60 text-warn"><IconLabel name="alert">{t("badge_review")}</IconLabel></span>}
+                  {w.under_review === 1 && <span className="pill mt-1 border-wait/60 text-wait"><IconLabel name="alert">{t("badge_review")}</IconLabel></span>}
                 </div>
                 <ActionForm action={decideWithdrawalAction} compact className="flex flex-wrap gap-2">
                   <input type="hidden" name="id" value={w.id} />

@@ -64,7 +64,7 @@ export default async function Money() {
           </div>
         </div>
         {m.pendingDeposits.n > 0 && (
-          <p className="mt-3 text-xs text-warn">
+          <p className="mt-3 text-xs text-wait">
             {t("mo_pending_d").replace("{n}", String(m.pendingDeposits.n))}: {ks(m.pendingDeposits.total)}
           </p>
         )}

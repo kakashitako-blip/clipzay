@@ -32,11 +32,14 @@ Feeling: **premium**. Calm confidence, expensive restraint. Never a scam ad.
 | #E4E7EF | Line | 1 px hairlines on cards and tables |
 | #626A88 | Muted | Captions, labels (4.9:1 on Mist, 5.3:1 on White) |
 | #C92A52 | Rose | Reject / error only (4.9:1 on Mist; was #E2335F until 2026-12-01) |
-| #047857 · #B45309 | Green · Amber | Paid · pending, status only (Amber was #D97706 until 2026-12-01: 2.9:1, failed as text) |
+| #047857 | Green | Done: approved, verified, paid, active, linked. Status only |
+| #2563EB | Pending Blue | Waiting: pending, under review, appeal open, proof requested (5.2:1 White). Status only. Added 2026-12-03 so pending never reads as the orange brand |
+| #A16207 | Caution | Warnings only: risk, missing tags, refund due, sample badges (4.9:1 White; was #B45309 Amber until 2026-12-03) |
 | #25F4EE · #FF4D3D | TikTok cyan · YouTube red | 6 px platform dots only |
 | #FCD34D · #E2E8F0 · #FB923C | Gold · Silver · Bronze | Look C card tints at 20–25% → 5% white, ring at 40–50% |
 
 - **Hero glow:** `radial-gradient(70% 55% at 50% 0%, rgba(47,98,255,.45), transparent 70%)` over a Night fade (35% → 55% → 95%).
+- **Status colours never use the brand orange (2026-12-03):** done = Green, waiting = Pending Blue, problem = Rose, caution = Caution yellow. Orange means "look here / tap this", not a state.
 - **Brand colour changed 2026-12-03 (owner's call):** Shal Orange #2F62FF → Shal Orange + an amber→red-orange gradient. Navy neutrals stay: orange on navy is the pair.
 - **Dark mode is the DEFAULT (owner's call, 2026-12-03).** Every visitor gets dark on the first visit, whatever the device setting. The sun/moon switch (header on desktop, menu sheet on phones) saves a `theme=light` cookie; the server writes `<html data-theme>` from it, so there is no flash. Design and check every new screen dark first, then light. Same navy family, lifted orange:
 
@@ -50,7 +53,7 @@ Feeling: **premium**. Calm confidence, expensive restraint. Never a scam ad.
   | #8F98B5 | Muted | Captions (5.6:1 on Mist dark) |
   | #FF8A3D | Shal Orange (lifted) | Links, key numbers, selected states (6.8:1 on Mist dark) |
   | #05080F | Night | Hero and dark sections, now a shade below Page |
-  | #34D399 · #FBBF24 · #FB7185 | Green · Amber · Rose | Status text |
+  | #34D399 · #8FB3FF · #FACC15 · #FB7185 | Green · Pending Blue · Caution · Rose | Status text |
 
   Discs and badges with white text use the brand gradient (`bg-grad`), never the lifted orange. White-only things (the white pill button, QR codes, print) stay white in both themes, with Ink Navy text hard-set. Printing is always light.
 - **Progress gradient:** `linear-gradient(90deg in oklch, #FFA21F, #EF4A0D)`. Always interpolate in OKLCH, never raw sRGB.

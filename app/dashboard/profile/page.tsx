@@ -86,7 +86,7 @@ export default async function Profile() {
                     </div>
                   </div>
                   {a.verified_via === "tiktok_login" ? (
-                    <span className="pill border-lime/40 text-lime"><IconLabel name="check">{t("pf_connected")}</IconLabel></span>
+                    <span className="pill border-ok/40 text-ok"><IconLabel name="check">{t("pf_connected")}</IconLabel></span>
                   ) : (
                     <Status s={a.status} t={t} />
                   )}

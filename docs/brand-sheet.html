@@ -171,14 +171,14 @@ section.band { background: var(--band); color: var(--band-fg); border-bottom: 0;
 .nevers li { display: grid; grid-template-columns: 1.8rem 1fr; gap: .6rem; align-items: start; font-size: .9rem; color: var(--muted); }
 .nevers li b { color: var(--fg); }
 .nevers li::before { counter-increment: n; content: counter(n); width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; background: rgba(226,51,95,.1); color: var(--rose); font: 700 .75rem var(--f-ui); }
-.askme { font-family: var(--f-mono); font-size: .68rem; font-weight: 500; color: #b45309; border: 1px solid rgba(217,119,6,.4); border-radius: 999px; padding: .05rem .45rem; white-space: nowrap; }
+.askme { font-family: var(--f-mono); font-size: .68rem; font-weight: 500; color: #a16207; border: 1px solid rgba(217,119,6,.4); border-radius: 999px; padding: .05rem .45rem; white-space: nowrap; }
 .band .askme { color: #fbbf24; border-color: rgba(251,191,36,.4); }
 .contrast { width: 100%; border-collapse: collapse; font-size: .85rem; }
 .contrast th, .contrast td { text-align: left; padding: .55rem .5rem; border-bottom: 1px solid var(--line); }
 .contrast th { font-size: .7rem; color: var(--muted); font-weight: 500; }
 .contrast .smp { display: inline-block; padding: .15rem .55rem; border-radius: .5rem; font-weight: 600; }
 .ok { color: #047857; font-weight: 600; }
-.warn { color: #b45309; font-weight: 600; }
+.warn { color: #a16207; font-weight: 600; }
 .bad { color: var(--rose); font-weight: 600; }
 
 /* type */
@@ -245,7 +245,7 @@ section.band { background: var(--band); color: var(--band-fg); border-bottom: 0;
 .b-danger { background: #fff; color: #c92a52; border-color: rgba(201,42,82,.4); }
 .pill { display: inline-flex; border-radius: 999px; padding: .12rem .6rem; font-size: .7rem; font-weight: 600; border: 1px solid var(--line); }
 .p-ok { color: #047857; border-color: rgba(4,120,87,.35); }
-.p-wait { color: #b45309; border-color: rgba(217,119,6,.45); }
+.p-wait { color: #2563eb; border-color: rgba(37,99,235,.4); }
 .p-bad { color: #c92a52; border-color: rgba(201,42,82,.45); }
 .mini-card { border: 1px solid var(--line); border-radius: 1.4rem; padding: 1.2rem; display: grid; gap: .7rem; }
 .mini-card .row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
@@ -492,7 +492,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
       <div class="sw"><div class="chip" style="background:#626a88;color:#fff"><b>Muted</b></div><div class="codes"><span>#626A88</span><span class="use">Captions, labels.</span></div></div>
       <div class="sw"><div class="chip" style="background:#c92a52;color:#fff"><b>Rose</b></div><div class="codes"><span>#C92A52</span><span class="use">Errors, reject, ban.</span></div></div>
       <div class="sw"><div class="chip" style="background:#047857;color:#fff"><b>Paid green</b></div><div class="codes"><span>#047857</span><span class="use">Approved, paid.</span></div></div>
-      <div class="sw"><div class="chip" style="background:#b45309;color:#fff"><b>Pending</b></div><div class="codes"><span>#B45309</span><span class="use">Pending, under review (status only).</span></div></div>
+      <div class="sw"><div class="chip" style="background:#2563eb;color:#fff"><b>Pending Blue</b></div><div class="codes"><span>#2563EB</span><span class="use">Pending, under review (status only).</span></div></div>
+      <div class="sw"><div class="chip" style="background:#a16207;color:#fff"><b>Caution</b></div><div class="codes"><span>#A16207</span><span class="use">Warnings: risk, missing tags.</span></div></div>
     </div>
 
     <div class="grid g2" style="margin-top:2rem">
@@ -504,7 +505,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
           <div style="flex:10;background:linear-gradient(135deg in oklch,#f5680f,#d4370a);color:#fff">Orange 10</div>
           <div style="flex:2;background:#c92a52"></div>
         </div>
-        <p>Semantic colours (green, amber, rose) only ever mean status. Never use them for decoration.</p>
+        <p>Semantic colours (green = done, blue = waiting, rose = problem, yellow = caution) only ever mean status. Never use them for decoration, and never use orange for a status.</p>
       </div>
       <div class="box">
         <span class="lbl">Signature gradient</span>
