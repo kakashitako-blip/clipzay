@@ -49,7 +49,13 @@ function Logo() {
   return (
     <span className="inline-flex items-center gap-2 text-[17px] font-semibold tracking-tight">
       <svg viewBox="0 0 28 28" className="h-7 w-7" aria-hidden>
-        <rect x="2" y="2" width="24" height="24" rx="8" fill="var(--lime)" />
+        <defs>
+          <linearGradient id="shal-mark" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#ffa21f" />
+            <stop offset="1" stopColor="#e23d0b" />
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="24" height="24" rx="8" fill="url(#shal-mark)" />
         <path d="M11 8.5v11l9-5.5z" fill="#fff" />
       </svg>
       <span>
@@ -134,7 +140,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   </Link>
                   <Link
                     href="/signup?role=clipper"
-                    className="inline-flex h-9 items-center whitespace-nowrap rounded-full bg-[var(--hdr-cta-bg)] px-4 text-[13px] font-semibold text-[var(--hdr-cta-fg)] transition-[filter,transform] duration-150 hover:brightness-110 active:scale-[0.97]"
+                    className="inline-flex h-9 items-center whitespace-nowrap rounded-full [background:var(--hdr-cta-bg)] px-4 text-[13px] font-semibold text-[var(--hdr-cta-fg)] transition-[filter,transform] duration-150 hover:brightness-110 active:scale-[0.97]"
                   >
                     {t("start_clipping")}
                   </Link>
@@ -153,7 +159,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                       <Link href="/login" className="btn btn-ghost h-12">
                         {t("login")}
                       </Link>
-                      <Link href="/signup?role=clipper" className="btn btn-primary h-12">
+                      <Link href="/signup?role=clipper" className="btn btn-accent h-12">
                         {t("start_clipping")}
                       </Link>
                     </div>

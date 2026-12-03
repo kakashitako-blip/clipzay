@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Light, editorial theme: white space, navy ink, electric-blue accent, bold blue highlight words.
+/* Light, editorial theme: white space, navy ink, Shal Orange accent + the amber→red-orange brand gradient (2026-12-03).
    Token names are kept from v1 (lime = brand accent, ink = surface behind pills/buttons text). */
 :root {
   --ink: #ffffff; /* text on accent / translucent header surface */
@@ -10,11 +10,17 @@
   --line: #e4e7ef;
   --fg: #0d1630; /* navy ink */
   --muted: #626a88; /* oklch(.53 .048 273): ≥4.5:1 on white AND on panel-2 (old #6a7290 was 4.35 on panel-2) */
-  --lime: #2f62ff; /* brand accent (electric blue) */
-  --violet: #7b5cff;
+  --lime: #c94208; /* Shal Orange: text-safe accent (4.9:1 on white, 4.5:1 on Mist) — links, key numbers, selected states */
+  --violet: #ffa21f; /* Amber: start of the brand gradient (kept name from v1) */
+  --hot: #ef4a0d; /* Flame: end of the progress gradient */
+  /* Brand fill: CTA pills, logo mark, avatar discs. White text stays ≥3.3:1 at the light end, 5:1 at the dark end */
+  --grad: linear-gradient(135deg in oklch, #f5680f, #d4370a);
+  /* Highlight words on light (both ends ≥4.3:1 on white) and on Night */
+  --grad-text: linear-gradient(100deg in oklch, #e0560c, #bf300a);
+  --grad-text-dark: linear-gradient(100deg in oklch, #ffc27a, #ff7d3a);
   --rose: #c92a52; /* 4.9:1 on Mist (old #e2335f was 3.95) */
   --night: #0b1226; /* dark cards / hero */
-  --sky: #8fa9ff; /* Shal Blue lifted for dark grounds (8.2:1 on Night) */
+  --sky: #ffa463; /* Shal Orange lifted for dark grounds (9.5:1 on Night) */
   --ok: #047857; /* paid / approved */
   --warn: #b45309; /* pending / under review — 4.6:1 on Mist (old #d97706 was 2.9) */
 
@@ -54,7 +60,7 @@ body {
   line-height: 1.75;
 }
 ::selection {
-  background: rgba(47, 98, 255, 0.18);
+  background: rgba(242, 98, 15, 0.2);
 }
 :focus-visible {
   outline: 2px solid var(--lime);
@@ -90,14 +96,23 @@ body {
   animation-delay: var(--d, 0ms);
 }
 
-/* Highlight words inside headlines (see <Em> in components/ui.tsx): same font, bold, Shal Blue; Light Blue on dark */
+/* Highlight words inside headlines (see <Em> in components/ui.tsx): same font, bold, the orange gradient clipped to the text */
 .hl {
   font-style: normal;
   font-weight: 700;
   color: var(--lime);
+  background: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* Burmese stacked marks sit outside the line box: give the clip room so they don't get cut */
+  padding-block: 0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 .hl-dark {
   color: var(--sky);
+  background-image: var(--grad-text-dark);
 }
 
 .card {
@@ -152,9 +167,9 @@ body {
 }
 /* the single most important action on a page (MOTION.md: Shal Blue = one CTA) */
 .btn-accent {
-  background: var(--lime);
+  background: var(--grad);
   color: #fff;
-  box-shadow: 0 10px 24px -12px rgba(47, 98, 255, 0.7);
+  box-shadow: 0 10px 24px -12px rgba(226, 74, 12, 0.75);
 }
 .btn-accent:hover {
   filter: brightness(1.08);
@@ -220,7 +235,7 @@ body {
 .bar > span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg in oklch, var(--lime), var(--violet));
+  background: linear-gradient(90deg in oklch, var(--violet), var(--hot));
 }
 table.tbl {
   width: 100%;
@@ -498,7 +513,7 @@ html {
     inset: auto 0 -1px 0;
     height: 2px;
     transform-origin: 0 50%;
-    background: linear-gradient(90deg in oklch, var(--lime), var(--violet));
+    background: linear-gradient(90deg in oklch, var(--violet), var(--hot));
     animation: progress-grow linear both;
     animation-timeline: scroll(root);
   }

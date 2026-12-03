@@ -24,7 +24,7 @@ export function Field({
       <label htmlFor={id} className="mb-1.5 block text-[13px] font-medium text-fg">
         {label}
       </label>
-      <div className="group relative flex items-center rounded-2xl border border-line bg-panel-2 transition-[border-color,background,box-shadow] duration-150 focus-within:border-lime focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(47,98,255,0.12)]">
+      <div className="group relative flex items-center rounded-2xl border border-line bg-panel-2 transition-[border-color,background,box-shadow] duration-150 focus-within:border-lime focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(242,98,15,0.14)]">
         <span className="pointer-events-none pl-4 text-muted transition-colors group-focus-within:text-lime">
           <Icon name={icon} />
         </span>
@@ -93,7 +93,7 @@ export function AuthShell({ panel, children }: { panel: React.ReactNode; childre
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(80% 55% at 20% 0%, rgba(47,98,255,.45), transparent 70%), radial-gradient(50% 40% at 100% 100%, rgba(123,92,255,.22), transparent 70%)",
+              "radial-gradient(80% 55% at 20% 0%, rgba(245,104,15,.42), transparent 70%), radial-gradient(50% 40% at 100% 100%, rgba(255,162,31,.2), transparent 70%)",
           }}
         />
         <div className="relative">{panel}</div>

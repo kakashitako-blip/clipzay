@@ -189,7 +189,7 @@ export default async function CampaignPage({
             {!user ? (
               <Link
                 href="/signup?role=clipper"
-                className="btn btn-primary w-full"
+                className="btn btn-accent w-full"
               >
                 {t("start_clipping")}
               </Link>

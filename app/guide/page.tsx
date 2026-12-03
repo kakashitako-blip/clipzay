@@ -206,13 +206,13 @@ export default async function Guide() {
 
       {/* the most important rule gets the dark band (look A) */}
       <section className="grain relative overflow-hidden rounded-[1.6rem] bg-night p-7 text-white sm:p-10">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8FA9FF]">Hook</div>
+        <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-sky">Hook</div>
         <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{C.hookTitle[lang]}</h2>
         <p className="mt-2 text-sm leading-relaxed text-white/65">{C.hookSub[lang]}</p>
         <ul className="mt-6 space-y-3">
           {C.hook[lang].map((x) => (
             <li key={x} className="flex gap-3 text-[15px] leading-relaxed text-white/90">
-              <Icon name="arrow" className="mt-1 h-4 w-4 shrink-0 text-[#8FA9FF]" />
+              <Icon name="arrow" className="mt-1 h-4 w-4 shrink-0 text-sky" />
               <span>{x}</span>
             </li>
           ))}

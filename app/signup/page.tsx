@@ -65,7 +65,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
             ).map(([v, icon, title, desc]) => (
               <label
                 key={v}
-                className="relative flex cursor-pointer flex-col gap-2 rounded-2xl border border-line bg-white p-4 transition-[border-color,background,box-shadow] duration-150 hover:border-muted/50 has-[:checked]:border-lime has-[:checked]:bg-lime/[0.04] has-[:checked]:shadow-[0_0_0_4px_rgba(47,98,255,0.12)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-lime"
+                className="relative flex cursor-pointer flex-col gap-2 rounded-2xl border border-line bg-white p-4 transition-[border-color,background,box-shadow] duration-150 hover:border-muted/50 has-[:checked]:border-lime has-[:checked]:bg-lime/[0.04] has-[:checked]:shadow-[0_0_0_4px_rgba(242,98,15,0.14)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-lime"
               >
                 <input type="radio" name="role" value={v} defaultChecked={(role ?? "clipper") === v} className="peer sr-only" />
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-panel-2 text-fg transition-colors peer-checked:bg-lime/10 peer-checked:text-lime">

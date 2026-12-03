@@ -34,7 +34,7 @@ export default async function Brands() {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(70% 60% at 50% 0%, rgba(47,98,255,.45), transparent 70%), radial-gradient(40% 50% at 90% 100%, rgba(123,92,255,.25), transparent 70%)",
+              "radial-gradient(70% 60% at 50% 0%, rgba(245,104,15,.42), transparent 70%), radial-gradient(40% 50% at 90% 100%, rgba(255,162,31,.22), transparent 70%)",
           }}
         />
         <div className="relative mx-auto max-w-4xl py-20 text-center sm:py-28">
@@ -119,7 +119,7 @@ export default async function Brands() {
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
-          style={{ background: "radial-gradient(60% 80% at 100% 0%, rgba(47,98,255,.4), transparent 70%)" }}
+          style={{ background: "radial-gradient(60% 80% at 100% 0%, rgba(245,104,15,.38), transparent 70%)" }}
         />
         <div className="relative flex flex-wrap items-center justify-between gap-6">
           <div>
