@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getT } from "@/lib/i18n";
 import { HOLD_DAYS } from "@/lib/config";
 import { signUpAction } from "../actions";
-import { ActionForm, PasswordInput, Submit } from "../components/client";
+import { ActionForm, PasswordInput, SignedInRedirect, Submit } from "../components/client";
 import { AuthShell, Field, fieldInput, Icon, StagePanel } from "../components/auth";
 
 export default async function Signup({ searchParams }: { searchParams: Promise<{ role?: string }> }) {
@@ -46,6 +46,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
 
   return (
     <AuthShell panel={panel}>
+      <SignedInRedirect />
       <h1 className="text-3xl font-semibold tracking-tight">{t("su_title")}</h1>
       <p className="mt-1.5 text-sm text-muted">{t("su_sub")}</p>
 

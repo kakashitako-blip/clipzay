@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getT } from "@/lib/i18n";
 import { HOLD_DAYS } from "@/lib/config";
 import { signInAction } from "../actions";
-import { ActionForm, PasswordInput, Submit } from "../components/client";
+import { ActionForm, PasswordInput, SignedInRedirect, Submit } from "../components/client";
 import { AuthShell, Field, fieldInput, Icon, StagePanel } from "../components/auth";
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ tt?: string }> }) {
@@ -27,6 +27,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       }
     >
       <div className="flex h-full flex-col justify-center">
+        <SignedInRedirect />
         <h1 className="text-3xl font-semibold tracking-tight">{t("li_title")}</h1>
         <p className="mt-1.5 text-sm text-muted">{t("li_sub")}</p>
         {tt === "finish" && (

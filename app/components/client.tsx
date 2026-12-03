@@ -363,3 +363,35 @@ export function PrintButton({ label }: { label: string }) {
     </button>
   );
 }
+
+/**
+ * Login / sign-up pages only. Browsers (iOS Chrome especially) can show these from their back/forward cache or
+ * Next's client cache after the person signed in elsewhere (another tab, the TikTok → Safari hop), so the server's
+ * "already signed in" redirect never runs. Re-check on load, on bfcache restore and when the tab comes back.
+ */
+export function SignedInRedirect({ to = "/dashboard" }: { to?: string }) {
+  useEffect(() => {
+    let done = false;
+    const check = async () => {
+      if (done || document.visibilityState !== "visible") return;
+      try {
+        const r = await fetch("/api/auth/me", { cache: "no-store" });
+        if ((await r.json()).signedIn) {
+          done = true;
+          window.location.replace(to);
+        }
+      } catch {
+        /* offline: leave the page as it is */
+      }
+    };
+    check();
+    const onShow = () => check();
+    window.addEventListener("pageshow", onShow);
+    document.addEventListener("visibilitychange", onShow);
+    return () => {
+      window.removeEventListener("pageshow", onShow);
+      document.removeEventListener("visibilitychange", onShow);
+    };
+  }, [to]);
+  return null;
+}
