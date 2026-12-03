@@ -2,18 +2,18 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { currentUser } from "@/lib/session";
 import Link from "next/link";
-import { getT } from "@/lib/i18n";
+import { errText, getT } from "@/lib/i18n";
 import { HOLD_DAYS } from "@/lib/config";
-import { signUpAction } from "../actions";
-import { ActionForm, PasswordInput, SignedInRedirect, Submit } from "../components/client";
+import { PasswordInput, SignedInRedirect } from "../components/client";
 import { AuthShell, Field, fieldInput, Icon, StagePanel } from "../components/auth";
 
-export default async function Signup({ searchParams }: { searchParams: Promise<{ role?: string }> }) {
+export default async function Signup({ searchParams }: { searchParams: Promise<{ role?: string; e?: string; u?: string }> }) {
   // Already signed in → dashboard. Not while handling this page's own form submit (the re-render after sign-in):
   // the form then does a full page load to the right place, which iOS Chrome can't drop like a soft redirect.
   if ((await currentUser()) && !(await headers()).get("next-action")) redirect("/dashboard");
-  const { role } = await searchParams;
-  const { t } = await getT();
+  const { role, e, u } = await searchParams;
+  const { t, lang } = await getT();
+  const err = e && ["bad_username", "bad_password", "bad_display", "username_taken", "too_many"].includes(e) ? errText(e, lang) : null;
   const d = (s: string) => s.replace("{d}", String(HOLD_DAYS));
 
   const panel = (
@@ -53,7 +53,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
       <h1 className="text-3xl font-semibold tracking-tight">{t("su_title")}</h1>
       <p className="mt-1.5 text-sm text-muted">{t("su_sub")}</p>
 
-      <ActionForm action={signUpAction} className="mt-7 space-y-5">
+      <form method="post" action="/api/auth/signup" className="mt-7 space-y-5">
         <fieldset>
           <legend className="sr-only">{t("i_am")}</legend>
           <div className="grid grid-cols-2 gap-3">
@@ -85,7 +85,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
           <input id="display_name" name="display_name" required maxLength={40} autoComplete="name" className={fieldInput} />
         </Field>
         <Field id="username" label={t("username")} icon="at" hint={t("su_user_hint")}>
-          <input id="username" name="username" required pattern="[A-Za-z0-9_]{3,20}" autoComplete="username" autoCapitalize="none" spellCheck={false} className={fieldInput} />
+          <input id="username" name="username" required defaultValue={u ?? ""} pattern="[A-Za-z0-9_]{3,20}" autoComplete="username" autoCapitalize="none" spellCheck={false} className={fieldInput} />
         </Field>
         <Field id="password" label={t("password")} icon="lock" hint={t("su_pass_hint")}>
           <PasswordInput id="password" name="password" minLength={8} autoComplete="new-password" className={fieldInput} showLabel={t("pw_show")} hideLabel={t("pw_hide")} />
@@ -94,9 +94,14 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
           <input id="phone" name="phone" inputMode="tel" autoComplete="tel" placeholder="09…" className={fieldInput} />
         </Field>
 
-        <Submit variant="accent" className="h-12 w-full text-[15px]">
+        {err && (
+          <p className="text-sm text-rose" role="alert">
+            {err}
+          </p>
+        )}
+        <button className="btn btn-accent h-12 w-full text-[15px]">
           {t("su_cta")} <Icon name="arrow" />
-        </Submit>
+        </button>
         <p className="text-center text-[11px] leading-relaxed text-muted">
           {t("su_agree")}{" "}
           <Link href="/terms" className="underline decoration-line underline-offset-2 hover:text-fg">
@@ -107,7 +112,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
             {t("privacy")}
           </Link>
         </p>
-      </ActionForm>
+      </form>
 
       <p className="mt-8 border-t border-line pt-6 text-center text-sm text-muted">
         {t("have_account")}{" "}

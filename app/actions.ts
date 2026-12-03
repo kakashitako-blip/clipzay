@@ -37,26 +37,7 @@ async function guard(fn: () => Promise<string | void> | string | void): Promise<
 }
 
 // ---- tiny in-memory rate limiter ----
-// The app listens on 127.0.0.1 behind the Cloudflare tunnel, which always sets CF-Connecting-IP and
-// overwrites any client-sent value. X-Forwarded-For is NOT trusted (a client can write anything there).
-const hits = ((globalThis as unknown as { __czrl?: Map<string, number[]> }).__czrl ??= new Map());
-const WINDOW_MAX = 60 * 60_000; // longest window any caller uses
-function bump(k: string, max: number, ms: number) {
-  const now = Date.now();
-  const arr = (hits.get(k) ?? []).filter((t: number) => now - t < ms);
-  arr.push(now);
-  hits.set(k, arr);
-  // evict idle keys so the map can't grow forever
-  if (hits.size > 5000)
-    for (const [key, ts] of hits) if (!ts.length || now - ts[ts.length - 1] > WINDOW_MAX) hits.delete(key);
-  return arr.length > max;
-}
-async function limited(key: string, max: number, ms: number) {
-  const ip = ((await headers()).get("cf-connecting-ip") || "local").trim();
-  return bump(`${key}:${ip}`, max, ms);
-}
-/** Per-account limit (not per IP), e.g. password guesses against one username from many IPs. */
-const limitedKey = (key: string, max: number, ms: number) => bump(key, max, ms);
+import { limited, limitedKey } from "@/lib/ratelimit";
 
 // ---------- language ----------
 export async function setLangAction(lang: "my" | "en") {
@@ -66,35 +47,7 @@ export async function setLangAction(lang: "my" | "en") {
 }
 
 // ---------- auth ----------
-export async function signUpAction(_: FormState, f: FormData): Promise<FormState> {
-  const lang = await getLang();
-  if (await limited("signup", 8, 60_000)) return { error: errText("too_many", lang) };
-  const role = s(f, "role") === "brand" ? "brand" : "clipper";
-  const err = await signUp({
-    username: s(f, "username"),
-    displayName: s(f, "display_name"),
-    password: String(f.get("password") ?? ""),
-    role,
-    phone: s(f, "phone"),
-  });
-  if (err) return { error: errText(err, lang) };
-  // Full page load (not a client-router redirect): iOS Chrome sometimes dropped the redirect after the cookie was
-  // set, leaving the sign-up form under a signed-in header. location.replace also keeps the form out of history.
-  return { go: role === "brand" ? "/brand/new" : "/dashboard/accounts" };
-}
-
-export async function signInAction(_: FormState, f: FormData): Promise<FormState> {
-  const lang = await getLang();
-  if (await limited("login", 12, 60_000)) return { error: errText("too_many", lang) };
-  if (limitedKey(`login-user:${s(f, "username").toLowerCase()}`, 20, 15 * 60_000)) return { error: errText("too_many", lang) };
-  const err = await signIn(s(f, "username"), String(f.get("password") ?? ""));
-  if (err) return { error: errText(err, lang) };
-  // a TikTok connect that came back to this browser while signed out (iPhone: TikTok app → Safari) finishes now
-  const me = db.getAuthByUsername(s(f, "username"));
-  const tt = me ? await finishPendingTikTok(me.id) : null;
-  return { go: tt ? `/dashboard/accounts?tt=${tt}` : "/dashboard" }; // full page load, see signUpAction
-}
-
+// Sign-in and sign-up are plain form posts to /api/auth/login and /api/auth/signup (cookie + 303 in one response).
 export async function signOutAction() {
   await signOut();
   redirect("/");
