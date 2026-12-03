@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { currentUser } from "@/lib/session";
 import Link from "next/link";
 import { getT } from "@/lib/i18n";
@@ -8,7 +9,9 @@ import { ActionForm, PasswordInput, SignedInRedirect, Submit } from "../componen
 import { AuthShell, Field, fieldInput, Icon, StagePanel } from "../components/auth";
 
 export default async function Signup({ searchParams }: { searchParams: Promise<{ role?: string }> }) {
-  if (await currentUser()) redirect("/dashboard"); // already signed in
+  // Already signed in → dashboard. Not while handling this page's own form submit (the re-render after sign-in):
+  // the form then does a full page load to the right place, which iOS Chrome can't drop like a soft redirect.
+  if ((await currentUser()) && !(await headers()).get("next-action")) redirect("/dashboard");
   const { role } = await searchParams;
   const { t } = await getT();
   const d = (s: string) => s.replace("{d}", String(HOLD_DAYS));

@@ -2,7 +2,7 @@
 
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { redirect, RedirectType } from "next/navigation";
+import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import * as db from "@/lib/db";
 import { changePassword, currentUser, requireUser, signIn, signOut, signUp } from "@/lib/session";
@@ -16,7 +16,8 @@ import { accessTokenFor } from "@/lib/tiktok-session";
 import { finishPendingTikTok } from "@/lib/tiktok-link";
 import { announceCampaign, esc, notify, notifyAdmins, notifyBrandNewClip, sendBudgetAlerts, SITE, tgBotLink, tgEnabled } from "@/lib/telegram";
 
-export type FormState = { error?: string; ok?: string };
+// go = full-page navigation done by the browser (ActionForm), used after sign-in/sign-up instead of redirect()
+export type FormState = { error?: string; ok?: string; go?: string };
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const n = (f: FormData, k: string) => Math.round(Number(String(f.get(k) ?? "").replace(/[, ]/g, "")));
@@ -77,8 +78,9 @@ export async function signUpAction(_: FormState, f: FormData): Promise<FormState
     phone: s(f, "phone"),
   });
   if (err) return { error: errText(err, lang) };
-  // replace, so the phone's back button doesn't reopen a stale sign-up form while already signed in
-  redirect(role === "brand" ? "/brand/new" : "/dashboard/accounts", RedirectType.replace);
+  // Full page load (not a client-router redirect): iOS Chrome sometimes dropped the redirect after the cookie was
+  // set, leaving the sign-up form under a signed-in header. location.replace also keeps the form out of history.
+  return { go: role === "brand" ? "/brand/new" : "/dashboard/accounts" };
 }
 
 export async function signInAction(_: FormState, f: FormData): Promise<FormState> {
@@ -90,7 +92,7 @@ export async function signInAction(_: FormState, f: FormData): Promise<FormState
   // a TikTok connect that came back to this browser while signed out (iPhone: TikTok app → Safari) finishes now
   const me = db.getAuthByUsername(s(f, "username"));
   const tt = me ? await finishPendingTikTok(me.id) : null;
-  redirect(tt ? `/dashboard/accounts?tt=${tt}` : "/dashboard", RedirectType.replace);
+  return { go: tt ? `/dashboard/accounts?tt=${tt}` : "/dashboard" }; // full page load, see signUpAction
 }
 
 export async function signOutAction() {

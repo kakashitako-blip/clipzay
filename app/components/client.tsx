@@ -26,6 +26,11 @@ export function ActionForm({
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (reset && state.ok) ref.current?.reset();
+    // only same-site paths: never let a server answer send the browser somewhere else
+    if (state.go?.startsWith("/") && !state.go.startsWith("//")) {
+      (window as { __czNavigating?: boolean }).__czNavigating = true; // SignedInRedirect stands down
+      window.location.replace(state.go);
+    }
   }, [state, reset]);
   return (
     <form ref={ref} action={formAction} className={className}>
@@ -373,10 +378,10 @@ export function SignedInRedirect({ to = "/dashboard" }: { to?: string }) {
   useEffect(() => {
     let done = false;
     const check = async () => {
-      if (done || document.visibilityState !== "visible") return;
+      if (done || document.visibilityState !== "visible" || (window as { __czNavigating?: boolean }).__czNavigating) return;
       try {
         const r = await fetch("/api/auth/me", { cache: "no-store" });
-        if ((await r.json()).signedIn) {
+        if ((await r.json()).signedIn && !(window as { __czNavigating?: boolean }).__czNavigating) {
           done = true;
           window.location.replace(to);
         }
@@ -386,11 +391,15 @@ export function SignedInRedirect({ to = "/dashboard" }: { to?: string }) {
     };
     check();
     const onShow = () => check();
+    // after a submit, in case the browser still doesn't move on: look again a few times
+    const onSubmit = () => [1500, 3500, 7000].forEach((ms) => setTimeout(check, ms));
     window.addEventListener("pageshow", onShow);
     document.addEventListener("visibilitychange", onShow);
+    document.addEventListener("submit", onSubmit, true);
     return () => {
       window.removeEventListener("pageshow", onShow);
       document.removeEventListener("visibilitychange", onShow);
+      document.removeEventListener("submit", onSubmit, true);
     };
   }, [to]);
   return null;
