@@ -18,7 +18,7 @@ Colours (typed in `app/globals.css`, the source of truth):
 - Amber #FFA21F · Flame #EF4A0D (progress gradient only) · Mist #F3F5FA · Line #E4E7EF · Muted #626A88
 - Light Orange #FFA463 (Shal Orange on dark grounds) · Rose #C92A52 (error) · Green #047857 (done/paid) · Pending Blue #2563EB (waiting) · Caution #A16207 (warnings)
 
-Fonts (Google Fonts): Geist, Noto Sans Myanmar, Geist Mono. (Instrument Serif dropped 2026-12-01: highlight words are a bold orange gradient instead.)
+Fonts: Z06-Walone Regular/Bold (ZinBo, main font since 2026-12-04, self-hosted in app/fonts), Geist Mono for numbers; Geist and Noto Sans Myanmar as fallbacks. (Instrument Serif dropped 2026-12-01: highlight words are a bold orange gradient instead.)
 
 Logo files: `public/brand/shalclip-mark.svg`, `public/brand/shalclip-mark-white.svg`, `public/brand/shalclip-lockup.svg`, app icon `public/icon.png`.
 

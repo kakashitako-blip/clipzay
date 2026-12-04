@@ -89,8 +89,8 @@
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-wait: var(--wait);
-  --font-sans: var(--font-geist), var(--font-myanmar), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), var(--font-myanmar), ui-monospace, monospace;
+  --font-sans: var(--font-walone), var(--font-geist), var(--font-myanmar), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), var(--font-walone), var(--font-myanmar), ui-monospace, monospace;
 }
 
 html,

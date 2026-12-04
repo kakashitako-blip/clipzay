@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Noto_Sans_Myanmar } from "next/font/google";
+import localFont from "next/font/local";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import "./globals.css";
@@ -13,6 +14,15 @@ import { SocialLinks } from "./components/social";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Main site font: Z06-Walone (ZinBo). Covers Latin + Unicode Burmese; Geist / Noto fill any missing glyphs (dashes, arrows, kyat sign).
+const walone = localFont({
+  variable: "--font-walone",
+  display: "swap",
+  src: [
+    { path: "./fonts/walone-regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/walone-bold.woff2", weight: "700", style: "normal" },
+  ],
+});
 const myanmar = Noto_Sans_Myanmar({ variable: "--font-myanmar", subsets: ["myanmar"], weight: ["400", "600", "700"] });
 
 // Burmese by default: Facebook/Telegram/Viber crawlers send no cookie, so link previews come out in Burmese.
@@ -89,7 +99,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang={lang}
       data-theme={theme}
-      className={`${geist.variable} ${geistMono.variable} ${myanmar.variable} overflow-x-clip antialiased`}
+      className={`${walone.variable} ${geist.variable} ${geistMono.variable} ${myanmar.variable} overflow-x-clip antialiased`}
     >
       <body className="flex min-h-screen flex-col overflow-x-clip font-sans">
         <HeaderFrame>

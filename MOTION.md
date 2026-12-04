@@ -62,7 +62,7 @@ Feeling: **premium**. Calm confidence, expensive restraint. Never a scam ad.
 - **OKLCH audit (2026-11-30):** every neutral sits in hue 267–273, the old Shal Orange was 265. Keep any new neutral inside that band with chroma ≤ 0.05.
 
 ## 2. Fonts and sizes
-- **Geist** 600/700 for headlines and UI. **Noto Sans Myanmar** 400/600/700 for every Burmese character. **Geist Mono** for money, views and counts.
+- **Z06-Walone** (ZinBo) is the main font, decided 2026-12-04: Regular 400 for body, Bold 700 for headlines and UI, for both Burmese and English. Only those two weights exist, so 500 renders as 400 and 600 as 700. Geist and Noto Sans Myanmar stay as fallbacks for glyphs Walone lacks (dashes, arrows, the kyat sign). **Geist Mono** for money, views and counts.
 - **Highlight words (English and Burmese, decided 2026-12-01):** the headline font in bold, the orange highlight gradient on light grounds, the light orange gradient on dark. No serif, no italics. The logo matches: "Shal" in Shal Orange and "Clip" in Ink Navy on light grounds; Light Blue and white on dark; both Geist 600.
 - **Web sizes:**
   - Hero 42 px (phone) → 72 px (desktop), line-height 1.05, tracking −2%.
