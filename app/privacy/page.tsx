@@ -22,6 +22,10 @@ export default async function Privacy() {
           <li>Campaign and clip data: clip links you submit, their view, like, comment and share counts over time, and review decisions.</li>
           <li>Payment proof you upload (deposit slips, analytics screenshots).</li>
           <li>Basic technical data: IP address for rate limiting and a session cookie to keep you signed in.</li>
+          <li>
+            Anonymous visit statistics from Cloudflare Web Analytics (pages viewed, country, device type, load speed). It sets no cookies
+            and does not track you across other sites.
+          </li>
         </ul>
 
         <h2>When you log in with TikTok</h2>
@@ -104,6 +108,10 @@ export default async function Privacy() {
         </li>
         <li>သင်တင်သော ငွေပေးချေမှု အထောက်အထားများ (ငွေလွှဲ slip၊ analytics screenshot)။</li>
         <li>အခြေခံ နည်းပညာ အချက်အလက် — တောင်းဆိုမှု အရေအတွက် ကန့်သတ်ရန် IP address နှင့် login ဆက်ရှိနေစေရန် session cookie။</li>
+        <li>
+          Cloudflare Web Analytics မှ အမည်မဖော်သော ဝင်ရောက်မှု စာရင်း (ကြည့်သော စာမျက်နှာ၊ နိုင်ငံ၊ စက်အမျိုးအစား၊ ဖွင့်ချိန်)။ ၎င်းသည်
+          cookie မသုံးဘဲ အခြား website များတွင် သင့်ကို လိုက်မကြည့်ပါ။
+        </li>
       </ul>
 
       <h2>TikTok ဖြင့် login ဝင်သောအခါ</h2>
