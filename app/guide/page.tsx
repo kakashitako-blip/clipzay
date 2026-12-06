@@ -123,7 +123,7 @@ const C = {
     my: [
       "Campaign တစ်ခုမှာ ကလစ် အများကြီး တင်ပါ — တစ်ခု viral ဖြစ်ရင် ရပါပြီ။",
       "ညနေ ၇–၁၀ နာရီ (မြန်မာစံတော်ချိန်) မှာ တင်ပါ။",
-      "Telegram ချိတ်ထားရင် campaign အသစ်၊ approve ဖြစ်တာကို ချက်ချင်း သိရပါမယ်။",
+      "Telegram ချိတ်ထားရင် campaign အသစ်၊ ကလစ် အတည်ပြုခံရတာကို ချက်ချင်း သိရပါမယ်။",
     ],
     en: [
       "Post many clips per campaign — one viral clip is enough.",

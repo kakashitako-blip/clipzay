@@ -75,26 +75,26 @@ export default async function CampaignPage({
               {c.brand_name} <Status s={c.status} t={t} />
             </div>
             <h1 className="mt-1 text-3xl font-semibold tracking-tight">{c.title}</h1>
-            <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-              <div className="rounded-xl bg-panel-2 p-3">
-                <div className="font-mono text-xl font-semibold text-lime">
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center sm:gap-3">
+              <div className="rounded-xl bg-panel-2 px-2 py-3 sm:p-3">
+                <div className="font-mono text-lg font-semibold sm:text-xl text-lime">
                   {c.rate_per_1k.toLocaleString()}
                 </div>
-                <div className="text-[11px] text-muted">{t("ks")} {t("per_1k")}</div>
+                <div className="mt-0.5 text-xs leading-snug text-muted">{t("ks")} {t("per_1k")}</div>
               </div>
-              <div className="rounded-xl bg-panel-2 p-3">
-                <div className="font-mono text-xl font-semibold">
+              <div className="rounded-xl bg-panel-2 px-2 py-3 sm:p-3">
+                <div className="font-mono text-lg font-semibold sm:text-xl">
                   {compact(c.max_per_clip)}
                 </div>
-                <div className="text-[11px] text-muted">
+                <div className="mt-0.5 text-xs leading-snug text-muted">
                   {t("max_per_clip")}
                 </div>
               </div>
-              <div className="rounded-xl bg-panel-2 p-3">
-                <div className="font-mono text-xl font-semibold">
+              <div className="rounded-xl bg-panel-2 px-2 py-3 sm:p-3">
+                <div className="font-mono text-lg font-semibold sm:text-xl">
                   {compact(c.min_views)}
                 </div>
-                <div className="text-[11px] text-muted">{t("min_views")}</div>
+                <div className="mt-0.5 text-xs leading-snug text-muted">{t("min_views")}</div>
               </div>
             </div>
             <div className="mt-4">

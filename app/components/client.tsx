@@ -110,7 +110,7 @@ export function LangToggle({ lang, onSet }: { lang: "my" | "en"; onSet: (l: "my"
           type="button"
           onClick={() => onSet(l)}
           aria-pressed={lang === l}
-          className={`h-7 rounded-full px-3 transition-colors duration-150 ${
+          className={`h-9 rounded-full px-3.5 transition-colors xl:h-7 xl:px-3 duration-150 ${
             lang === l
               ? "bg-panel font-semibold text-fg shadow-[0_1px_2px_rgba(13,22,48,0.12)]"
               : "text-[var(--hdr-muted,var(--muted))] hover:text-[var(--hdr-fg,var(--fg))]"
@@ -147,7 +147,7 @@ export function ThemeToggle({ label }: { label: string }) {
       onClick={flip}
       aria-label={label}
       title={label}
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--hdr-line,var(--line))] transition-colors duration-150 hover:bg-[var(--hdr-hover,var(--panel-2))]"
+      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--hdr-line,var(--line))] xl:h-9 xl:w-9 transition-colors duration-150 hover:bg-[var(--hdr-hover,var(--panel-2))]"
     >
       {/* moon while light (tap for dark), sun while dark */}
       <svg viewBox="0 0 16 16" className="theme-light-only h-4 w-4" aria-hidden>
@@ -269,7 +269,7 @@ export function MobileMenu({
         onClick={() => setOpen(true)}
         aria-label={menuLabel}
         aria-expanded={open}
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--hdr-line)] transition-colors duration-150 hover:bg-[var(--hdr-hover)] xl:hidden"
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hdr-line)] transition-colors duration-150 hover:bg-[var(--hdr-hover)] xl:hidden"
       >
         <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden>
           <path d="M2.5 5.5h11M2.5 10.5h11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -289,7 +289,7 @@ export function MobileMenu({
               type="button"
               onClick={() => setOpen(false)}
               aria-label={closeLabel}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-line transition-colors duration-150 hover:bg-panel-2"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-line transition-colors duration-150 hover:bg-panel-2"
             >
               <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden>
                 <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />

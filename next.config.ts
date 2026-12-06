@@ -41,7 +41,14 @@ const nextConfig: NextConfig = {
     // HTTPS-only in production (shalclip.com is always served over TLS through Cloudflare)
     if (process.env.NODE_ENV === "production")
       security.push({ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" });
-    return [{ source: "/:path*", headers: security }];
+    // static images in public/ never change in place (new art gets a new name): let phones and Cloudflare keep them for 30 days
+    const longCache = [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }];
+    return [
+      { source: "/:path*", headers: security },
+      { source: "/campaign-samples/:file*", headers: longCache },
+      { source: "/sample-avatars/:file*", headers: longCache },
+      { source: "/brand/:file(.*\\.(?:svg|png|webp))", headers: longCache },
+    ];
   },
 };
 

@@ -92,7 +92,7 @@ export default async function Home() {
         <div className="hero-drift absolute inset-0 grid grid-cols-3 opacity-60" aria-hidden>
           {heroCovers.map((id, i) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={`${id}-${i}`} src={`/api/thumb/${id}`} alt="" loading="lazy" decoding="async" className="h-full w-full scale-110 object-cover blur-[18px]" />
+            <img key={`${id}-${i}`} src={`/api/thumb/${id}?s=sm`} alt="" decoding="async" className="h-full w-full scale-110 object-cover blur-[18px]" />
           ))}
         </div>
         <div

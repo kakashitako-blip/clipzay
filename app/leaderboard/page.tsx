@@ -86,7 +86,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
                   <div className="mt-2 flex justify-center">
                     <StatusChip trusted={l.trusted} labels={labels} dark />
                   </div>
-                  <div className="mt-2 font-mono text-sm font-semibold sm:mt-3 sm:text-xl"><CountUp value={l.earned} suffix={` ${t("ks")}`} /></div>
+                  <div className="mt-2 font-mono text-sm font-semibold [overflow-wrap:anywhere] sm:mt-3 sm:text-xl"><CountUp value={l.earned} suffix={` ${t("ks")}`} /></div>
                   <div className="mt-1 text-[10px] text-white/50 sm:text-xs">
                     {compact(l.views)} {t("lb_views").toLowerCase()} · {l.clips} {t("lb_clips").toLowerCase()}
                   </div>

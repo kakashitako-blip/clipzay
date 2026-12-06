@@ -9,14 +9,22 @@ const DIR = path.join(path.dirname(UPLOAD_DIR), "thumbs");
 const DAY = 24 * 60 * 60 * 1000;
 const MAX_BYTES = 2 * 1024 * 1024;
 const TYPES = new Set(["image/jpeg", "image/webp", "image/png"]);
-const HEADERS = { "content-type": "image/jpeg", "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" };
+const HEADERS = { "content-type": "image/webp", "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" };
+// TikTok covers arrive as ~300 KB JPEGs. Phones get a 540 px WebP (carousel cards) or a 120 px one (?s=sm, the blurred hero backdrop).
+const WIDTHS = { lg: 540, sm: 120 } as const;
+
+async function shrink(buf: Buffer, width: number): Promise<Buffer> {
+  const sharp = (await import("sharp")).default;
+  return sharp(buf, { limitInputPixels: 40_000_000 }).resize({ width, withoutEnlargement: true }).webp({ quality: width > 200 ? 72 : 50 }).toBuffer();
+}
 
 const notFound = () => new Response("Not found", { status: 404 });
 
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^\d{8,25}$/.test(id)) return notFound();
-  const file = path.join(DIR, `${id}.jpg`);
+  const variant = new URL(req.url).searchParams.get("s") === "sm" ? "sm" : "lg";
+  const file = path.join(DIR, `${id}-${variant}.webp`);
   try {
     const s = await stat(file);
     if (Date.now() - s.mtimeMs < DAY) return new Response(new Uint8Array(await readFile(file)), { headers: HEADERS });
@@ -45,8 +53,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     }
     chunks.push(value);
   }
-  const buf = Buffer.concat(chunks);
+  const buf = await shrink(Buffer.concat(chunks), WIDTHS[variant]).catch(() => null);
+  if (!buf) return notFound();
   await mkdir(DIR, { recursive: true });
   await writeFile(file, buf).catch(() => {});
-  return new Response(new Uint8Array(buf), { headers: { ...HEADERS, "content-type": type } });
+  return new Response(new Uint8Array(buf), { headers: HEADERS });
 }

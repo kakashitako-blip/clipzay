@@ -49,7 +49,7 @@ export default async function Money() {
         <Row label={t("mo_owed")} sub={`${t("mo_held")}: ${ks(m.clipperHeld)} · ${t("mo_pending_w")}: ${ks(m.pendingWithdrawals)}`} value={m.clipperOwed} />
         <Row label={t("mo_fee")} value={m.fee} />
         <Row label={t("mo_total")} value={m.shouldHold} strong />
-        <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+        <div className="mt-4 grid grid-cols-1 gap-2 text-center text-xs sm:grid-cols-3">
           <div className="rounded-xl bg-panel-2 p-3">
             <div className="text-muted">{t("mo_in")}</div>
             <div className="mt-1 font-mono text-sm text-fg">{ks(m.deposited)}</div>

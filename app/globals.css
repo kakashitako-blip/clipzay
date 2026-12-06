@@ -101,6 +101,34 @@ body {
 :lang(my) body {
   line-height: 1.75;
 }
+/* Burmese stacks marks above and below the line (Walone's glyph box is 1.4 em tall), so Tailwind's Latin-tuned
+   line heights (1.0–1.43) make lines collide or clip. For Burmese pages: roomier text-* leading, headlines at ≥1.3,
+   and nothing below 12 px. */
+html:lang(my) {
+  --text-xs--line-height: 1.7;
+  --text-sm--line-height: 1.7;
+  --text-base--line-height: 1.75;
+  --text-lg--line-height: 1.65;
+  --text-xl--line-height: 1.55;
+  --text-2xl--line-height: 1.45;
+  --text-3xl--line-height: 1.4;
+  --text-4xl--line-height: 1.35;
+  --text-5xl--line-height: 1.3;
+  --text-6xl--line-height: 1.3;
+  --text-7xl--line-height: 1.3;
+}
+:lang(my) :is(h1, h2) {
+  line-height: max(1.3, 1em);
+}
+:lang(my) :is(h1, h2) * {
+  line-height: inherit;
+}
+:lang(my) :is(.text-\[10px\], .text-\[11px\]) {
+  font-size: 12px;
+}
+:lang(my) :is(.truncate, [class*="line-clamp-"]) {
+  padding-block: 0.1em;
+}
 ::selection {
   background: rgba(242, 98, 15, 0.2);
 }
@@ -257,7 +285,7 @@ body {
   align-items: center;
   border-radius: 999px;
   padding: 0.12rem 0.6rem;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
   border: 1px solid var(--line);
   white-space: nowrap;
@@ -297,7 +325,7 @@ table.tbl th {
   text-align: left;
   font-weight: 500;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   padding: 0.4rem 0.5rem;
   border-bottom: 1px solid var(--line);
 }

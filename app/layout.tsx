@@ -12,7 +12,7 @@ import { setLangAction, signOutAction } from "./actions";
 import { AccountMenu, HeaderFrame, LangToggle, MobileMenu, ThemeToggle, NavLinks, PageTransition, ScrollReveal } from "./components/client";
 import { SocialLinks } from "./components/social";
 
-const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
+const geist = Geist({ variable: "--font-geist", subsets: ["latin"], preload: false }); // fallback only: Walone covers Latin
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 // Main site font: Z06-Walone (ZinBo). Covers Latin + Unicode Burmese; Geist / Noto fill any missing glyphs (dashes, arrows, kyat sign).
 const walone = localFont({
@@ -23,7 +23,7 @@ const walone = localFont({
     { path: "./fonts/walone-bold.woff2", weight: "700", style: "normal" },
   ],
 });
-const myanmar = Noto_Sans_Myanmar({ variable: "--font-myanmar", subsets: ["myanmar"], weight: ["400", "600", "700"] });
+const myanmar = Noto_Sans_Myanmar({ variable: "--font-myanmar", subsets: ["myanmar"], weight: ["400", "700"], preload: false }); // fallback only
 
 // Burmese by default: Facebook/Telegram/Viber crawlers send no cookie, so link previews come out in Burmese.
 const META = {
