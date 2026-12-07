@@ -157,7 +157,7 @@ export function ScrollWords({ text }: { text: string }) {
 }
 
 
-/* ---------------------------------------------------------------- scroll story: sticky phone, one screen per step */
+/* ---------------------------------------------------------------- story reel: auto-sliding phone cards, one per step */
 
 type StoryLabels = {
   steps: { title: string; desc: string }[]; // six, in the order of SCREENS
@@ -183,149 +183,159 @@ type StoryLabels = {
 // what the phone shows per step: a live UI screen, or a muted AI clip from the ad (public/story/<name>.mp4)
 const SCREENS = ["ui-pick", "clip", "post", "ui-link", "views", "paid"] as const;
 const VIEWS_TO = 40000; // example numbers, labelled as an example on screen
+const STEP_MS = 4200;
 
-/** Six steps from picking a campaign to getting paid. The phone sticks while you scroll; each slice of the scroll
- *  shows one step. Everything inside the phone is sized in cqw, so it scales with the phone. */
-export function StoryScroll({ labels }: { labels: StoryLabels }) {
-  const wrap = useRef<HTMLDivElement>(null);
+/** Six steps from picking a campaign to getting paid, as a fan of phone cards that slides on its own: the centre
+ *  card plays its step, the neighbours wait smaller and tilted. Tap a card, a segment, or swipe to jump.
+ *  Pauses while off screen. Everything inside a card is sized in cqw, so it scales with the card. */
+export function StoryReel({ labels }: { labels: StoryLabels }) {
+  const root = useRef<HTMLDivElement>(null);
   const vids = useRef<(HTMLVideoElement | null)[]>([]);
+  const prev = useRef(0);
+  const down = useRef<number | null>(null);
   const [step, setStep] = useState(0);
-  const [near, setNear] = useState(false); // fetch the clips only once the section is close
+  const [run, setRun] = useState(0); // bumps on a manual jump, to restart the timer and the fill
+  const [onScreen, setOnScreen] = useState(false);
+  const [near, setNear] = useState(false);
   const n = labels.steps.length;
 
   useEffect(() => {
-    let raf = 0;
-    const read = () => {
-      raf = 0;
-      const el = wrap.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const p = Math.min(0.9999, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
-      setStep(Math.floor(p * n));
-      if (r.top < innerHeight * 2) setNear(true);
-    };
-    const on = () => {
-      if (!raf) raf = requestAnimationFrame(read);
-    };
-    read();
-    addEventListener("scroll", on, { passive: true });
-    addEventListener("resize", on);
-    return () => {
-      removeEventListener("scroll", on);
-      removeEventListener("resize", on);
-      cancelAnimationFrame(raf);
-    };
-  }, [n]);
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        setOnScreen(e.isIntersecting);
+        if (e.isIntersecting) setNear(true);
+      },
+      { threshold: 0.35, rootMargin: "0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
-  // only the clip on screen plays, from the start
+  // auto-advance while visible
+  useEffect(() => {
+    if (!onScreen || reduced()) return;
+    const id = setTimeout(() => setStep((s) => (s + 1) % n), STEP_MS);
+    return () => clearTimeout(id);
+  }, [onScreen, step, run, n]);
+
+  // only the centre clip plays, from the start
   useEffect(() => {
     vids.current.forEach((v, i) => {
       if (!v) return;
-      if (i === step && !reduced()) {
+      if (i === step && onScreen && !reduced()) {
         v.currentTime = 0;
         v.play().catch(() => {});
       } else v.pause();
     });
-  }, [step, near]);
+  }, [step, onScreen, near]);
+
+  useEffect(() => {
+    prev.current = step;
+  }, [step]);
 
   const go = (i: number) => {
-    const el = wrap.current;
-    if (!el) return;
-    const top = el.getBoundingClientRect().top + scrollY;
-    scrollTo({ top: top + ((i + 0.5) / n) * (el.offsetHeight - innerHeight), behavior: reduced() ? "auto" : "smooth" });
+    setStep(((i % n) + n) % n);
+    setRun((r) => r + 1);
   };
+  const wrapOff = (i: number, at: number) => ((((i - at) % n) + n + Math.floor(n / 2)) % n) - Math.floor(n / 2);
 
   return (
-    <div ref={wrap} className="relative" style={{ height: `${n * 70 + 30}svh` }}>
-      <div className="sticky top-0 flex h-svh items-center pt-14">
-        <div className="mx-auto grid w-full max-w-5xl items-center gap-5 px-5 lg:grid-cols-2 lg:gap-16">
-          {/* phone */}
-          <div className="mx-auto aspect-[9/18.5] h-[min(58svh,560px)] rounded-[2.4rem] bg-black p-[6px] shadow-[0_40px_90px_-40px_rgba(0,0,0,.95)] ring-1 ring-white/12 lg:h-[min(76svh,660px)] lg:rounded-[2.9rem] lg:p-2">
-            <div className="@container relative h-full overflow-hidden rounded-[2.05rem] bg-[#0a0f1e] text-white lg:rounded-[2.45rem]" aria-hidden>
-              {SCREENS.map((s, i) => (
-                <div key={s} className="st-screen" data-on={step === i ? "" : undefined}>
-                  {s === "ui-pick" ? (
-                    step === i && <PickScreen labels={labels} />
-                  ) : s === "ui-link" ? (
-                    step === i && <LinkScreen labels={labels} />
-                  ) : (
-                    <>
-                      <video
-                        ref={(v) => {
-                          vids.current[i] = v;
-                        }}
-                        className="absolute inset-0 h-full w-full object-cover"
-                        src={near ? `/story/${s}.mp4` : undefined}
-                        poster={`/story/${s}.webp`}
-                        muted
-                        loop
-                        playsInline
-                        preload={near ? "auto" : "none"}
-                      />
-                      <div className="absolute inset-x-0 top-0 h-[24cqw] bg-gradient-to-b from-black/45 to-transparent" />
-                      {s === "views" && <ViewsCard active={step === i} labels={labels} />}
-                      {s === "paid" && step === i && <PaidNotice labels={labels} />}
-                    </>
-                  )}
-                </div>
-              ))}
-              <span className="absolute left-1/2 top-[2.6cqw] z-10 h-[7cqw] w-[25cqw] -translate-x-1/2 rounded-full bg-black" />
-            </div>
-          </div>
-
-          {/* phones: the step on screen, under the phone */}
-          <div className="text-center lg:hidden">
-            <div className="flex justify-center gap-1.5">
-              {labels.steps.map((x, i) => (
-                <button
-                  key={x.title}
-                  type="button"
-                  aria-label={x.title}
-                  onClick={() => go(i)}
-                  className={`h-1 w-7 rounded-full transition-colors duration-300 ${i <= step ? "[background:var(--grad)]" : "bg-white/15"}`}
-                />
-              ))}
-            </div>
-            <div key={step} className="st-in mt-4" aria-live="polite">
-              <div className="font-mono text-xs text-white/50">
-                {step + 1}/{n}
-              </div>
-              <h3 className="mt-1 text-xl font-semibold leading-snug">{labels.steps[step].title}</h3>
-              <p className="mx-auto mt-1.5 min-h-[3.2em] max-w-sm text-sm leading-relaxed text-white/65">{labels.steps[step].desc}</p>
-            </div>
-          </div>
-
-          {/* desktop: every step, the one on screen lit; click to jump */}
-          <ol className="relative hidden lg:block">
-            <span className="absolute bottom-7 left-4 top-7 w-px bg-white/12" />
-            <span
-              className="absolute left-4 top-7 w-px transition-[height] duration-500 [background:linear-gradient(180deg_in_oklch,#ffa21f,#ef4a0d)]"
-              style={{ height: `calc((100% - 3.5rem) * ${step / (n - 1)})` }}
-            />
-            {labels.steps.map((x, i) => (
-              <li key={x.title}>
-                <button type="button" onClick={() => go(i)} aria-current={step === i ? "step" : undefined} className="group relative flex w-full gap-4 py-3.5 text-left">
-                  <span
-                    className={`relative mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-sm transition-colors duration-300 ${
-                      i === step ? "text-white [background:var(--grad)]" : i < step ? "bg-[#1b2338] text-white" : "bg-night text-white/45 ring-1 ring-white/15"
-                    }`}
-                  >
-                    {i < step ? <Icon name="check" className="h-3.5 w-3.5" strokeWidth={2.6} /> : i + 1}
+    <div ref={root}>
+      <div
+        className="reel relative mx-auto touch-pan-y select-none"
+        onPointerDown={(e) => (down.current = e.clientX)}
+        onPointerUp={(e) => {
+          if (down.current === null) return;
+          const dx = e.clientX - down.current;
+          down.current = null;
+          if (Math.abs(dx) > 40) go(step + (dx < 0 ? 1 : -1));
+        }}
+        onPointerCancel={() => (down.current = null)}
+      >
+        {SCREENS.map((s, i) => {
+          const o = wrapOff(i, step);
+          const was = wrapOff(i, prev.current);
+          const a = Math.abs(o);
+          const on = o === 0;
+          return (
+            <div
+              key={s}
+              role="button"
+              tabIndex={on ? -1 : 0}
+              aria-label={labels.steps[i].title}
+              onClick={() => !on && go(i)}
+              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && !on && go(i)}
+              className="reel-card"
+              style={
+                {
+                  "--o": o,
+                  zIndex: 10 - a,
+                  opacity: a > 2 ? 0 : 1,
+                  transition: Math.abs(o - was) > 1 ? "none" : undefined, // the card wrapping round jumps, unseen
+                  pointerEvents: a > 2 ? "none" : undefined,
+                } as React.CSSProperties
+              }
+            >
+              <span className="@container absolute inset-0 overflow-hidden rounded-[calc(var(--w)*0.12)] bg-[#0a0f1e] text-left text-white" aria-hidden>
+                {s === "ui-pick" || s === "ui-link" ? (
+                  <span key={on ? `a${run}-${step}` : "still"} className={on ? "" : "st-still"}>
+                    {s === "ui-pick" ? <PickScreen labels={labels} /> : <LinkScreen labels={labels} />}
                   </span>
-                  <span className="min-w-0 pt-0.5">
-                    <span className={`block text-2xl font-semibold leading-snug tracking-tight transition-colors duration-300 ${i === step ? "text-white" : "text-white/45 group-hover:text-white/80"}`}>
-                      {x.title}
-                    </span>
-                    <span className={`grid transition-[grid-template-rows] duration-300 ${i === step ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-                      <span className="overflow-hidden">
-                        <span className="block pt-2 text-base leading-relaxed text-white/65">{x.desc}</span>
+                ) : (
+                  <>
+                    <video
+                      ref={(v) => {
+                        vids.current[i] = v;
+                      }}
+                      className="absolute inset-0 h-full w-full object-cover"
+                      src={near ? `/story/${s}.mp4` : undefined}
+                      poster={`/story/${s}.webp`}
+                      muted
+                      loop
+                      playsInline
+                      preload={near ? "auto" : "none"}
+                    />
+                    <span className="absolute inset-x-0 top-0 h-[24cqw] bg-gradient-to-b from-black/45 to-transparent" />
+                    {s === "views" && <ViewsCard active={on && onScreen} labels={labels} />}
+                    {s === "paid" && (
+                      <span key={on ? `a${run}-${step}` : "still"} className={on ? "" : "st-still"}>
+                        <PaidNotice labels={labels} />
                       </span>
-                    </span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
+                    )}
+                  </>
+                )}
+                <span className="absolute left-1/2 top-[2.6cqw] z-10 h-[7cqw] w-[25cqw] -translate-x-1/2 rounded-full bg-black" />
+                {/* neighbours sit back */}
+                <span className="reel-dim absolute inset-0 z-20 bg-[#05080f]" />
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* the step on screen */}
+      <div className="mx-auto mt-6 max-w-md px-5 text-center sm:mt-8">
+        <div className="flex justify-center gap-1.5">
+          {labels.steps.map((x, i) => (
+            <button key={x.title} type="button" aria-label={x.title} onClick={() => go(i)} className="py-2">
+              <span className="block h-1 w-8 overflow-hidden rounded-full bg-white/15 sm:w-10">
+                <span
+                  key={`${i}-${step}-${run}`}
+                  className={`block h-full rounded-full [background:var(--grad)] ${i < step ? "w-full" : i === step ? (onScreen ? "st-fill" : "w-full") : "w-0"}`}
+                  style={{ "--step": `${STEP_MS}ms` } as React.CSSProperties}
+                />
+              </span>
+            </button>
+          ))}
+        </div>
+        <div key={step} className="st-in mt-3" aria-live="polite">
+          <div className="font-mono text-xs text-white/50">
+            {step + 1}/{n}
+          </div>
+          <h3 className="mt-1 text-xl font-semibold leading-snug sm:text-2xl">{labels.steps[step].title}</h3>
+          <p className="mx-auto mt-1.5 min-h-[3.2em] text-sm leading-relaxed text-white/65 sm:text-base">{labels.steps[step].desc}</p>
         </div>
       </div>
     </div>

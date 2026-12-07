@@ -2,7 +2,7 @@ import Link from "next/link";
 import { expireCampaigns } from "@/lib/db";
 import { getT } from "@/lib/i18n";
 import { Words } from "./components/ui";
-import { HeroCards, Rotator, ScrollWords, StoryScroll } from "./components/landing";
+import { HeroCards, Rotator, ScrollWords, StoryReel } from "./components/landing";
 
 export const dynamic = "force-dynamic";
 
@@ -59,15 +59,15 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ---------- 2 · THE PROCESS, step by step: sticky phone with the ad's clips (night ground, look C) ---------- */}
-      <section id="how" className="grain relative left-1/2 !mt-0 w-screen -translate-x-1/2 bg-night pb-20 pt-14 text-white sm:pb-28 sm:pt-20">
+      {/* ---------- 2 · THE PROCESS, step by step: auto-sliding phone cards with the ad's clips (night ground, look C) ---------- */}
+      <section id="how" className="grain relative left-1/2 !mt-0 w-screen -translate-x-1/2 overflow-hidden bg-night pb-20 pt-14 text-white sm:pb-28 sm:pt-20">
         <div className="mx-auto max-w-3xl px-5 text-center">
           <h2 className="text-balance text-3xl font-semibold leading-[1.15] tracking-tight sm:text-5xl">
             <ScrollWords text={t("flow_title")} />
           </h2>
           <p className="reveal mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">{t("flow_sub")}</p>
         </div>
-        <StoryScroll
+        <StoryReel
           labels={{
             steps: ([1, 2, 3, 4, 5, 6] as const).map((i) => ({ title: t(`st_${i}`), desc: t(`st_${i}d`) })),
             campaigns: t("st_campaigns"),
@@ -89,7 +89,7 @@ export default async function Home() {
             now: t("nt_now"),
           }}
         />
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 px-5">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 px-5">
           <Link href="/signup?role=clipper" className="btn btn-accent px-7 py-3.5">
             {t("start_clipping")}
           </Link>

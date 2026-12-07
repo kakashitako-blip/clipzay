@@ -766,15 +766,59 @@ html {
   }
 }
 
-/* scroll story: sticky phone, one screen per step (2026-12-07) */
-.st-screen {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 300ms var(--ease-out);
+/* story reel: fan of phone cards that slides on its own (2026-12-07) */
+.reel {
+  --w: min(58vw, 240px);
+  --gap: 0.84;
+  height: calc(var(--w) * 18.5 / 9 + 40px);
 }
-.st-screen[data-on] {
-  opacity: 1;
+@media (min-width: 640px) {
+  .reel {
+    --w: 250px;
+    --gap: 0.92;
+  }
+}
+@media (min-width: 1024px) {
+  .reel {
+    --w: 270px;
+  }
+}
+.reel-card {
+  --a: max(var(--o), calc(var(--o) * -1)); /* |o| */
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: var(--w);
+  aspect-ratio: 9 / 18.5;
+  border-radius: calc(var(--w) * 0.14);
+  background: #000;
+  padding: calc(var(--w) * 0.024);
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  transform: translate3d(calc(-50% + var(--o) * var(--w) * var(--gap)), calc(var(--a) * 18px), 0) rotate(calc(var(--o) * 4deg))
+    scale(calc(1 - var(--a) * 0.13));
+  transition: transform 700ms var(--ease-move), opacity 400ms var(--ease-out);
+}
+.reel-card > span {
+  inset: calc(var(--w) * 0.024);
+}
+.reel-dim {
+  opacity: calc(min(var(--a), 1) * 0.45);
+  transition: opacity 400ms var(--ease-out);
+  pointer-events: none;
+}
+.st-still * {
+  animation: none !important;
+}
+@keyframes st-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+.st-fill {
+  animation: st-fill var(--step, 4200ms) linear both;
 }
 .st-in {
   animation: rise var(--dur-slow) var(--ease-out) var(--d, 0ms) both;
@@ -822,6 +866,7 @@ html {
   }
 }
 .st-tap {
+  opacity: 0; /* the still (side) cards show no tap ring */
   animation: st-tap 450ms var(--ease-out) var(--d, 0ms) both;
 }
 @keyframes st-drop {
@@ -834,9 +879,11 @@ html {
   animation: st-drop 450ms var(--ease-out) var(--d, 0ms) both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .st-screen {
+  .reel-card,
+  .reel-dim {
     transition: none;
   }
+  .st-fill,
   .st-in,
   .st-sel,
   .st-pop,
