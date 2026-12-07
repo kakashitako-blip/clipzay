@@ -48,11 +48,11 @@ export default async function Home() {
           </div>
           <HeroCards
             cards={[
-              { img: "/hero-cards/travel-vlogger.webp", label: "Vlog", pos: -2 },
-              { img: "/hero-cards/mlbb-streamer.webp", label: "Live stream", pos: -1 },
+              { img: "/hero-cards/mlbb-streamer.webp", label: "Live stream", pos: -2 },
+              { img: "/hero-cards/movie-trailer.webp", label: "Movie trailer", pos: -1 },
               { img: "/hero-cards/talk-podcast.webp", label: "Podcast", pos: 0 },
-              { img: "/hero-cards/irl-streamer.webp", label: "IRL live", pos: 1 },
-              { img: "/hero-cards/pubg-streamer.webp", label: "Gaming", pos: 2 },
+              { img: "/hero-cards/reality-show.webp", label: "Reality show", pos: 1 },
+              { img: "/hero-cards/travel-vlogger.webp", label: "Vlog", pos: 2 },
             ]}
             tags={{ money: `+12,000 ${t("ks")}`, handle: "@thura.clips", views: "48.2K" }}
           />
