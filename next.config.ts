@@ -47,6 +47,7 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: security },
       { source: "/campaign-samples/:file*", headers: longCache },
       { source: "/hero-cards/:file*", headers: longCache },
+      { source: "/story/:file*", headers: longCache },
       { source: "/sample-avatars/:file*", headers: longCache },
       { source: "/brand/:file(.*\\.(?:svg|png|webp))", headers: longCache },
     ];

@@ -2,11 +2,11 @@ import Link from "next/link";
 import { expireCampaigns } from "@/lib/db";
 import { getT } from "@/lib/i18n";
 import { Words } from "./components/ui";
-import { HeroCards, PayoutDemo, ProcessFlow, Rotator, ScrollWords } from "./components/landing";
+import { HeroCards, Rotator, ScrollWords, StoryScroll } from "./components/landing";
 
 export const dynamic = "force-dynamic";
 
-// Landing, rebuilt 2026-12-07: three things only. 1) you can earn here, 2) watch views become money, 3) pick → clip → paid.
+// Landing, rebuilt 2026-12-07: 1) you can earn here, 2) the whole process as a scroll story, task → clip → views → paid.
 export default async function Home() {
   expireCampaigns();
   const { t } = await getT();
@@ -59,62 +59,41 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ---------- 2 · VIEWS TURN INTO MONEY (look C: night + glass) ---------- */}
-      <section className="grain relative left-1/2 !mt-0 w-screen -translate-x-1/2 bg-night px-5 pb-20 pt-14 text-white sm:pb-28 sm:pt-20">
-        <div className="mx-auto max-w-5xl text-center">
-          <h2 className="text-balance text-3xl font-semibold leading-[1.15] tracking-tight sm:text-5xl">
-            <ScrollWords text={t("pay_title")} />
-          </h2>
-          <p className="reveal mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">{t("pay_sub")}</p>
-          <div className="mt-12 sm:mt-16">
-            <PayoutDemo
-              img="/hero-cards/talk-podcast.webp"
-              labels={{
-                clip: t("pay_clip"),
-                example: t("kind_example"),
-                views: t("views"),
-                balance: t("pay_balance"),
-                rate: t("pay_rate"),
-                verified: t("pay_verified"),
-                cashout: t("pay_cashout"),
-                sent: t("pay_sent"),
-                ks: t("ks"),
-                summary: t("pay_sub"),
-              }}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- 3 · HOW IT WORKS: pick → clip → paid ---------- */}
-      <section id="how" className="mx-auto max-w-4xl">
-        <div className="mb-8 text-center">
+      {/* ---------- 2 · THE PROCESS, step by step: sticky phone with the ad's clips (night ground, look C) ---------- */}
+      <section id="how" className="grain relative left-1/2 !mt-0 w-screen -translate-x-1/2 bg-night pb-20 pt-14 text-white sm:pb-28 sm:pt-20">
+        <div className="mx-auto max-w-3xl px-5 text-center">
           <h2 className="text-balance text-3xl font-semibold leading-[1.15] tracking-tight sm:text-5xl">
             <ScrollWords text={t("flow_title")} />
           </h2>
-          <p className="reveal mt-3 text-sm text-muted sm:text-base">{t("flow_sub")}</p>
+          <p className="reveal mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">{t("flow_sub")}</p>
         </div>
-        <ProcessFlow
+        <StoryScroll
           labels={{
-            steps: [
-              { title: t("flow_1"), desc: t("flow_1d") },
-              { title: t("flow_2"), desc: t("flow_2d") },
-              { title: t("flow_3"), desc: t("flow_3d") },
-            ],
-            kinds: kinds.slice(0, 3).map((k) => k[0].toUpperCase() + k.slice(1)),
-            rate: `1,000 ${t("ks")} / 1K`,
-            posted: t("flow_posted"),
-            submitted: t("flow_submitted"),
-            checked: t("flow_checked"),
-            paid: t("flow_paid"),
+            steps: ([1, 2, 3, 4, 5, 6] as const).map((i) => ({ title: t(`st_${i}`), desc: t(`st_${i}d`) })),
+            campaigns: t("st_campaigns"),
+            pod: t("st_pod"),
+            podKind: t("st_pod_kind"),
+            trailer: t("st_trailer"),
+            trailerKind: t("st_trailer_kind"),
+            rate1: t("st_rate").replace("{n}", "1,000"),
+            rate2: t("st_rate").replace("{n}", "800"),
+            submit: t("st_submit"),
+            link: t("st_link"),
+            send: t("st_send"),
+            sent: t("st_sent"),
+            checking: t("st_checking"),
+            views: t("st_views"),
             ks: t("ks"),
+            example: t("kind_example"),
+            notif: t("nt_kbz").replace("{amt}", "40,000"),
+            now: t("nt_now"),
           }}
         />
-        <div className="mt-12 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 px-5">
           <Link href="/signup?role=clipper" className="btn btn-accent px-7 py-3.5">
             {t("start_clipping")}
           </Link>
-          <Link href="/campaigns" className="text-sm font-medium text-muted transition-colors duration-150 hover:text-fg">
+          <Link href="/campaigns" className="text-sm font-medium text-white/65 transition-colors duration-150 hover:text-white">
             {t("live_campaigns")} →
           </Link>
         </div>

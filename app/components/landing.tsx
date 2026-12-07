@@ -1,23 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Icon, type IconName } from "./icons";
+import { Icon } from "./icons";
 
 const reduced = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** true while the element is on screen, so loops only run when someone can see them */
-function useOnScreen<T extends Element>(threshold = 0.25) {
-  const ref = useRef<T>(null);
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { threshold });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [threshold]);
-  return [ref, on] as const;
-}
 
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
@@ -63,313 +49,6 @@ export function Rotator({ words, ms = 2600 }: { words: string[]; ms?: number }) 
         </span>
       ))}
     </span>
-  );
-}
-
-/* ---------------------------------------------------------------- views → money */
-
-type PayLabels = {
-  clip: string;
-  example: string;
-  views: string;
-  balance: string;
-  rate: string;
-  verified: string; // "{n} views verified"
-  cashout: string;
-  sent: string;
-  ks: string;
-  summary: string;
-};
-
-const LOOP = 12000; // ms
-const GROW_FROM = 600;
-const GROW_TO = 7000;
-const PRESS = 7600;
-const SENT = 8000;
-const FADE = 11300;
-const TARGET = 40000; // views in the example; example rate 1,000 Ks per 1K views
-
-const easeInOut = (p: number) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
-
-function payFrame(t: number) {
-  const p = Math.min(1, Math.max(0, (t - GROW_FROM) / (GROW_TO - GROW_FROM)));
-  const views = Math.round(easeInOut(p) * TARGET);
-  const verified = Math.floor(views / 1000) * 1000; // money moves in 1K-view steps
-  const drain = t > SENT ? Math.min(1, (t - SENT) / 700) : 0;
-  return {
-    views,
-    likes: Math.round(views * 0.083),
-    balance: Math.round(verified * (1 - (1 - Math.pow(1 - drain, 3)))),
-    rows: Math.floor(verified / 10000), // one ledger row per 10K verified views
-    pressed: t > PRESS && t < SENT + 200,
-    sent: t > SENT,
-    fading: t > FADE,
-  };
-}
-
-export function PayoutDemo({ img, labels }: { img: string; labels: PayLabels }) {
-  const [ref, onScreen] = useOnScreen<HTMLDivElement>(0.3);
-  // server + reduced motion: the finished state (40K views, 40,000 Ks, four rows), not the cashed-out one
-  const [f, setF] = useState(() => ({ ...payFrame(GROW_TO + 1), sent: false, pressed: false, fading: false }));
-
-  useEffect(() => {
-    if (!onScreen || reduced()) return;
-    let raf = 0;
-    const t0 = performance.now();
-    const tick = (now: number) => {
-      setF(payFrame((now - t0) % LOOP));
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [onScreen]);
-
-  const rows = Array.from({ length: f.rows }, (_, k) => k + 1).reverse().slice(0, 3);
-  const running = onScreen && !f.sent && f.views < TARGET;
-
-  return (
-    <div
-      ref={ref}
-      role="img"
-      aria-label={labels.summary}
-      className={`pay mx-auto grid max-w-3xl items-center gap-6 transition-opacity duration-700 md:grid-cols-[220px_1fr_340px] md:gap-0 ${f.fading ? "opacity-0" : "opacity-100"}`}
-    >
-      {/* the clip */}
-      <div className="relative mx-auto aspect-[9/16] w-[180px] overflow-hidden rounded-[26px] shadow-[0_18px_50px_-18px_rgba(0,0,0,.8)] ring-1 ring-white/10 md:w-[220px]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,8,15,.25)_0%,transparent_35%,rgba(5,8,15,.9)_100%)]" />
-        <span className="absolute left-3 top-3 rounded-full bg-black/45 px-2.5 py-0.5 text-[11px] font-semibold text-white/90 backdrop-blur">
-          {labels.example}
-        </span>
-        <div className="absolute inset-x-3 bottom-3 text-left text-white">
-          <div className="flex items-center gap-1.5 text-xs text-white/80">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#25f4ee]" />
-            TikTok · {labels.clip}
-          </div>
-          <div className="mt-2 flex items-center gap-3 font-mono text-sm tabular-nums">
-            <span className="flex items-center gap-1">
-              <Icon name="eye" className="h-4 w-4 text-white/70" />
-              {fmt(f.views)}
-            </span>
-            <span className="flex items-center gap-1 text-white/70">
-              <Icon name="heart" className="h-3.5 w-3.5" />
-              {fmt(f.likes)}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* views flowing into the balance */}
-      <div className={`pay-flow mx-auto h-14 w-px md:h-px md:w-full ${running ? "is-on" : ""}`} aria-hidden>
-        <span />
-        <span />
-        <span />
-      </div>
-
-      {/* the wallet (look C glass) */}
-      <div className="w-full rounded-[22px] bg-white/[.05] p-5 text-left ring-1 ring-white/10 backdrop-blur sm:p-6">
-        <div className="text-xs text-white/60">{labels.balance}</div>
-        <div className="mt-1 whitespace-nowrap font-mono text-4xl font-semibold tabular-nums tracking-tight text-white">
-          {fmt(f.balance)} <span className="text-lg text-white/60">{labels.ks}</span>
-        </div>
-        <div className="mt-1 text-xs text-white/50">{labels.rate}</div>
-
-        <ul className="mt-5 h-[160px] space-y-2 overflow-hidden">
-          {f.sent ? (
-            <li key="sent" className="pay-row flex items-center justify-between gap-3 rounded-xl bg-[#34d399]/10 px-3 py-2.5 text-sm ring-1 ring-[#34d399]/30">
-              <span className="flex items-center gap-2 text-[#6ee7b7]">
-                <Icon name="check" className="h-4 w-4" strokeWidth={2.4} />
-                {labels.sent}
-              </span>
-              <span className="font-mono tabular-nums text-white">{fmt(TARGET)}</span>
-            </li>
-          ) : (
-            rows.map((r) => (
-              <li key={r} className="pay-row flex items-center justify-between gap-3 rounded-xl bg-white/[.04] px-3 py-2.5 text-sm">
-                <span className="flex min-w-0 items-center gap-2 text-white/70">
-                  <Icon name="check" className="h-4 w-4 shrink-0 text-[#6ee7b7]" strokeWidth={2.4} />
-                  <span className="truncate">{labels.verified.replace("{n}", `${r * 10}K`)}</span>
-                </span>
-                <span className="shrink-0 font-mono tabular-nums text-white">+10,000</span>
-              </li>
-            ))
-          )}
-        </ul>
-
-        <div
-          aria-hidden
-          className={`mt-4 flex h-11 items-center justify-center rounded-full text-sm font-semibold text-white transition-[transform,filter,opacity] duration-150 [background:var(--grad)] ${
-            f.pressed ? "scale-[.97] brightness-110" : ""
-          } ${f.sent ? "opacity-40" : ""}`}
-        >
-          {labels.cashout}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ---------------------------------------------------------------- pick → clip → paid */
-
-type FlowLabels = {
-  steps: { title: string; desc: string }[];
-  kinds: string[]; // campaign types
-  rate: string; // "1,000 Ks / 1K"
-  posted: string;
-  submitted: string;
-  checked: string;
-  paid: string;
-  ks: string;
-};
-
-const STEP_MS = 3800;
-
-export function ProcessFlow({ labels }: { labels: FlowLabels }) {
-  const [ref, onScreen] = useOnScreen<HTMLDivElement>(0.35);
-  const [step, setStep] = useState(0);
-  const [run, setRun] = useState(0); // bumps to restart the timer after a click
-
-  useEffect(() => {
-    if (!onScreen || reduced()) return;
-    const id = setTimeout(() => setStep((s) => (s + 1) % 3), STEP_MS);
-    return () => clearTimeout(id);
-  }, [onScreen, step, run]);
-
-  const kindIcons: IconName[] = ["mic", "film", "camera"];
-
-  return (
-    <div ref={ref}>
-      {/* stage */}
-      <div className="card relative h-[270px] overflow-hidden sm:h-[300px]" aria-hidden>
-        {step === 0 && (
-          <div key={`s0-${run}`} className="flow-scene">
-            <div className="flex w-full max-w-[600px] items-end justify-center gap-2 sm:gap-4">
-              {labels.kinds.map((k, i) => (
-                <div
-                  key={k}
-                  style={{ "--d": `${i * 90}ms` } as React.CSSProperties}
-                  className={`rise relative min-w-0 flex-1 max-w-[190px] rounded-[18px] border border-line bg-panel p-3 text-left sm:p-4 ${i === 1 ? "flow-pick" : ""}`}
-                >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-panel-2 sm:h-10 sm:w-10">
-                    <Icon name={kindIcons[i]} className="h-[18px] w-[18px]" />
-                  </span>
-                  <div className="mt-3 text-sm font-semibold leading-snug">{k}</div>
-                  <div className="mt-1 font-mono text-[11px] leading-snug text-lime sm:text-xs">{labels.rate}</div>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-panel-2">
-                    <div className="h-full rounded-full [background:linear-gradient(90deg_in_oklch,#ffa21f,#ef4a0d)]" style={{ width: `${[62, 38, 74][i]}%` }} />
-                  </div>
-                  {i === 1 && (
-                    <span className="flow-check absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full text-white [background:var(--grad)]">
-                      <Icon name="check" className="h-4 w-4" strokeWidth={2.6} />
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {step === 1 && (
-          <div key={`s1-${run}`} className="flow-scene">
-            <div className="relative w-full max-w-[520px]">
-              {/* source footage strip */}
-              <div className="rise relative flex h-16 gap-1 overflow-hidden rounded-xl bg-panel-2 p-1 sm:h-20">
-                {Array.from({ length: 10 }, (_, k) => (
-                  <span key={k} className="flex-1 rounded-md bg-line/70" />
-                ))}
-                <span className="flow-cut absolute inset-y-0 left-[30%] w-[30%] rounded-lg ring-2 ring-lime [background:rgba(255,138,61,.14)]" />
-                <span className="flow-head absolute inset-y-0 w-0.5 bg-fg/70" />
-              </div>
-              <div className="mt-2 flex justify-between font-mono text-[11px] text-muted">
-                <span>00:00</span>
-                <span>1:02:14</span>
-              </div>
-              {/* the cut becomes a vertical clip */}
-              <div className="flow-post absolute -top-6 right-2 flex aspect-[9/16] w-[86px] flex-col justify-end overflow-hidden rounded-[16px] p-2 shadow-[0_18px_40px_-18px_var(--shade)] ring-1 ring-line [background:linear-gradient(160deg_in_oklch,#1b2440,#05080f)] sm:-top-10 sm:w-[104px]">
-                <span className="flex items-center gap-1 text-[10px] text-white/85">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#25f4ee]" />
-                  0:42
-                </span>
-                <span className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-[#6ee7b7]">
-                  <Icon name="check" className="h-3 w-3" strokeWidth={2.6} />
-                  {labels.posted}
-                </span>
-              </div>
-              <span className="flow-scissors absolute -top-5 left-[30%] -translate-x-1/2 text-lime">
-                <Icon name="scissors" className="h-5 w-5" />
-              </span>
-            </div>
-          </div>
-        )}
-
-        {step === 2 && (
-          <div key={`s2-${run}`} className="flow-scene">
-            <ul className="w-full max-w-[380px] space-y-2.5">
-              {[labels.submitted, labels.checked, labels.paid].map((x, i) => (
-                <li
-                  key={x}
-                  style={{ "--d": `${i * 450}ms` } as React.CSSProperties}
-                  className="rise flex items-center justify-between gap-3 rounded-xl border border-line bg-panel px-4 py-3 text-sm"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <span className="relative flex h-6 w-6 items-center justify-center">
-                      <span className="flow-wait absolute h-2.5 w-2.5 rounded-full bg-wait" style={{ "--d": `${i * 450 + 350}ms` } as React.CSSProperties} />
-                      <span className="flow-done absolute flex h-6 w-6 items-center justify-center rounded-full bg-ok/15 text-ok" style={{ "--d": `${i * 450 + 350}ms` } as React.CSSProperties}>
-                        <Icon name="check" className="h-3.5 w-3.5" strokeWidth={2.6} />
-                      </span>
-                    </span>
-                    <span className={i === 2 ? "font-semibold" : ""}>{x}</span>
-                  </span>
-                  {i === 2 && (
-                    <span className="font-mono font-semibold tabular-nums text-ok">
-                      +12,000 {labels.ks}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-
-      {/* the three steps (click to jump) */}
-      <ol className="mt-4 grid grid-cols-3 gap-3 sm:gap-4">
-        {labels.steps.map((s, i) => (
-          <li key={s.title}>
-            <button
-              type="button"
-              onClick={() => {
-                setStep(i);
-                setRun((r) => r + 1);
-              }}
-              aria-current={step === i ? "step" : undefined}
-              className="group w-full text-left"
-            >
-              <span className="block h-1 overflow-hidden rounded-full bg-panel-2">
-                <span
-                  key={`${i}-${step}-${run}`}
-                  className={`block h-full rounded-full [background:linear-gradient(90deg_in_oklch,#ffa21f,#ef4a0d)] ${
-                    i < step ? "w-full" : i === step ? (onScreen ? "flow-fill" : "w-full") : "w-0"
-                  }`}
-                  style={{ "--step": `${STEP_MS}ms` } as React.CSSProperties}
-                />
-              </span>
-              <span className="mt-3 flex items-center gap-2">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-panel-2 font-mono text-xs text-fg">{i + 1}</span>
-                <span className={`text-sm font-semibold transition-colors duration-150 sm:text-base ${step === i ? "text-fg" : "text-muted group-hover:text-fg"}`}>
-                  {s.title}
-                </span>
-              </span>
-              <span className={`mt-1.5 hidden text-sm leading-relaxed transition-colors duration-150 md:block ${step === i ? "text-muted" : "text-muted/60"}`}>
-                {s.desc}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      <p className="mt-3 text-sm leading-relaxed text-muted md:hidden">{labels.steps[step].desc}</p>
-    </div>
   );
 }
 
@@ -474,5 +153,367 @@ export function ScrollWords({ text }: { text: string }) {
         </span>
       ))}
     </span>
+  );
+}
+
+
+/* ---------------------------------------------------------------- scroll story: sticky phone, one screen per step */
+
+type StoryLabels = {
+  steps: { title: string; desc: string }[]; // six, in the order of SCREENS
+  campaigns: string;
+  pod: string;
+  podKind: string;
+  trailer: string;
+  trailerKind: string;
+  rate1: string;
+  rate2: string;
+  submit: string;
+  link: string;
+  send: string;
+  sent: string;
+  checking: string;
+  views: string;
+  ks: string;
+  example: string;
+  notif: string; // already filled: "Received 40,000 Ks from ShalClip"
+  now: string;
+};
+
+// what the phone shows per step: a live UI screen, or a muted AI clip from the ad (public/story/<name>.mp4)
+const SCREENS = ["ui-pick", "clip", "post", "ui-link", "views", "paid"] as const;
+const VIEWS_TO = 40000; // example numbers, labelled as an example on screen
+
+/** Six steps from picking a campaign to getting paid. The phone sticks while you scroll; each slice of the scroll
+ *  shows one step. Everything inside the phone is sized in cqw, so it scales with the phone. */
+export function StoryScroll({ labels }: { labels: StoryLabels }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const vids = useRef<(HTMLVideoElement | null)[]>([]);
+  const [step, setStep] = useState(0);
+  const [near, setNear] = useState(false); // fetch the clips only once the section is close
+  const n = labels.steps.length;
+
+  useEffect(() => {
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const el = wrap.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const p = Math.min(0.9999, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+      setStep(Math.floor(p * n));
+      if (r.top < innerHeight * 2) setNear(true);
+    };
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(read);
+    };
+    read();
+    addEventListener("scroll", on, { passive: true });
+    addEventListener("resize", on);
+    return () => {
+      removeEventListener("scroll", on);
+      removeEventListener("resize", on);
+      cancelAnimationFrame(raf);
+    };
+  }, [n]);
+
+  // only the clip on screen plays, from the start
+  useEffect(() => {
+    vids.current.forEach((v, i) => {
+      if (!v) return;
+      if (i === step && !reduced()) {
+        v.currentTime = 0;
+        v.play().catch(() => {});
+      } else v.pause();
+    });
+  }, [step, near]);
+
+  const go = (i: number) => {
+    const el = wrap.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: top + ((i + 0.5) / n) * (el.offsetHeight - innerHeight), behavior: reduced() ? "auto" : "smooth" });
+  };
+
+  return (
+    <div ref={wrap} className="relative" style={{ height: `${n * 70 + 30}svh` }}>
+      <div className="sticky top-0 flex h-svh items-center pt-14">
+        <div className="mx-auto grid w-full max-w-5xl items-center gap-5 px-5 lg:grid-cols-2 lg:gap-16">
+          {/* phone */}
+          <div className="mx-auto aspect-[9/18.5] h-[min(58svh,560px)] rounded-[2.4rem] bg-black p-[6px] shadow-[0_40px_90px_-40px_rgba(0,0,0,.95)] ring-1 ring-white/12 lg:h-[min(76svh,660px)] lg:rounded-[2.9rem] lg:p-2">
+            <div className="@container relative h-full overflow-hidden rounded-[2.05rem] bg-[#0a0f1e] text-white lg:rounded-[2.45rem]" aria-hidden>
+              {SCREENS.map((s, i) => (
+                <div key={s} className="st-screen" data-on={step === i ? "" : undefined}>
+                  {s === "ui-pick" ? (
+                    step === i && <PickScreen labels={labels} />
+                  ) : s === "ui-link" ? (
+                    step === i && <LinkScreen labels={labels} />
+                  ) : (
+                    <>
+                      <video
+                        ref={(v) => {
+                          vids.current[i] = v;
+                        }}
+                        className="absolute inset-0 h-full w-full object-cover"
+                        src={near ? `/story/${s}.mp4` : undefined}
+                        poster={`/story/${s}.webp`}
+                        muted
+                        loop
+                        playsInline
+                        preload={near ? "auto" : "none"}
+                      />
+                      <div className="absolute inset-x-0 top-0 h-[24cqw] bg-gradient-to-b from-black/45 to-transparent" />
+                      {s === "views" && <ViewsCard active={step === i} labels={labels} />}
+                      {s === "paid" && step === i && <PaidNotice labels={labels} />}
+                    </>
+                  )}
+                </div>
+              ))}
+              <span className="absolute left-1/2 top-[2.6cqw] z-10 h-[7cqw] w-[25cqw] -translate-x-1/2 rounded-full bg-black" />
+            </div>
+          </div>
+
+          {/* phones: the step on screen, under the phone */}
+          <div className="text-center lg:hidden">
+            <div className="flex justify-center gap-1.5">
+              {labels.steps.map((x, i) => (
+                <button
+                  key={x.title}
+                  type="button"
+                  aria-label={x.title}
+                  onClick={() => go(i)}
+                  className={`h-1 w-7 rounded-full transition-colors duration-300 ${i <= step ? "[background:var(--grad)]" : "bg-white/15"}`}
+                />
+              ))}
+            </div>
+            <div key={step} className="st-in mt-4" aria-live="polite">
+              <div className="font-mono text-xs text-white/50">
+                {step + 1}/{n}
+              </div>
+              <h3 className="mt-1 text-xl font-semibold leading-snug">{labels.steps[step].title}</h3>
+              <p className="mx-auto mt-1.5 min-h-[3.2em] max-w-sm text-sm leading-relaxed text-white/65">{labels.steps[step].desc}</p>
+            </div>
+          </div>
+
+          {/* desktop: every step, the one on screen lit; click to jump */}
+          <ol className="relative hidden lg:block">
+            <span className="absolute bottom-7 left-4 top-7 w-px bg-white/12" />
+            <span
+              className="absolute left-4 top-7 w-px transition-[height] duration-500 [background:linear-gradient(180deg_in_oklch,#ffa21f,#ef4a0d)]"
+              style={{ height: `calc((100% - 3.5rem) * ${step / (n - 1)})` }}
+            />
+            {labels.steps.map((x, i) => (
+              <li key={x.title}>
+                <button type="button" onClick={() => go(i)} aria-current={step === i ? "step" : undefined} className="group relative flex w-full gap-4 py-3.5 text-left">
+                  <span
+                    className={`relative mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-sm transition-colors duration-300 ${
+                      i === step ? "text-white [background:var(--grad)]" : i < step ? "bg-[#1b2338] text-white" : "bg-night text-white/45 ring-1 ring-white/15"
+                    }`}
+                  >
+                    {i < step ? <Icon name="check" className="h-3.5 w-3.5" strokeWidth={2.6} /> : i + 1}
+                  </span>
+                  <span className="min-w-0 pt-0.5">
+                    <span className={`block text-2xl font-semibold leading-snug tracking-tight transition-colors duration-300 ${i === step ? "text-white" : "text-white/45 group-hover:text-white/80"}`}>
+                      {x.title}
+                    </span>
+                    <span className={`grid transition-[grid-template-rows] duration-300 ${i === step ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+                      <span className="overflow-hidden">
+                        <span className="block pt-2 text-base leading-relaxed text-white/65">{x.desc}</span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AppBar() {
+  return (
+    <div className="flex items-center gap-[2cqw] text-[4.6cqw] font-semibold tracking-tight">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/shalclip-mark.svg" alt="" className="h-[6.4cqw] w-[6.4cqw]" />
+      <span>
+        <span className="text-[#ff8a3d]">Shal</span>Clip
+      </span>
+    </div>
+  );
+}
+
+function TabBar({ on }: { on: number }) {
+  const icons = ["film", "trophy", "banknote", "user"] as const;
+  return (
+    <div className="absolute inset-x-0 bottom-0 flex justify-around border-t border-[#243049] bg-[#0a0f1e]/95 px-[6cqw] pb-[6cqw] pt-[3.2cqw]">
+      {icons.map((n, i) => (
+        <Icon key={n} name={n} className={`h-[6cqw] w-[6cqw] ${i === on ? "text-[#ff8a3d]" : "text-white/35"}`} />
+      ))}
+    </div>
+  );
+}
+
+function Tap({ d, className }: { d: string; className: string }) {
+  return (
+    <span
+      className={`st-tap absolute h-[15cqw] w-[15cqw] rounded-full border-[0.9cqw] border-white/85 ${className}`}
+      style={{ "--d": d } as React.CSSProperties}
+    />
+  );
+}
+
+function PickScreen({ labels }: { labels: StoryLabels }) {
+  const cards = [
+    { img: "/campaign-samples/talk-podcast.webp", kind: labels.podKind, title: labels.pod, rate: labels.rate1, fill: 34 },
+    { img: "/hero-cards/movie-trailer.webp", kind: labels.trailerKind, title: labels.trailer, rate: labels.rate2, fill: 61 },
+  ];
+  return (
+    <div className="absolute inset-0 px-[5cqw] pt-[15cqw]">
+      <AppBar />
+      <div className="mt-[5cqw] text-[6.2cqw] font-semibold">{labels.campaigns}</div>
+      <div className="mt-[4cqw] space-y-[4cqw]">
+        {cards.map((c, i) => (
+          <div key={c.title} className="st-in" style={{ "--d": `${i * 120}ms` } as React.CSSProperties}>
+            <div className={`relative rounded-[5cqw] border border-[#243049] bg-[#111829] ${i === 0 ? "st-sel" : ""}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={c.img} alt="" className="h-[30cqw] w-full rounded-t-[5cqw] object-cover" style={{ objectPosition: i === 0 ? "center 45%" : "center 42%" }} />
+              <div className="p-[3.6cqw]">
+                <div className="flex items-center gap-[1.6cqw] text-[3.3cqw] text-white/55">
+                  <span className="h-[1.8cqw] w-[1.8cqw] rounded-full bg-[#25f4ee]" />
+                  {c.kind}
+                </div>
+                <div className="mt-[0.8cqw] text-[4.3cqw] font-semibold leading-snug">{c.title}</div>
+                <div className="mt-[0.8cqw] font-mono text-[3.5cqw] text-[#ff8a3d]">{c.rate}</div>
+                <div className="mt-[2.4cqw] h-[1.6cqw] overflow-hidden rounded-full bg-[#192136]">
+                  <div className="h-full rounded-full [background:linear-gradient(90deg_in_oklch,#ffa21f,#ef4a0d)]" style={{ width: `${c.fill}%` }} />
+                </div>
+              </div>
+              {i === 0 && (
+                <>
+                  <Tap d="750ms" className="left-1/2 top-[40%]" />
+                  <span
+                    className="st-pop absolute -right-[2cqw] -top-[2cqw] flex h-[9cqw] w-[9cqw] items-center justify-center rounded-full text-white [background:var(--grad)]"
+                    style={{ "--d": "1100ms" } as React.CSSProperties}
+                  >
+                    <Icon name="check" className="h-[5cqw] w-[5cqw]" strokeWidth={2.8} />
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+      <TabBar on={0} />
+    </div>
+  );
+}
+
+function LinkScreen({ labels }: { labels: StoryLabels }) {
+  return (
+    <div className="absolute inset-0 px-[5cqw] pt-[15cqw]">
+      <AppBar />
+      <div className="mt-[5cqw] text-[6.2cqw] font-semibold">{labels.submit}</div>
+      <div className="st-in mt-[4cqw] flex items-center gap-[3cqw] rounded-[4.5cqw] border border-[#243049] bg-[#111829] p-[2.6cqw]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/hero-cards/talk-podcast.webp" alt="" className="h-[15cqw] w-[15cqw] shrink-0 rounded-[3cqw] object-cover" />
+        <div className="min-w-0">
+          <div className="text-[4cqw] font-semibold leading-snug">{labels.pod}</div>
+          <div className="font-mono text-[3.3cqw] text-[#ff8a3d]">{labels.rate1}</div>
+        </div>
+      </div>
+      <div className="mt-[6cqw] text-[3.6cqw] text-white/55">{labels.link}</div>
+      <div className="mt-[2cqw] flex h-[13cqw] items-center overflow-hidden rounded-[3.6cqw] border border-[#243049] bg-[#192136] px-[3.6cqw] font-mono text-[3.5cqw]">
+        <span className="st-type">tiktok.com/@may.clips/video/7451</span>
+        <span className="ml-[0.4cqw] h-[5cqw] w-[0.5cqw] bg-[#ff8a3d]" />
+      </div>
+      <div className="relative mt-[4cqw]">
+        <div className="st-press flex h-[13cqw] items-center justify-center rounded-full text-[4.4cqw] font-semibold [background:var(--grad)]">{labels.send}</div>
+        <Tap d="1.45s" className="left-1/2 top-1/2" />
+      </div>
+      <div className="mt-[5cqw] space-y-[2.6cqw] text-[3.9cqw]">
+        <div className="st-in flex items-center gap-[3cqw] rounded-[3.6cqw] border border-[#243049] bg-[#111829] px-[3.6cqw] py-[3cqw]" style={{ "--d": "1.8s" } as React.CSSProperties}>
+          <span className="flex h-[7cqw] w-[7cqw] items-center justify-center rounded-full bg-[#34d399]/15 text-[#34d399]">
+            <Icon name="check" className="h-[4cqw] w-[4cqw]" strokeWidth={2.8} />
+          </span>
+          {labels.sent}
+        </div>
+        <div className="st-in flex items-center gap-[3cqw] rounded-[3.6cqw] border border-[#243049] bg-[#111829] px-[3.6cqw] py-[3cqw]" style={{ "--d": "2.3s" } as React.CSSProperties}>
+          <span className="flex h-[7cqw] w-[7cqw] items-center justify-center rounded-full bg-[#8fb3ff]/15">
+            <span className="h-[2.4cqw] w-[2.4cqw] rounded-full bg-[#8fb3ff]" />
+          </span>
+          {labels.checking}
+        </div>
+      </div>
+      <TabBar on={0} />
+    </div>
+  );
+}
+
+function ExampleChip({ text }: { text: string }) {
+  return <span className="rounded-full bg-white/12 px-[2.4cqw] py-[0.6cqw] text-[3cqw] font-medium text-white/80">{text}</span>;
+}
+
+function ViewsCard({ active, labels }: { active: boolean; labels: StoryLabels }) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    if (reduced()) {
+      setV(VIEWS_TO);
+      return;
+    }
+    let raf = 0;
+    const t0 = performance.now() + 400;
+    const tick = (now: number) => {
+      const p = Math.min(1, Math.max(0, (now - t0) / 2600));
+      setV(VIEWS_TO * (1 - Math.pow(1 - p, 2.2)));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      setV(0);
+    };
+  }, [active]);
+  return (
+    <div className="absolute inset-x-[5cqw] bottom-[7cqw] rounded-[5cqw] border border-white/15 bg-[#111829]/55 p-[4.5cqw] backdrop-blur-xl">
+      <div className="flex items-center justify-between text-[3.6cqw] text-white/70">
+        <span className="flex items-center gap-[1.6cqw]">
+          <Icon name="eye" className="h-[4.4cqw] w-[4.4cqw]" />
+          {labels.views}
+        </span>
+        <ExampleChip text={labels.example} />
+      </div>
+      <div className="mt-[1cqw] font-mono text-[11cqw] font-semibold leading-tight tracking-tight tabular-nums">{fmt(v)}</div>
+      <div className="font-mono text-[4.6cqw] font-semibold tabular-nums text-[#6ee7b7]">
+        +{fmt(Math.floor(v / 1000) * 1000)} {labels.ks}
+      </div>
+    </div>
+  );
+}
+
+function PaidNotice({ labels }: { labels: StoryLabels }) {
+  return (
+    <>
+      <div
+        className="st-drop absolute inset-x-[4cqw] top-[14cqw] flex gap-[3cqw] rounded-[5cqw] border border-white/15 bg-[#111829]/55 p-[3.6cqw] backdrop-blur-xl"
+        style={{ "--d": "500ms" } as React.CSSProperties}
+      >
+        <span className="flex h-[11cqw] w-[11cqw] shrink-0 items-center justify-center rounded-[3cqw] bg-[#1d4ed8]">
+          <Icon name="card" className="h-[6cqw] w-[6cqw]" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex justify-between text-[3.3cqw] text-white/65">
+            <span className="font-semibold text-white">KBZPay</span>
+            {labels.now}
+          </span>
+          <span className="mt-[0.4cqw] block text-[4.1cqw] font-semibold leading-snug">{labels.notif}</span>
+        </span>
+      </div>
+      <div className="absolute inset-x-0 bottom-[6cqw] flex justify-center">
+        <ExampleChip text={labels.example} />
+      </div>
+    </>
   );
 }
