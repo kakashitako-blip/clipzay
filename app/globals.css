@@ -640,3 +640,179 @@ html {
     color-scheme: light;
   }
 }
+
+/* ---------- landing (2026-12-07): hero word rotator, views→money demo, pick→clip→paid flow ---------- */
+.rot {
+  display: inline-block;
+  position: relative;
+  white-space: nowrap;
+  text-align: left;
+  vertical-align: bottom;
+  transition: width 450ms var(--ease-out);
+}
+.rot > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transform: translate3d(0, 0.3em, 0);
+  transition: opacity var(--dur-base) var(--ease-out), transform 450ms var(--ease-out);
+}
+.rot > span.on {
+  position: relative;
+  opacity: 1;
+  transform: none;
+}
+.rot > span.out {
+  transform: translate3d(0, -0.3em, 0);
+}
+
+/* new ledger row / payout row slides in */
+@keyframes pay-row {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+}
+.pay-row {
+  animation: pay-row var(--dur-base) var(--ease-out) both;
+}
+/* three dots travelling from the clip to the balance (vertical on phones, horizontal on desktop) */
+.pay-flow {
+  position: relative;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+}
+.pay-flow > span {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 999px;
+  background: #ffa463;
+  opacity: 0;
+}
+@keyframes pay-dot-y {
+  0% { top: 0; opacity: 0; }
+  20%, 80% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+@keyframes pay-dot-x {
+  0% { left: 0; opacity: 0; }
+  20%, 80% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+.pay-flow.is-on > span {
+  animation: pay-dot-y 1.2s linear infinite;
+}
+.pay-flow.is-on > span:nth-child(2) { animation-delay: 0.4s; }
+.pay-flow.is-on > span:nth-child(3) { animation-delay: 0.8s; }
+@media (min-width: 768px) {
+  .pay-flow {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  }
+  .pay-flow > span {
+    top: 50%;
+    left: 0;
+  }
+  .pay-flow.is-on > span {
+    animation-name: pay-dot-x;
+  }
+}
+
+.flow-scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  animation: rise var(--dur-base) var(--ease-out) both;
+}
+@keyframes flow-pick {
+  to {
+    transform: translate3d(0, -8px, 0) scale(1.04);
+    border-color: var(--lime);
+    box-shadow: 0 0 0 1px var(--lime), 0 18px 40px -20px var(--shade);
+  }
+}
+.flow-pick {
+  animation: rise var(--dur-slow) var(--ease-out) both, flow-pick 400ms var(--ease-out) 1100ms both;
+  animation-delay: var(--d, 0ms), 1100ms;
+}
+@keyframes flow-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.flow-check {
+  animation: flow-pop 300ms var(--ease-out) 1300ms both;
+}
+@keyframes flow-head {
+  from { left: 0; }
+  to { left: 100%; }
+}
+.flow-head {
+  animation: flow-head 1.4s linear both;
+}
+@keyframes flow-fade {
+  from { opacity: 0; }
+}
+.flow-cut {
+  animation: flow-fade 300ms var(--ease-out) 700ms both;
+}
+.flow-scissors {
+  animation: flow-pop 300ms var(--ease-out) 600ms both;
+}
+@keyframes flow-post {
+  from {
+    opacity: 0;
+    transform: translate3d(-60px, 30px, 0) scale(0.7) rotate(-6deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+.flow-post {
+  animation: flow-post 600ms var(--ease-move) 1500ms both;
+}
+@keyframes flow-out {
+  to { opacity: 0; transform: scale(0.5); }
+}
+.flow-wait {
+  animation: flow-out 200ms var(--ease-out) var(--d, 0ms) both;
+}
+.flow-done {
+  animation: flow-pop 300ms var(--ease-out) var(--d, 0ms) both;
+}
+@keyframes flow-fill {
+  from { width: 0; }
+  to { width: 100%; }
+}
+.flow-fill {
+  animation: flow-fill var(--step, 3800ms) linear both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rot,
+  .rot > span {
+    transition: none;
+  }
+  .pay-row,
+  .pay-flow > span,
+  .flow-scene,
+  .flow-pick,
+  .flow-check,
+  .flow-head,
+  .flow-cut,
+  .flow-scissors,
+  .flow-post,
+  .flow-wait,
+  .flow-done,
+  .flow-fill {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
