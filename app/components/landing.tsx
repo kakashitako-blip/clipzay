@@ -372,3 +372,107 @@ export function ProcessFlow({ labels }: { labels: FlowLabels }) {
     </div>
   );
 }
+
+/* ---------------------------------------------------------------- hero: fanned clip cards */
+
+type HeroCard = { img: string; label: string; pos: number }; // pos: -2 … 2, 0 = centre (on top)
+
+/** Five vertical clip cards fly in as one stack and fan out under the headline, then three small tags pop in
+ *  around the centre card. Pure CSS (no JS): geometry comes from --x / --y / --r on each card. */
+export function HeroCards({ cards, tags }: { cards: HeroCard[]; tags: { money: string; handle: string; views: string } }) {
+  return (
+    <div className="fan relative mx-auto mt-14 w-full max-w-5xl" aria-hidden>
+      {cards.map((c) => {
+        const a = Math.abs(c.pos);
+        return (
+          <div
+            key={c.img}
+            className="fan-card"
+            style={
+              {
+                "--x": c.pos,
+                "--y": `${a * a * 9 + a * 6}px`,
+                "--r": `${c.pos * 6}deg`,
+                "--d": `${350 + a * 70}ms`,
+                zIndex: 10 - a,
+              } as React.CSSProperties
+            }
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={c.img} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(5,8,15,.85)_100%)]" />
+            <div
+              className={`absolute inset-x-2.5 bottom-2.5 sm:inset-x-3.5 sm:bottom-3.5 ${c.pos > 0 ? "text-right" : "text-left"} ${c.pos ? "hidden sm:block" : ""}`}
+            >
+              <div className={`inline-flex items-center gap-1.5 text-[11px] font-semibold text-white sm:text-sm ${c.pos > 0 ? "flex-row-reverse" : ""}`}>
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#25f4ee]" />
+                {c.label}
+              </div>
+            </div>
+          </div>
+        );
+      })}
+      <span className="fan-tag left-[calc(50%+42px)] top-[6%] bg-[#34d399]/15 text-[#6ee7b7] ring-[#34d399]/30 sm:left-[calc(50%+80px)] [--d:1250ms]">
+        {tags.money}
+      </span>
+      <span className="fan-tag right-[calc(50%+40px)] top-[34%] bg-white/10 text-white ring-white/15 sm:right-[calc(50%+86px)] [--d:1400ms]">
+        {tags.handle}
+      </span>
+      <span className="fan-tag left-[calc(50%+36px)] top-[62%] bg-white/10 text-white ring-white/15 sm:left-[calc(50%+90px)] [--d:1550ms]">
+        <Icon name="eye" className="h-3.5 w-3.5 text-white/70" />
+        {tags.views}
+      </span>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- scroll word reveal */
+
+/** A headline whose words light up one by one as it scrolls up the screen (dim → full), then stay lit.
+ *  Server renders every word lit, so no-JS and reduced-motion visitors simply see the title. */
+export function ScrollWords({ text }: { text: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const words = text.split(" ");
+  const n = words.length;
+  const [lit, setLit] = useState(n);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduced()) return;
+    let raf = 0;
+    let best = 0;
+    const update = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const vh = innerHeight;
+      // 0 when the title's top reaches 90% of the screen, 1 by the time it reaches 55%
+      const p = Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (vh * 0.35)));
+      best = Math.max(best, Math.round(p * n)); // never dims again once read
+      setLit(best);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    return () => {
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [n]);
+
+  return (
+    <span ref={ref}>
+      {words.map((w, i) => (
+        <span key={i}>
+          <span className="sw-word whitespace-nowrap" data-on={i < lit ? "" : undefined}>
+            {w}
+          </span>
+          {i < n - 1 ? " " : ""}
+        </span>
+      ))}
+    </span>
+  );
+}

@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { expireCampaigns } from "@/lib/db";
 import { getT } from "@/lib/i18n";
-import { featuredClips } from "@/lib/featured";
 import { Words } from "./components/ui";
-import { PayoutDemo, ProcessFlow, Rotator } from "./components/landing";
+import { HeroCards, PayoutDemo, ProcessFlow, Rotator, ScrollWords } from "./components/landing";
 
 export const dynamic = "force-dynamic";
 
@@ -11,8 +10,6 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   expireCampaigns();
   const { t } = await getT();
-  const featured = await featuredClips();
-  const heroCovers = featured.slice(0, 3).map((f) => f.id);
   const kinds = t("hero_rot").split("|");
   const [l1a, l1b = ""] = t("hero_l1").split("{x}");
 
@@ -20,12 +17,6 @@ export default async function Home() {
     <div className="space-y-24 pb-8">
       {/* ---------- 1 · HERO: income (full bleed under the transparent header) ---------- */}
       <section className="grain relative left-1/2 -mt-8 !mb-0 w-screen -translate-x-1/2 overflow-hidden bg-night text-white">
-        <div className="hero-drift absolute inset-0 grid grid-cols-3 opacity-60" aria-hidden>
-          {heroCovers.map((id, i) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={`${id}-${i}`} src={`/api/thumb/${id}?s=sm`} alt="" decoding="async" className="h-full w-full scale-110 object-cover blur-[18px]" />
-          ))}
-        </div>
         <div
           className="absolute inset-0"
           style={{
@@ -33,7 +24,7 @@ export default async function Home() {
               "radial-gradient(70% 55% at 50% 0%, rgba(245,104,15,.42), transparent 70%), linear-gradient(180deg, color-mix(in oklch, var(--night) 35%, transparent) 0%, color-mix(in oklch, var(--night) 60%, transparent) 55%, var(--night) 100%)",
           }}
         />
-        <div className="hero-parallax relative mx-auto flex min-h-[600px] max-w-4xl flex-col items-center justify-center px-5 pb-16 pt-32 text-center sm:min-h-[680px]">
+        <div className="hero-parallax relative mx-auto flex max-w-4xl flex-col items-center px-5 pb-6 pt-32 text-center sm:pt-36">
           <h1 className="rise text-[2.1rem] font-semibold leading-[1.1] tracking-tight [--d:80ms] sm:text-6xl lg:text-7xl">
             <span className="sr-only">{t("hero_l1").replace("{x}", kinds[0])} </span>
             <span aria-hidden>
@@ -55,19 +46,29 @@ export default async function Home() {
               {t("launch_campaign")}
             </Link>
           </div>
+          <HeroCards
+            cards={[
+              { img: "/hero-cards/travel-vlogger.webp", label: "Vlog", pos: -2 },
+              { img: "/hero-cards/mlbb-streamer.webp", label: "Live stream", pos: -1 },
+              { img: "/hero-cards/talk-podcast.webp", label: "Podcast", pos: 0 },
+              { img: "/hero-cards/irl-streamer.webp", label: "IRL live", pos: 1 },
+              { img: "/hero-cards/pubg-streamer.webp", label: "Gaming", pos: 2 },
+            ]}
+            tags={{ money: `+12,000 ${t("ks")}`, handle: "@thura.clips", views: "48.2K" }}
+          />
         </div>
       </section>
 
       {/* ---------- 2 · VIEWS TURN INTO MONEY (look C: night + glass) ---------- */}
-      <section className="grain relative left-1/2 !mt-0 w-screen -translate-x-1/2 bg-night px-5 pb-20 pt-4 text-white sm:pb-28">
+      <section className="grain relative left-1/2 !mt-0 w-screen -translate-x-1/2 bg-night px-5 pb-20 pt-14 text-white sm:pb-28 sm:pt-20">
         <div className="mx-auto max-w-5xl text-center">
-          <h2 className="reveal text-balance text-3xl font-semibold leading-[1.15] tracking-tight sm:text-5xl">
-            <Words text={t("pay_title")} />
+          <h2 className="text-balance text-3xl font-semibold leading-[1.15] tracking-tight sm:text-5xl">
+            <ScrollWords text={t("pay_title")} />
           </h2>
           <p className="reveal mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">{t("pay_sub")}</p>
           <div className="mt-12 sm:mt-16">
             <PayoutDemo
-              img="/campaign-samples/talk-podcast.webp"
+              img="/hero-cards/talk-podcast.webp"
               labels={{
                 clip: t("pay_clip"),
                 example: t("kind_example"),
@@ -88,8 +89,8 @@ export default async function Home() {
       {/* ---------- 3 · HOW IT WORKS: pick → clip → paid ---------- */}
       <section id="how" className="mx-auto max-w-4xl">
         <div className="mb-8 text-center">
-          <h2 className="reveal text-balance text-3xl font-semibold leading-[1.15] tracking-tight sm:text-5xl">
-            <Words text={t("flow_title")} />
+          <h2 className="text-balance text-3xl font-semibold leading-[1.15] tracking-tight sm:text-5xl">
+            <ScrollWords text={t("flow_title")} />
           </h2>
           <p className="reveal mt-3 text-sm text-muted sm:text-base">{t("flow_sub")}</p>
         </div>

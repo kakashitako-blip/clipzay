@@ -648,6 +648,8 @@ html {
   white-space: nowrap;
   text-align: left;
   vertical-align: bottom;
+  /* clip sideways only, so the outgoing word never runs into the next word but Burmese marks above/below stay */
+  clip-path: inset(-0.6em 0 -0.6em 0);
   transition: width 450ms var(--ease-out);
 }
 .rot > span {
@@ -665,6 +667,7 @@ html {
 }
 .rot > span.out {
   transform: translate3d(0, -0.3em, 0);
+  transition-duration: var(--dur-fast); /* exits are a quick fade (MOTION.md §3) */
 }
 
 /* new ledger row / payout row slides in */
@@ -814,5 +817,88 @@ html {
     animation-duration: 1ms !important;
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* hero fan of clip cards (2026-12-07) */
+.fan {
+  --w: 112px;
+  --gap: 68px;
+  height: calc(var(--w) * 16 / 9 + 40px);
+}
+@media (min-width: 640px) {
+  .fan {
+    --w: 190px;
+    --gap: 150px;
+  }
+}
+.fan-card {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: var(--w);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 26px;
+  box-shadow: 0 18px 50px -18px rgba(0, 0, 0, 0.8);
+  outline: 1px solid rgba(255, 255, 255, 0.1);
+  outline-offset: -1px;
+  transform: translate3d(calc(-50% + var(--x) * var(--gap)), var(--y), 0) rotate(var(--r));
+  animation: fan-out 900ms var(--ease-move) var(--d, 0ms) both;
+}
+@media (max-width: 639px) {
+  .fan-card {
+    border-radius: 18px;
+  }
+}
+@keyframes fan-out {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 48px, 0) rotate(0deg) scale(0.92);
+  }
+}
+.fan-tag {
+  position: absolute;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px var(--tw-ring-color, rgba(255, 255, 255, 0.15));
+  animation: flow-pop 300ms var(--ease-out) var(--d, 0ms) both, tag-float 6s ease-in-out calc(var(--d, 0ms) + 300ms) infinite alternate;
+}
+@keyframes tag-float {
+  to {
+    translate: 0 -6px;
+  }
+}
+@media (min-width: 640px) {
+  .fan-tag {
+    font-size: 13px;
+  }
+}
+
+/* scroll word reveal for section titles */
+.sw-word {
+  opacity: 0.2;
+  transition: opacity 400ms var(--ease-out);
+}
+.sw-word[data-on] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fan-card,
+  .fan-tag {
+    animation: none;
+  }
+  .sw-word {
+    opacity: 1;
+    transition: none;
   }
 }
