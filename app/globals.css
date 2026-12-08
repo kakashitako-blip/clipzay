@@ -836,23 +836,7 @@ html {
   transform-origin: left;
   animation: st-bar 1.8s cubic-bezier(0.4, 0, 0.2, 1) var(--d, 0ms) both;
 }
-/* landing step 5: a slow push toward the views card while the numbers climb */
-@keyframes dash-cam {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.04);
-  }
-}
-.dash-cam {
-  transform-origin: 55% 35%;
-  animation: dash-cam 7.7s cubic-bezier(0.45, 0, 0.55, 1) both;
-}
 @media (prefers-reduced-motion: reduce) {
-  .dash-cam {
-    animation: none;
-  }
   .st-bar,
   .st-in,
   .st-sel,

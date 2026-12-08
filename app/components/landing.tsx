@@ -362,124 +362,230 @@ function ExampleChip({ text }: { text: string }) {
   return <span className="rounded-full bg-white/12 px-2 py-0.5 text-[10px] font-medium text-white/80">{text}</span>;
 }
 
-// the real clipper dashboard (same cards and table as /dashboard, dark theme), drawn at 640x360 and scaled to the tile
+// the clipper dashboard in light mode (same cards and table as /dashboard), drawn at 640x360 and scaled to the tile.
+// One 9 s timeline: close on the views card while it counts, pull back to reveal the rest, then the money counts.
 const DW = 640;
+const DH = 360;
+const T = 9;
+const cl = (x: number) => Math.min(1, Math.max(0, x));
+const seg = (t: number, a: number, b: number) => cl((t - a) / (b - a));
+const eo = (x: number) => 1 - Math.pow(1 - x, 3);
+const eio = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const rise = (t: number, at: number, dy = 12): React.CSSProperties => {
+  const o = eo(seg(t, at, at + 0.5));
+  return { opacity: o, transform: `translateY(${(1 - o) * dy}px)` };
+};
+const CHIPS = [
+  { at: 1.1, x: -6, n: "+2.4K" },
+  { at: 1.55, x: 92, n: "+5.1K" },
+  { at: 2.0, x: 24, n: "+8.7K" },
+  { at: 2.45, x: 104, n: "+6.2K" },
+  { at: 2.9, x: 44, n: "+3.9K" },
+];
+const C = { ink: "#0d1630", muted: "#626a88", line: "#e4e7ef", mist: "#f3f5fa", orange: "#c94208", ok: "#047857", wait: "#2563eb" };
+
 function DashScreen({ active, labels }: { active: boolean; labels: StoryLabels }) {
   const wrap = useRef<HTMLDivElement>(null);
+  const focus = useRef<HTMLDivElement>(null);
   const [k, setK] = useState(0);
-  const [p, setP] = useState(0);
+  const [t, setT] = useState(0);
+  const [f, setF] = useState({ x: 397, y: 100 }); // centre of the views card on the 640x360 canvas
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
     const ro = new ResizeObserver(([e]) => setK(e.contentRect.width / DW));
     ro.observe(el);
+    const c = focus.current;
+    if (c) setF({ x: c.offsetLeft + c.offsetWidth / 2, y: c.offsetTop + c.offsetHeight / 2 });
     return () => ro.disconnect();
   }, []);
-  const [cycle, setCycle] = useState(0); // loops like the video tiles: count up, hold, start again
   useEffect(() => {
     if (!active) return;
     if (reduced()) {
-      setP(1);
+      setT(7);
       return;
     }
     let raf = 0;
-    let hold = 0;
-    setP(0);
-    const t0 = performance.now() + 900;
+    const t0 = performance.now();
     const tick = (now: number) => {
-      const q = Math.min(1, Math.max(0, (now - t0) / 4200));
-      setP(1 - Math.pow(1 - q, 2));
-      if (q < 1) raf = requestAnimationFrame(tick);
-      else hold = window.setTimeout(() => setCycle((c) => c + 1), 2600);
+      setT(((now - t0) / 1000) % T);
+      raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      clearTimeout(hold);
-    };
-  }, [active, cycle]);
-  const v = Math.round(VIEWS_TO * p);
-  const e = Math.floor(v / 1000) * 1000;
+    return () => cancelAnimationFrame(raf);
+  }, [active]);
+
+  const vP = eo(seg(t, 0.9, 3.6));
+  const v = Math.round(VIEWS_TO * vP);
+  const e = Math.floor((VIEWS_TO * eo(seg(t, 5.2, 6.4))) / 1000) * 1000;
   const held = 43_800;
-  const views = 149_000 + v;
   const earned = 112_000 + e;
-  const ks = <span className="ml-1 text-[10px] font-semibold text-[#8f98b5]">{labels.ks}</span>;
-  const stat = (label: string, val: React.ReactNode, extra?: React.ReactNode) => (
-    <div className="rounded-[14px] border border-[#243049] bg-[#111829] px-3 py-2.5">
-      <div className="flex items-baseline font-mono text-[17px] font-semibold tabular-nums text-[#e8ecf6]">{val}</div>
-      <div className="mt-0.5 flex items-center justify-between text-[10px] text-[#8f98b5]">
-        {label}
-        {extra}
-      </div>
-    </div>
-  );
+  // camera: 2.1x on the views card, easing back to the full page
+  const z = eio(seg(t, 3.6, 4.9));
+  const S = 2.1 - 1.1 * z;
+  const fx = f.x + (DW / 2 - f.x) * z;
+  const fy = f.y + (DH / 2 - f.y) * z;
+  const out = 1 - seg(t, 8.4, 8.95); // fade out before the loop starts again
+  const pop = seg(t, 0.25, 0.75);
+  const money = seg(t, 5.2, 5.5) * (1 - seg(t, 6.6, 7.2)); // orange ring on the earned card while the money lands
+  const moneyChip = seg(t, 5.3, 5.8);
+
+  const ks = <span className="ml-1 text-[10px] font-semibold" style={{ color: C.muted }}>{labels.ks}</span>;
+  const card = "rounded-[14px] border bg-white px-3 py-2.5 shadow-[0_6px_18px_-12px_rgba(13,22,48,0.25)]";
   const rows = [
     { id: 7712001, camp: labels.trailer, views: 61_300, earned: 61_300 },
     { id: 7712002, camp: labels.podKind, views: 48_200, earned: 38_560 },
   ];
+  const cols = "grid grid-cols-[1fr_74px_78px_86px] items-center";
+
   return (
-    <div ref={wrap} className="absolute inset-0 overflow-hidden bg-[#05080f]">
-      <div className="absolute left-0 top-0 origin-top-left" style={{ width: DW, height: DW * 0.5625, transform: `scale(${k})` }}>
-        {/* browser bar */}
-        <div className="flex h-[26px] items-center gap-1.5 border-b border-[#243049] bg-[#111829] px-3">
-          <span className="h-2 w-2 rounded-full bg-white/15" />
-          <span className="h-2 w-2 rounded-full bg-white/15" />
-          <span className="h-2 w-2 rounded-full bg-white/15" />
-          <span className="mx-auto rounded-full bg-[#192136] px-3 py-0.5 font-mono text-[9px] text-[#8f98b5]">shalclip.com/dashboard</span>
-        </div>
-        <div key={cycle} className="dash-cam space-y-3 bg-[#0a0f1e] px-4 pb-4 pt-3" style={{ height: DW * 0.5625 - 26 }}>
-          <div className="flex items-center justify-between">
-            <span className="text-[17px] font-semibold tracking-tight text-[#e8ecf6]">{labels.dash}</span>
-            <span className="flex items-center gap-2 text-[11px] text-[#e8ecf6]">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold text-white [background:var(--grad)]">M</span>
-              @may.clips
-              <ExampleChip text={labels.example} />
+    <div ref={wrap} className="absolute inset-0 overflow-hidden" style={{ background: C.mist }}>
+      {/* soft light: one warm glow and one cool one, drifting */}
+      <div
+        className="absolute h-[70%] w-[55%] rounded-full blur-3xl"
+        style={{ background: "#ffa21f", opacity: 0.22, left: `${48 + Math.sin((t / T) * Math.PI * 2) * 6}%`, top: "-25%" }}
+      />
+      <div
+        className="absolute h-[60%] w-[45%] rounded-full blur-3xl"
+        style={{ background: "#9db4ff", opacity: 0.2, left: `${-8 + Math.cos((t / T) * Math.PI * 2) * 5}%`, bottom: "-30%" }}
+      />
+      <div className="absolute left-0 top-0 origin-top-left" style={{ width: DW, height: DH, transform: `scale(${k})` }}>
+        <div
+          className="absolute inset-0 origin-top-left"
+          style={{ transform: `translate(${DW / 2 - S * fx}px, ${DH / 2 - S * fy}px) scale(${S})`, opacity: out, color: C.ink }}
+        >
+          {/* browser bar */}
+          <div className="flex h-[26px] items-center gap-1.5 border-b bg-white/80 px-3" style={{ borderColor: C.line, opacity: seg(t, 3.7, 4.3) }}>
+            <span className="h-2 w-2 rounded-full bg-[#ff5f57]/70" />
+            <span className="h-2 w-2 rounded-full bg-[#febc2e]/70" />
+            <span className="h-2 w-2 rounded-full bg-[#28c840]/70" />
+            <span className="mx-auto rounded-full px-3 py-0.5 font-mono text-[9px]" style={{ background: C.mist, color: C.muted }}>
+              shalclip.com/dashboard
             </span>
           </div>
-          <div className="grid grid-cols-4 gap-2">
-            {stat(labels.balance, <>{fmt(earned - held)}{ks}</>)}
-            {stat(labels.onHold, <>{fmt(held)}{ks}</>)}
-            {stat(
-              labels.viewsShort,
-              fmt(views),
-              <span className="font-mono font-semibold text-[#34d399]" style={{ opacity: p > 0 ? 1 : 0 }}>+{fmt(v)}</span>,
-            )}
-            {stat(labels.earned, <span className="text-[#ff8a3d]">{fmt(earned)}{ks}</span>)}
-          </div>
-          <div className="rounded-[14px] border border-[#243049] bg-[#111829] px-3.5 py-3">
-            <div className="mb-1.5 flex items-center justify-between">
-              <span className="text-[13px] font-bold text-[#e8ecf6]">{labels.clipsH}</span>
-              <span className="flex items-center gap-1.5 text-[10px] text-[#8fb3ff]">
-                <span className="relative flex h-1.5 w-1.5">
-                  {p < 1 && <span className="absolute inset-0 animate-ping rounded-full bg-[#8fb3ff]" />}
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#8fb3ff]" />
-                </span>
-                {labels.checking}
+          <div className="space-y-3 px-4 pt-3">
+            <div className="flex items-center justify-between" style={rise(t, 4.0, 8)}>
+              <span className="text-[17px] font-semibold tracking-tight">{labels.dash}</span>
+              <span className="flex items-center gap-2 text-[11px]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold text-white [background:var(--grad)]">M</span>
+                @may.clips
+                <span className="rounded-full px-2 py-0.5 text-[9px] font-medium" style={{ background: C.mist, color: C.muted }}>{labels.example}</span>
               </span>
             </div>
-            <div className="grid grid-cols-[1fr_74px_78px_86px] border-b border-[#243049] pb-1 text-[9px] text-[#8f98b5]">
-              <span>Clip</span>
-              <span>{labels.statusH}</span>
-              <span className="text-right">{labels.viewsShort}</span>
-              <span className="text-right">{labels.earned}</span>
-            </div>
-            {[{ id: 7712042, camp: labels.pod, views: v, earned: e, hot: true }, ...rows].map((r) => (
-              <div
-                key={r.id}
-                className={`grid grid-cols-[1fr_74px_78px_86px] items-center border-b border-[#243049] py-1.5 last:border-0 ${"hot" in r ? "st-drop -mx-2 rounded-[8px] bg-[#ff8a3d]/[.07] px-2" : ""}`}
-                style={"hot" in r ? d("250ms") : undefined}
-              >
-                <span className="min-w-0">
-                  <span className="block truncate font-mono text-[10px] text-[#ff8a3d]">tiktok.com/@may.clips/video/{r.id}</span>
-                  <span className="block truncate text-[9px] text-[#8f98b5]">{r.camp} · TikTok</span>
-                </span>
-                <span>
-                  <span className="inline-flex rounded-full border border-[#34d399]/40 px-2 py-px text-[9px] font-semibold text-[#34d399]">{labels.approved}</span>
-                </span>
-                <span className="text-right font-mono text-[11px] tabular-nums text-[#e8ecf6]">{fmt(r.views)}</span>
-                <span className="text-right font-mono text-[11px] tabular-nums text-[#ff8a3d]">{fmt(r.earned)}</span>
+            <div className="grid grid-cols-4 gap-2">
+              <div className={card} style={{ borderColor: C.line, ...rise(t, 4.15) }}>
+                <div className="flex items-baseline font-mono text-[17px] font-semibold tabular-nums">{fmt(earned - held)}{ks}</div>
+                <div className="mt-0.5 truncate text-[10px]" style={{ color: C.muted }}>{labels.balance}</div>
               </div>
-            ))}
+              <div className={card} style={{ borderColor: C.line, ...rise(t, 4.3) }}>
+                <div className="flex items-baseline font-mono text-[17px] font-semibold tabular-nums">{fmt(held)}{ks}</div>
+                <div className="mt-0.5 truncate text-[10px]" style={{ color: C.muted }}>{labels.onHold}</div>
+              </div>
+              {/* the views card: the opening close-up */}
+              <div
+                ref={focus}
+                className={`${card} relative`}
+                style={{ borderColor: C.line, opacity: pop, transform: `scale(${0.9 + 0.1 * eo(pop)})` }}
+              >
+                {CHIPS.map((c) => {
+                  const q = seg(t, c.at, c.at + 1.1);
+                  if (q <= 0 || q >= 1) return null;
+                  return (
+                    <span
+                      key={c.at}
+                      className="absolute top-0 flex items-center gap-0.5 rounded-full border bg-white px-1.5 py-px font-mono text-[7px] font-semibold shadow-sm"
+                      style={{
+                        left: c.x,
+                        borderColor: C.line,
+                        color: C.ok,
+                        opacity: q < 0.2 ? q / 0.2 : 1 - (q - 0.2) / 0.8,
+                        transform: `translateY(${-8 - eo(q) * 26}px)`,
+                      }}
+                    >
+                      <Icon name="eye" className="h-[7px] w-[7px]" />
+                      {c.n}
+                    </span>
+                  );
+                })}
+                <div className="flex items-end justify-between gap-1">
+                  <div className="font-mono text-[17px] font-semibold tabular-nums">{fmt(149_000 + v)}</div>
+                  <svg viewBox="0 0 100 40" className="mb-1 h-[16px] w-[38px] overflow-visible" aria-hidden>
+                    <path
+                      d="M0 36 L14 33 L26 34 L38 27 L50 28 L62 19 L74 15 L86 8 L100 3"
+                      fill="none"
+                      stroke={C.orange}
+                      strokeWidth="5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      pathLength={1}
+                      strokeDasharray="1"
+                      strokeDashoffset={1 - vP}
+                    />
+                  </svg>
+                </div>
+                <div className="mt-0.5 flex items-center justify-between text-[10px]" style={{ color: C.muted }}>
+                  <span className="flex items-center gap-1">
+                    <Icon name="eye" className="h-[10px] w-[10px]" />
+                    {labels.viewsShort}
+                  </span>
+                  <span className="font-mono font-semibold" style={{ color: C.ok, opacity: v > 0 ? 1 : 0 }}>+{fmt(v)}</span>
+                </div>
+              </div>
+              <div
+                className={`${card} relative`}
+                style={{
+                  borderColor: money > 0 ? `rgba(201,66,8,${0.5 * money})` : C.line,
+                  boxShadow: `0 0 0 ${3 * money}px rgba(245,104,15,${0.18 * money}), 0 6px 18px -12px rgba(13,22,48,0.25)`,
+                  ...rise(t, 4.45),
+                }}
+              >
+                <span
+                  className="absolute -top-2 right-2 rounded-full px-1.5 py-px font-mono text-[8px] font-semibold text-white [background:var(--grad)]"
+                  style={{ opacity: moneyChip * (1 - seg(t, 7.4, 7.9)), transform: `translateY(${-10 * eo(moneyChip)}px) scale(${0.8 + 0.2 * eo(moneyChip)})` }}
+                >
+                  +{fmt(VIEWS_TO)} {labels.ks}
+                </span>
+                <div className="flex items-baseline font-mono text-[17px] font-semibold tabular-nums" style={{ color: C.orange }}>
+                  {fmt(earned)}
+                  {ks}
+                </div>
+                <div className="mt-0.5 truncate text-[10px]" style={{ color: C.muted }}>{labels.earned}</div>
+              </div>
+            </div>
+            <div className={`${card} px-3.5 py-3`} style={{ borderColor: C.line, ...rise(t, 4.6, 16) }}>
+              <div className="mb-1.5 flex items-center justify-between">
+                <span className="text-[13px] font-bold">{labels.clipsH}</span>
+                <span className="flex items-center gap-1.5 text-[10px]" style={{ color: C.wait }}>
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: C.wait, opacity: 0.4 + 0.6 * Math.abs(Math.sin(t * 3)) }} />
+                  {labels.checking}
+                </span>
+              </div>
+              <div className={`${cols} border-b pb-1 text-[9px]`} style={{ borderColor: C.line, color: C.muted }}>
+                <span>Clip</span>
+                <span>{labels.statusH}</span>
+                <span className="text-right">{labels.viewsShort}</span>
+                <span className="text-right">{labels.earned}</span>
+              </div>
+              {[{ id: 7712042, camp: labels.pod, views: v, earned: e, hot: true }, ...rows].map((r, i) => (
+                <div
+                  key={r.id}
+                  className={`${cols} border-b py-1.5 last:border-0 ${"hot" in r ? "-mx-2 rounded-[8px] px-2" : ""}`}
+                  style={{ borderColor: C.line, background: "hot" in r ? "rgba(245,104,15,0.07)" : undefined, ...rise(t, 4.8 + i * 0.12, 10) }}
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate font-mono text-[10px]" style={{ color: C.orange }}>tiktok.com/@may.clips/video/{r.id}</span>
+                    <span className="block truncate text-[9px]" style={{ color: C.muted }}>{r.camp} · TikTok</span>
+                  </span>
+                  <span>
+                    <span className="inline-flex rounded-full border px-2 py-px text-[9px] font-semibold" style={{ borderColor: "rgba(4,120,87,0.35)", color: C.ok }}>
+                      {labels.approved}
+                    </span>
+                  </span>
+                  <span className="text-right font-mono text-[11px] tabular-nums">{fmt(r.views)}</span>
+                  <span className="text-right font-mono text-[11px] font-semibold tabular-nums" style={{ color: C.orange }}>{fmt(r.earned)}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
