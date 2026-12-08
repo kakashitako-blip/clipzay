@@ -1,10 +1,12 @@
 import { limited } from "@/lib/ratelimit";
 import { signUp } from "@/lib/session";
 import { go, sameOrigin } from "@/lib/auth-post";
+import { googleConfigured } from "@/lib/google-auth";
 
 // Plain form POST from /signup. Errors go back as ?e=<code>; role and username are kept (never the password).
 export async function POST(req: Request) {
   if (!(await sameOrigin())) return go("/signup");
+  if (googleConfigured()) return go("/signup"); // new accounts are made with Google only
   const f = await req.formData();
   const role = String(f.get("role") ?? "") === "brand" ? "brand" : "clipper";
   const username = String(f.get("username") ?? "").trim();

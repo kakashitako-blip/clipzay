@@ -4,7 +4,7 @@ import { currentUser } from "@/lib/session";
 import Link from "next/link";
 import { errText, getT } from "@/lib/i18n";
 import { HOLD_DAYS } from "@/lib/config";
-import { GoogleButton, OrDivider, PasswordInput, SignedInRedirect } from "../components/client";
+import { GoogleButton, PasswordInput, SignedInRedirect } from "../components/client";
 import { googleConfigured } from "@/lib/google-auth";
 import { AuthShell, Field, fieldInput, Icon, StagePanel } from "../components/auth";
 
@@ -16,6 +16,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
   const { t, lang } = await getT();
   const err = e && ["bad_username", "bad_password", "bad_display", "username_taken", "too_many"].includes(e) ? errText(e, lang) : null;
   const d = (s: string) => s.replace("{d}", String(HOLD_DAYS));
+  const g = googleConfigured(); // Google is the only way to make a new account once it is set up
 
   const panel = (
     <>
@@ -54,7 +55,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
       <h1 className="text-3xl font-semibold tracking-tight">{t("su_title")}</h1>
       <p className="mt-1.5 text-sm text-muted">{t("su_sub")}</p>
 
-      <form method="post" action="/api/auth/signup" className="mt-7 space-y-5">
+      <form method="post" action={g ? undefined : "/api/auth/signup"} className="mt-7 space-y-5">
         <fieldset>
           <legend className="sr-only">{t("i_am")}</legend>
           <div className="grid grid-cols-2 gap-3">
@@ -82,13 +83,10 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
           </div>
         </fieldset>
 
-        {googleConfigured() && (
+        {g ? (
+          <GoogleButton label={t("g_continue")} />
+        ) : (
           <>
-            <GoogleButton label={t("g_continue")} />
-            <OrDivider label={t("g_or")} />
-          </>
-        )}
-
         <Field id="display_name" label={t("display_name")} icon="user">
           <input id="display_name" name="display_name" required maxLength={40} autoComplete="name" className={fieldInput} />
         </Field>
@@ -110,6 +108,8 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
         <button className="btn btn-accent h-12 w-full text-[15px]">
           {t("su_cta")}
         </button>
+          </>
+        )}
         <p className="text-center text-[11px] leading-relaxed text-muted">
           {t("su_agree")}{" "}
           <Link href="/terms" className="underline decoration-line underline-offset-2 hover:text-fg">
