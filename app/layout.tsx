@@ -103,7 +103,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <body className="flex min-h-screen flex-col overflow-x-clip font-sans">
         <HeaderFrame>
-          <div className="mx-auto flex h-16 max-w-6xl items-center gap-10 px-5 sm:px-8">
+          <div className="mx-auto flex h-16 max-w-6xl items-center gap-10 px-5 sm:px-8 group-data-[home]/hdr:max-w-[1600px] group-data-[home]/hdr:lg:px-12">
             <Link href="/" aria-label="ShalClip" className="flex h-9 shrink-0 items-center leading-none">
               <Logo />
             </Link>

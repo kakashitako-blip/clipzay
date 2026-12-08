@@ -27,7 +27,7 @@ export default async function Home() {
           }}
         />
         {/* Editorial layout (2026-12-08, owner's reference): left headline + live count, a hairline, then kinds + three big tiles */}
-        <div className="relative mx-auto max-w-6xl px-5 pb-16 pt-28 sm:px-8 sm:pt-36">
+        <div className="relative mx-auto max-w-[1600px] px-5 pb-16 pt-28 sm:px-8 sm:pt-36 lg:px-12">
           <div className="flex items-end justify-between gap-6">
             <h1 className="rise text-[2.6rem] font-bold leading-[1.05] tracking-[-0.02em] [--d:80ms] sm:text-6xl lg:text-7xl">
               <span className="sr-only">{t("hero_l1").replace("{x}", word)} </span>
@@ -65,11 +65,11 @@ export default async function Home() {
           <HeroKinds
             heading={t("hero_kinds")}
             items={[
-              { label: kinds[0], img: "/hero-cards/talk-podcast.webp" },
-              { label: kinds[1], img: "/hero-cards/movie-trailer.webp" },
-              { label: kinds[2], img: "/hero-cards/reality-show.webp" },
-              { label: kinds[3], img: "/hero-cards/mlbb-streamer.webp" },
-              { label: "Vlog", img: "/hero-cards/travel-vlogger.webp" },
+              { label: kinds[0], img: "/hero-cards/talk-podcast.webp", pos: "50% 85%" },
+              { label: kinds[1], img: "/hero-cards/movie-trailer.webp", pos: "50% 55%" },
+              { label: kinds[2], img: "/hero-cards/reality-show.webp", pos: "50% 45%" },
+              { label: kinds[3], img: "/hero-cards/mlbb-streamer.webp", pos: "50% 30%" },
+              { label: "Vlog", img: "/hero-cards/travel-vlogger.webp", pos: "50% 60%" },
             ]}
           />
         </div>

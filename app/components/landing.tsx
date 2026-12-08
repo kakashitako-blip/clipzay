@@ -10,38 +10,26 @@ const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 /* ---------------------------------------------------------------- hero: what you can clip */
 /** Left: the kinds of video, one selected. Right: three big tiles starting at the selected kind.
  *  Picking a kind brings its tile to the front with a short fade-up (MOTION.md §3). */
-export function HeroKinds({ heading, items }: { heading: string; items: { label: string; img: string }[] }) {
+export function HeroKinds({ heading, items }: { heading: string; items: { label: string; img: string; pos?: string }[] }) {
   const [on, setOn] = useState(0);
   const shown = [0, 1, 2].map((k) => items[(on + k) % items.length]);
   return (
-    <div className="grid gap-8 pt-8 lg:grid-cols-[220px_1fr] lg:gap-10">
+    <div className="grid gap-6 pt-8 lg:grid-cols-[180px_1fr] lg:gap-8">
       <div>
-        <div className="flex items-center gap-2.5 text-[15px] font-semibold text-white">
-          <span className="h-2.5 w-2.5 rounded-full bg-white/40" />
-          {heading}
-        </div>
-        <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:mt-6 lg:flex-col lg:items-start lg:overflow-visible lg:px-0">
+        <div className="flex items-center gap-2.5 text-[15px] font-semibold text-white"><span className="h-2.5 w-2.5 bg-white/40" />{heading}</div>
+        <div className="-mx-5 mt-4 flex gap-1.5 overflow-x-auto px-5 pb-1 lg:mx-0 lg:mt-6 lg:flex-col lg:items-start lg:overflow-visible lg:px-0">
           {items.map((it, i) => (
-            <button
-              key={it.label}
-              type="button"
-              onClick={() => setOn(i)}
-              aria-pressed={on === i}
-              className={`shrink-0 rounded-lg px-3 py-1.5 text-[15px] transition-colors duration-150 ${
-                on === i ? "bg-white font-semibold text-[#0d1630]" : "bg-white/[0.07] text-white/70 hover:bg-white/[0.12] hover:text-white"
-              }`}
-            >
-              {it.label}
-            </button>
+            <button key={it.label} type="button" onClick={() => setOn(i)} aria-pressed={on === i}
+              className={`shrink-0 px-3 py-1.5 text-[15px] transition-colors duration-150 ${on === i ? "bg-white font-semibold text-[#0d1630]" : "bg-white/[0.07] text-white/70 hover:bg-white/[0.12] hover:text-white"}`}>{it.label}</button>
           ))}
         </div>
       </div>
-      <div className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0">
+      {/* Flat full-bleed tiles (owner, 2026-12-08: square corners, bigger, subject in focus) */}
+      <div className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-2 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-2 sm:overflow-visible sm:px-0">
         {shown.map((it, k) => (
-          <figure key={`${on}-${k}`} className="tile-in w-[68%] shrink-0 snap-start sm:w-auto" style={{ animationDelay: `${k * 60}ms` }}>
-            <div className="aspect-[4/5] overflow-hidden rounded-[22px] bg-white/5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={it.img} alt="" loading={k ? "lazy" : "eager"} decoding="async" className="h-full w-full object-cover" />
+          <figure key={`${on}-${k}`} className="tile-in w-[82%] shrink-0 snap-start sm:w-auto" style={{ animationDelay: `${k * 60}ms` }}>
+            <div className="aspect-[3/4] overflow-hidden bg-white/5">
+              <img src={it.img} alt="" loading={k ? "lazy" : "eager"} decoding="async" className="h-full w-full object-cover" style={{ objectPosition: it.pos ?? "50% 40%" }} />
             </div>
             <figcaption className="mt-3 text-lg font-semibold text-white sm:text-xl">{it.label}</figcaption>
           </figure>

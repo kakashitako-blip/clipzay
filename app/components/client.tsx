@@ -358,7 +358,8 @@ export function HeaderFrame({ children }: { children: React.ReactNode }) {
   const transparent = overHero && !scrolled;
   return (
     <header
-      className={`${overHero ? "fixed" : "sticky"} inset-x-0 top-0 z-30 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-out ${
+      data-home={overHero ? "" : undefined}
+      className={`group/hdr ${overHero ? "fixed" : "sticky"} inset-x-0 top-0 z-30 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-out ${
         transparent
           ? "border-transparent bg-transparent [--hdr-fg:#fff] [--hdr-muted:rgba(255,255,255,.72)] [--hdr-line:rgba(255,255,255,.28)] [--hdr-hover:rgba(255,255,255,.12)] [--hdr-accent:#ffa463] [--hdr-cta-bg:var(--grad)] [--hdr-cta-fg:#fff]"
           : `border-line bg-page/85 backdrop-blur-md [--hdr-fg:var(--fg)] [--hdr-muted:var(--muted)] [--hdr-line:var(--line)] [--hdr-hover:var(--panel-2)] [--hdr-cta-bg:var(--grad)] [--hdr-cta-fg:#fff] ${
