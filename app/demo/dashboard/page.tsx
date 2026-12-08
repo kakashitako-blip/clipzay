@@ -121,8 +121,8 @@ function ClipperDemo({ t, lang }: { t: T; lang: "my" | "en" }) {
         <div>
           <div className="text-xl font-semibold tracking-tight">{me.display_name}</div>
           <div className="mt-1 flex items-center gap-2 text-xs text-muted">
-            <span className="pill border-ok/35 py-0 text-[10px] text-ok"><IconLabel name="check" className="gap-1">{t("lb_trusted")}</IconLabel></span>
-            <RankBadge rank={1} className="h-5 w-5 text-[10px]" /> {t("lb_month")}
+            <span className="pill border-ok/35 py-0 text-[11px] text-ok"><IconLabel name="check" className="gap-1">{t("lb_trusted")}</IconLabel></span>
+            <RankBadge rank={1} className="h-5 w-5 text-[11px]" /> {t("lb_month")}
           </div>
         </div>
       </div>

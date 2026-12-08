@@ -149,13 +149,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <>
                   <Link
                     href="/login"
-                    className="hidden h-9 items-center rounded-full px-3.5 text-[13px] font-medium transition-colors duration-150 hover:bg-[var(--hdr-hover)] sm:inline-flex"
+                    className="hidden h-9 items-center rounded-full px-3.5 text-[14px] font-medium transition-colors duration-150 hover:bg-[var(--hdr-hover)] sm:inline-flex"
                   >
                     {t("login")}
                   </Link>
                   <Link
                     href="/signup?role=clipper"
-                    className="inline-flex h-9 items-center whitespace-nowrap rounded-full [background:var(--hdr-cta-bg)] px-4 text-[13px] font-semibold text-[var(--hdr-cta-fg)] transition-[filter,transform] duration-150 hover:brightness-110 active:scale-[0.97]"
+                    className="inline-flex h-9 items-center whitespace-nowrap rounded-full [background:var(--hdr-cta-bg)] px-4 text-[14px] font-semibold text-[var(--hdr-cta-fg)] transition-[filter,transform] duration-150 hover:brightness-110 active:scale-[0.97]"
                   >
                     {t("start_clipping")}
                   </Link>
@@ -196,21 +196,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/">
                 <Logo />
               </Link>
-              <p className="max-w-xs text-[13px] leading-relaxed text-muted">{t("ft_tagline")}</p>
+              <p className="max-w-xs text-[14px] leading-relaxed text-muted">{t("ft_tagline")}</p>
               <div>
-                <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">{t("ft_contact")}</div>
+                <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-fg">{t("ft_contact")}</div>
                 <div className="-ml-2 mt-2">
                   <SocialLinks soonLabel={t("soon")} />
                 </div>
                 {process.env.CONTACT_EMAIL && (
-                  <a href={`mailto:${process.env.CONTACT_EMAIL}`} className="inline-block py-1.5 text-[13px] text-muted hover:text-fg">
+                  <a href={`mailto:${process.env.CONTACT_EMAIL}`} className="inline-block py-1.5 text-[14px] text-muted hover:text-fg">
                     {process.env.CONTACT_EMAIL}
                   </a>
                 )}
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {["TikTok", "KBZPay", "WavePay"].map((x) => (
-                  <span key={x} className="pill border-line bg-panel text-[10px] text-muted">
+                  <span key={x} className="pill border-line bg-panel text-[11px] text-muted">
                     {x}
                   </span>
                 ))}
@@ -224,11 +224,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               ] as [string, [string, string][]][]
             ).map(([head, links]) => (
               <div key={head}>
-                <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">{head}</div>
+                <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-fg">{head}</div>
                 <ul className="mt-3 space-y-0.5">
                   {links.map(([href, label]) => (
                     <li key={href}>
-                      <Link href={href} prefetch={false} className="inline-block py-1.5 text-[13px] text-muted transition-colors hover:text-fg">
+                      <Link href={href} prefetch={false} className="inline-block py-1.5 text-[14px] text-muted transition-colors hover:text-fg">
                         {label}
                       </Link>
                     </li>

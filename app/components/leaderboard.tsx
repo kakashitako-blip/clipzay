@@ -25,7 +25,7 @@ export function StatusChip({ trusted, labels, dark = false }: { trusted: boolean
       ? "border-white/25 text-white/60"
       : "border-line text-muted";
   return (
-    <span title={trusted ? labels.trustedHint : labels.freshHint} className={`pill shrink-0 py-0 text-[10px] ${cls}`}>
+    <span title={trusted ? labels.trustedHint : labels.freshHint} className={`pill shrink-0 py-0 text-[11px] ${cls}`}>
       {trusted ? <IconLabel name="check" className="gap-1">{labels.trusted}</IconLabel> : labels.fresh}
     </span>
   );
@@ -54,7 +54,7 @@ export function LeaderRow({
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
           <span className="min-w-0 truncate">{l.display_name}</span>
-          {you && <span className="shrink-0 rounded-full bg-grad px-1.5 py-0.5 text-[10px] font-semibold text-white">{youLabel}</span>}
+          {you && <span className="shrink-0 rounded-full bg-grad px-1.5 py-0.5 text-[11px] font-semibold text-white">{youLabel}</span>}
           {labels && <StatusChip trusted={l.trusted} labels={labels} />}
         </div>
         {l.handle && <div className="truncate text-xs text-muted">@{l.handle}</div>}

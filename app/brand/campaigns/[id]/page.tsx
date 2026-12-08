@@ -243,7 +243,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
                   <label className="label">{t("screenshot")}</label>
                   <input name="proof" type="file" accept="image/png,image/jpeg,image/webp" className="text-xs text-muted file:mr-2 file:rounded file:border-0 file:bg-panel-2 file:px-2 file:py-1 file:text-fg" />
                 </div>
-                <p className="text-[11px] text-muted">
+                <p className="text-[12px] text-muted">
                   {t("fee")}: {FEE_PCT}% · {t("pool")} = {100 - FEE_PCT}%
                 </p>
                 <Submit className="w-full">{t("fund")}</Submit>

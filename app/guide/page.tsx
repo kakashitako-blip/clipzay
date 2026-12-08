@@ -180,7 +180,7 @@ export default async function Guide() {
             <li key={h} className="reveal lift card flex flex-col gap-3 p-5">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-panel-2 font-mono text-sm font-medium text-fg">{i + 1}</span>
               <div className="font-semibold">{h}</div>
-              <p className="text-[13px] leading-relaxed text-muted">{d}</p>
+              <p className="text-[14px] leading-relaxed text-muted">{d}</p>
             </li>
           ))}
         </ol>
@@ -194,7 +194,7 @@ export default async function Guide() {
                 <Icon name={icon as IconName} className="h-[18px] w-[18px] text-fg" />
               </span>
               <div className="mt-4 font-semibold">{h}</div>
-              <p className="mt-1 text-[13px] leading-relaxed text-muted">{d}</p>
+              <p className="mt-1 text-[14px] leading-relaxed text-muted">{d}</p>
             </div>
           ))}
         </div>
@@ -206,7 +206,7 @@ export default async function Guide() {
 
       {/* the most important rule gets the dark band (look A) */}
       <section className="grain relative overflow-hidden rounded-[1.6rem] bg-night p-7 text-white sm:p-10">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-sky">Hook</div>
+        <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-sky">Hook</div>
         <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{C.hookTitle[lang]}</h2>
         <p className="mt-2 text-sm leading-relaxed text-white/65">{C.hookSub[lang]}</p>
         <ul className="mt-6 space-y-3">
@@ -240,7 +240,7 @@ export default async function Guide() {
             <li key={h} className="card p-5">
               <span className="font-mono text-xs text-muted">0{i + 1}</span>
               <div className="mt-2 font-semibold">{fill(h)}</div>
-              <p className="mt-1 text-[13px] leading-relaxed text-muted">{fill(d)}</p>
+              <p className="mt-1 text-[14px] leading-relaxed text-muted">{fill(d)}</p>
             </li>
           ))}
         </ol>

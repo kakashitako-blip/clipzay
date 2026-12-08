@@ -32,7 +32,7 @@ export function TelegramCard({ userId, role, t, nudge = false }: { userId: numbe
           <ActionForm action={connectTelegramAction} compact>
             <Submit className="w-full py-2.5 text-sm sm:w-auto">{t("tg_connect")}</Submit>
           </ActionForm>
-          <p className="mt-1.5 text-[11px] text-muted">{t("tg_connect_h")}</p>
+          <p className="mt-1.5 text-[12px] text-muted">{t("tg_connect_h")}</p>
         </div>
       )}
       {linked && role === "clipper" && (

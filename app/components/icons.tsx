@@ -79,7 +79,7 @@ const RANK_TINT_DARK = [
   "bg-[#E2E8F0]/15 text-[#E2E8F0] ring-[#E2E8F0]/45",
   "bg-[#FB923C]/20 text-[#FDBA74] ring-[#FB923C]/45",
 ];
-export function RankBadge({ rank, dark = false, className = "h-6 w-6 text-[11px]" }: { rank: number; dark?: boolean; className?: string }) {
+export function RankBadge({ rank, dark = false, className = "h-6 w-6 text-[12px]" }: { rank: number; dark?: boolean; className?: string }) {
   const tint = (dark ? RANK_TINT_DARK : RANK_TINT)[rank - 1] ?? "";
   return (
     <span className={`inline-flex items-center justify-center rounded-full font-mono font-semibold ring-1 ${tint} ${className}`} aria-label={`#${rank}`}>

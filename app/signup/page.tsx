@@ -110,7 +110,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
         </button>
           </>
         )}
-        <p className="text-center text-[11px] leading-relaxed text-muted">
+        <p className="text-center text-[12px] leading-relaxed text-muted">
           {t("su_agree")}{" "}
           <Link href="/terms" className="underline decoration-line underline-offset-2 hover:text-fg">
             {t("terms")}
@@ -136,7 +136,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
 function ExampleCard({ label, big, line }: { label: string; big: string; line: string }) {
   return (
     <div className="rounded-2xl bg-gradient-to-b from-white/10 to-white/[0.03] p-5 ring-1 ring-white/15">
-      <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/45">{label}</span>
+      <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/45">{label}</span>
       <div className="mt-1.5 font-mono text-3xl font-medium tracking-tight text-white">{big}</div>
       <div className="mt-1 text-xs text-white/55">{line}</div>
       <div className="bar mt-4 bg-white/10">

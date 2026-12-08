@@ -98,19 +98,19 @@ export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
         <div>
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
             {c.brand_name}
-            {sample && !DEMO_MODE && <span className="pill border-warn/40 bg-warn/10 py-0 text-[10px] text-warn">{t("ex_label")}</span>}
+            {sample && !DEMO_MODE && <span className="pill border-warn/40 bg-warn/10 py-0 text-[11px] text-warn">{t("ex_label")}</span>}
           </div>
           <h3 className="mt-0.5 font-bold leading-snug group-hover:text-lime">{c.title}</h3>
         </div>
         <div className="shrink-0 text-right">
           <div className="font-mono text-xl font-semibold text-lime">{c.rate_per_1k.toLocaleString()}</div>
-          <div className="text-[10px] text-muted">{t("ks")} {t("per_1k")}</div>
+          <div className="text-[11px] text-muted">{t("ks")} {t("per_1k")}</div>
         </div>
       </div>
       <PlatformChips csv={c.platforms} />
       <div className="mt-auto space-y-2">
         <Budget c={c} t={t} />
-        <div className="flex gap-3 text-[11px] text-muted">
+        <div className="flex gap-3 text-[12px] text-muted">
           <span>
             {t("max_per_clip")}: <span className="text-fg">{mmk(c.max_per_clip, t("ks"))}</span>
           </span>

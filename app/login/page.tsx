@@ -46,7 +46,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         {googleConfigured() ? (
           // Old username accounts (and admins) still sign in here; new accounts are Google only.
           <details className="group mt-6" open={!!(e || u || tt === "finish")}>
-            <summary className="cursor-pointer list-none text-center text-[13px] text-muted transition-colors hover:text-fg [&::-webkit-details-marker]:hidden">
+            <summary className="cursor-pointer list-none text-center text-[14px] text-muted transition-colors hover:text-fg [&::-webkit-details-marker]:hidden">
               {t("li_username")}
             </summary>
         <form method="post" action="/api/auth/login" className={googleConfigured() ? "mt-4 space-y-5" : "mt-7 space-y-5"}>

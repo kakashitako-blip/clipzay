@@ -73,7 +73,7 @@ export default async function HowItWorks() {
               </span>
               <div>
                 <div className="font-semibold">{fill(t(h))}</div>
-                <div className="mt-0.5 text-[13px] text-muted">{fill(t(d))}</div>
+                <div className="mt-0.5 text-[14px] text-muted">{fill(t(d))}</div>
               </div>
             </li>
           ))}
@@ -89,7 +89,7 @@ export default async function HowItWorks() {
               <div key={n} className="reveal rounded-[1.4rem] bg-white/[0.05] p-6 ring-1 ring-white/10">
                 <div className="font-mono text-xs text-sky">0{n}</div>
                 <div className="mt-3 font-semibold">{t(`trust_${n}` as Key)}</div>
-                <p className="mt-2 text-[13px] leading-relaxed text-white/60">{t(`trust_${n}d` as Key)}</p>
+                <p className="mt-2 text-[14px] leading-relaxed text-white/60">{t(`trust_${n}d` as Key)}</p>
               </div>
             ))}
           </div>

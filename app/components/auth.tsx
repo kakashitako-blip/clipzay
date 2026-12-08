@@ -21,7 +21,7 @@ export function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-[13px] font-medium text-fg">
+      <label htmlFor={id} className="mb-1.5 block text-[14px] font-medium text-fg">
         {label}
       </label>
       <div className="group relative flex items-center rounded-2xl border border-line bg-panel-2 transition-[border-color,background,box-shadow] duration-150 focus-within:border-lime focus-within:bg-panel focus-within:shadow-[0_0_0_4px_rgba(242,98,15,0.14)]">
@@ -31,7 +31,7 @@ export function Field({
         {prefix && <span className="pl-2.5 text-sm text-muted">{prefix}</span>}
         {children}
       </div>
-      {hint && <p className="mt-1.5 text-[11px] text-muted">{hint}</p>}
+      {hint && <p className="mt-1.5 text-[12px] text-muted">{hint}</p>}
     </div>
   );
 }
@@ -73,7 +73,7 @@ export function StagePanel({
             </span>
             <div>
               <div className="text-[15px] font-medium text-white">{title}</div>
-              <div className="text-[13px] text-white/55">{desc}</div>
+              <div className="text-[14px] text-white/55">{desc}</div>
             </div>
           </li>
         ))}

@@ -34,7 +34,7 @@ export function AppealBox({ k, t }: { k: Clip; t: T }) {
           placeholder={t("appeal_ph")}
           className="input w-full min-w-56 text-xs"
         />
-        <p className="text-[11px] text-muted">{t("appeal_help")}</p>
+        <p className="text-[12px] text-muted">{t("appeal_help")}</p>
         <Submit className="py-1.5 text-xs">{t("appeal_send")}</Submit>
       </ActionForm>
     </details>
@@ -61,7 +61,7 @@ export function AppealList({ clips, t }: { clips: Clip[]; t: T }) {
           </div>
           <div className="rounded-lg bg-panel-2 px-3 py-2 text-xs">
             <span className="text-muted">{t("appeal_case")}:</span> {k.appeal_text}
-            <div className="mt-1 text-[11px] text-muted">{k.appeal_at}</div>
+            <div className="mt-1 text-[12px] text-muted">{k.appeal_at}</div>
           </div>
           <ActionForm action={decideAppealAction} compact className="flex flex-wrap items-center gap-2">
             <input type="hidden" name="id" value={k.id} />
@@ -73,7 +73,7 @@ export function AppealList({ clips, t }: { clips: Clip[]; t: T }) {
               {t("appeal_uphold")}
             </Submit>
           </ActionForm>
-          {k.clipper_banned ? <p className="text-[11px] text-muted">{t("appeal_ban_note")}</p> : null}
+          {k.clipper_banned ? <p className="text-[12px] text-muted">{t("appeal_ban_note")}</p> : null}
         </li>
       ))}
     </ul>

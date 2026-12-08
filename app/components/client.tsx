@@ -475,7 +475,7 @@ export function AccountMenu({
             <div className="min-w-0">
               <div className="truncate text-sm font-semibold">{name}</div>
               <div className="truncate text-xs text-muted">@{username}</div>
-              <span className="mt-1 inline-block rounded-full bg-panel-2 px-2 py-0.5 text-[11px] text-muted">{roleLabel}</span>
+              <span className="mt-1 inline-block rounded-full bg-panel-2 px-2 py-0.5 text-[12px] text-muted">{roleLabel}</span>
             </div>
           </div>
           <nav className="py-1 text-sm">
@@ -567,7 +567,7 @@ export function GoogleButton({ label }: { label: string }) {
 
 export function OrDivider({ label }: { label: string }) {
   return (
-    <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.12em] text-muted">
+    <div className="flex items-center gap-3 text-[12px] uppercase tracking-[0.12em] text-muted">
       <span className="h-px flex-1 bg-line" />
       {label}
       <span className="h-px flex-1 bg-line" />

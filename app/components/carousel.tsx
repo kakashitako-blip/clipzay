@@ -106,18 +106,18 @@ export function ClipCarousel({
                   />
                   <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/85" />
                   <div className="absolute left-3 right-3 top-3 flex items-center justify-between">
-                    <span className="rounded-full bg-white/20 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md">
+                    <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
                       {c.kindLabel}
                     </span>
-                    <span className="rounded-full bg-white px-2.5 py-1 font-mono text-[10px] font-bold text-[#0d1630]">▶ {c.views}</span>
+                    <span className="rounded-full bg-white px-2.5 py-1 font-mono text-[11px] font-bold text-[#0d1630]">▶ {c.views}</span>
                   </div>
                   <div className="absolute inset-x-0 bottom-0 p-3.5 text-white sm:p-4">
                     <div className="truncate text-[15px] font-semibold leading-tight sm:text-base">{c.name}</div>
-                    <div className="truncate text-[11px] text-white/60">@{c.handle}</div>
-                    {c.caption && <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-white/75">{c.caption}</p>}
+                    <div className="truncate text-[12px] text-white/60">@{c.handle}</div>
+                    {c.caption && <p className="mt-1.5 line-clamp-2 text-[12px] leading-snug text-white/75">{c.caption}</p>}
                     <div className="mt-2.5 flex gap-1.5">
-                      <span className="rounded-full border border-white/25 px-2 py-0.5 text-[10px]"><IconLabel name="heart" className="gap-1">{c.likes}</IconLabel></span>
-                      {c.duration && <span className="rounded-full border border-white/25 px-2 py-0.5 text-[10px]"><IconLabel name="clock" className="gap-1">{c.duration}</IconLabel></span>}
+                      <span className="rounded-full border border-white/25 px-2 py-0.5 text-[11px]"><IconLabel name="heart" className="gap-1">{c.likes}</IconLabel></span>
+                      {c.duration && <span className="rounded-full border border-white/25 px-2 py-0.5 text-[11px]"><IconLabel name="clock" className="gap-1">{c.duration}</IconLabel></span>}
                     </div>
                     <button
                       type="button"

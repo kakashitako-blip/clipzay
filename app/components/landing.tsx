@@ -7,53 +7,7 @@ const reduced = () => typeof window !== "undefined" && matchMedia("(prefers-redu
 
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
-/* ---------------------------------------------------------------- hero word rotator */
-
-/** The one highlight word of the hero, cycling through what people clip. The box eases to each word's width,
- *  so a centred headline re-centres smoothly instead of jumping. Server renders the first word. */
-export function Rotator({ words, ms = 2600 }: { words: string[]; ms?: number }) {
-  const [i, setI] = useState(0);
-  const [w, setW] = useState<number | null>(null);
-  const refs = useRef<(HTMLSpanElement | null)[]>([]);
-  const n = words.length;
-
-  useEffect(() => {
-    if (reduced() || n < 2) return;
-    const id = setInterval(() => setI((v) => (v + 1) % n), ms);
-    return () => clearInterval(id);
-  }, [n, ms]);
-
-  useEffect(() => {
-    const measure = () => {
-      const el = refs.current[i];
-      if (el) setW(el.scrollWidth);
-    };
-    measure();
-    document.fonts?.ready.then(measure);
-    addEventListener("resize", measure);
-    return () => removeEventListener("resize", measure);
-  }, [i]);
-
-  return (
-    <span className="rot" style={w ? { width: w } : undefined}>
-      {words.map((x, k) => (
-        <span
-          key={k}
-          ref={(el) => {
-            refs.current[k] = el;
-          }}
-          aria-hidden={k !== i}
-          className={`hl hl-dark ${k === i ? "on" : k === (i - 1 + n) % n ? "out" : ""}`}
-        >
-          {x}
-        </span>
-      ))}
-    </span>
-  );
-}
-
 /* ---------------------------------------------------------------- hero: fanned clip cards */
-
 type HeroCard = { img: string; label: string; pos: number }; // pos: -2 … 2, 0 = centre (on top)
 
 /** Five vertical clip cards fly in as one stack and fan out under the headline, then three small tags pop in
@@ -83,7 +37,7 @@ export function HeroCards({ cards, tags }: { cards: HeroCard[]; tags: { money: s
             <div
               className={`absolute inset-x-2.5 bottom-2.5 sm:inset-x-3.5 sm:bottom-3.5 ${c.pos > 0 ? "text-right" : "text-left"} ${c.pos ? "hidden sm:block" : ""}`}
             >
-              <div className={`inline-flex items-center gap-1.5 text-[11px] font-semibold text-white sm:text-sm ${c.pos > 0 ? "flex-row-reverse" : ""}`}>
+              <div className={`inline-flex items-center gap-1.5 text-[12px] font-semibold text-white sm:text-sm ${c.pos > 0 ? "flex-row-reverse" : ""}`}>
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#25f4ee]" />
                 {c.label}
               </div>
@@ -204,7 +158,7 @@ export function ProcessList({ labels }: { labels: StoryLabels }) {
       {SCREENS.map((s, i) => (
         <li key={s} className="reveal grid border-t border-white/10 lg:grid-cols-2">
           <div className="px-5 pb-5 pt-6 sm:grid sm:grid-cols-[120px_1fr] sm:content-start sm:px-8 sm:pt-9 lg:pb-9 lg:pr-12">
-            <div className="flex items-center gap-1.5 pt-1.5 font-mono text-[11px] tracking-[0.08em] text-white/50">
+            <div className="flex items-center gap-1.5 pt-1.5 font-mono text-[12px] tracking-[0.08em] text-white/50">
               STEP <span className="h-[3px] w-[3px] rounded-full bg-white/70" /> {String(i + 1).padStart(2, "0")}
             </div>
             <div className="mt-2 sm:mt-0">
@@ -301,12 +255,12 @@ function PickCard({ labels }: { labels: StoryLabels }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/campaign-samples/talk-podcast.webp" alt="" className="h-[64px] w-full object-cover @md:h-[84px]" style={{ objectPosition: "center 45%" }} />
         <div className="p-3">
-          <div className="flex items-center gap-1.5 text-[11px] text-white/60">
+          <div className="flex items-center gap-1.5 text-[12px] text-white/60">
             <span className="h-1.5 w-1.5 rounded-full bg-[#25f4ee]" />
             {labels.podKind}
           </div>
-          <div className="mt-0.5 truncate text-[13px] font-semibold leading-snug">{labels.pod}</div>
-          <div className="mt-0.5 font-mono text-[12px] text-[#ff8a3d]">{labels.rate1}</div>
+          <div className="mt-0.5 truncate text-[14px] font-semibold leading-snug">{labels.pod}</div>
+          <div className="mt-0.5 font-mono text-[13px] text-[#ff8a3d]">{labels.rate1}</div>
         </div>
         <span className="st-pop absolute right-2 top-2 flex h-[26px] w-[26px] items-center justify-center rounded-full text-white [background:var(--grad)]" style={d("2.7s")}>
           <Icon name="check" className="h-[15px] w-[15px]" strokeWidth={2.8} />
@@ -321,14 +275,14 @@ function PostCard({ labels }: { labels: StoryLabels }) {
   return (
     <div className={cornerL.replace("scale-[.72]", "scale-[.62]")}>
       <div className={`st-drop w-[176px] px-3 py-2.5 ${glass}`} style={d("900ms")}>
-        <div className="flex items-center gap-1.5 text-[11px] text-white/70">
+        <div className="flex items-center gap-1.5 text-[12px] text-white/70">
           <span className="h-1.5 w-1.5 rounded-full bg-[#25f4ee]" />
           {labels.posting}
         </div>
         <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-white/10">
           <div className="st-bar h-full rounded-full [background:var(--grad)]" style={d("1.4s")} />
         </div>
-        <div className="st-in mt-2 flex items-center gap-1.5 text-[12px] font-medium" style={d("3.3s")}>
+        <div className="st-in mt-2 flex items-center gap-1.5 text-[13px] font-medium" style={d("3.3s")}>
           <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#34d399]/15 text-[#34d399]">
             <Icon name="check" className="h-[11px] w-[11px]" strokeWidth={2.8} />
           </span>
@@ -343,11 +297,11 @@ function LinkCard({ labels }: { labels: StoryLabels }) {
   return (
     <div className={corner}>
       <div className={`st-drop w-[232px] p-3.5 ${glass}`} style={d("1.2s")}>
-        <div className="text-[11px] text-white/60">{labels.link}</div>
-        <div className="mt-1.5 flex h-[34px] items-center overflow-hidden rounded-[10px] bg-[#192136] px-2.5 font-mono text-[11px]">
+        <div className="text-[12px] text-white/60">{labels.link}</div>
+        <div className="mt-1.5 flex h-[34px] items-center overflow-hidden rounded-[10px] bg-[#192136] px-2.5 font-mono text-[12px]">
           <span className="st-type" style={{ animationDelay: "1.7s" }}>tiktok.com/@may.clips/video/7451</span>
         </div>
-        <div className="st-in mt-2.5 flex items-center gap-2 text-[12px]" style={d("3s")}>
+        <div className="st-in mt-2.5 flex items-center gap-2 text-[13px]" style={d("3s")}>
           <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-[#34d399]/15 text-[#34d399]">
             <Icon name="check" className="h-[13px] w-[13px]" strokeWidth={2.8} />
           </span>
@@ -359,7 +313,7 @@ function LinkCard({ labels }: { labels: StoryLabels }) {
 }
 
 function ExampleChip({ text }: { text: string }) {
-  return <span className="rounded-full bg-white/12 px-2 py-0.5 text-[10px] font-medium text-white/80">{text}</span>;
+  return <span className="rounded-full bg-white/12 px-2 py-0.5 text-[11px] font-medium text-white/80">{text}</span>;
 }
 
 // the clipper dashboard in light mode (same cards and table as /dashboard), drawn at 640x360 and scaled to the tile.
@@ -430,7 +384,7 @@ function DashScreen({ active, labels }: { active: boolean; labels: StoryLabels }
   const money = seg(t, 5.2, 5.5) * (1 - seg(t, 6.6, 7.2)); // orange ring on the earned card while the money lands
   const moneyChip = seg(t, 5.3, 5.8);
 
-  const ks = <span className="ml-1 text-[10px] font-semibold" style={{ color: C.muted }}>{labels.ks}</span>;
+  const ks = <span className="ml-1 text-[11px] font-semibold" style={{ color: C.muted }}>{labels.ks}</span>;
   const card = "rounded-[14px] border bg-white px-3 py-2.5 shadow-[0_6px_18px_-12px_rgba(13,22,48,0.25)]";
   const rows = [
     { id: 7712001, camp: labels.trailer, views: 61_300, earned: 61_300 },
@@ -459,27 +413,27 @@ function DashScreen({ active, labels }: { active: boolean; labels: StoryLabels }
             <span className="h-2 w-2 rounded-full bg-[#ff5f57]/70" />
             <span className="h-2 w-2 rounded-full bg-[#febc2e]/70" />
             <span className="h-2 w-2 rounded-full bg-[#28c840]/70" />
-            <span className="mx-auto rounded-full px-3 py-0.5 font-mono text-[9px]" style={{ background: C.mist, color: C.muted }}>
+            <span className="mx-auto rounded-full px-3 py-0.5 font-mono text-[10px]" style={{ background: C.mist, color: C.muted }}>
               shalclip.com/dashboard
             </span>
           </div>
           <div className="space-y-3 px-4 pt-3">
             <div className="flex items-center justify-between" style={rise(t, 4.0, 8)}>
               <span className="text-[17px] font-semibold tracking-tight">{labels.dash}</span>
-              <span className="flex items-center gap-2 text-[11px]">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold text-white [background:var(--grad)]">M</span>
+              <span className="flex items-center gap-2 text-[12px]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold text-white [background:var(--grad)]">M</span>
                 @may.clips
-                <span className="rounded-full px-2 py-0.5 text-[9px] font-medium" style={{ background: C.mist, color: C.muted }}>{labels.example}</span>
+                <span className="rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ background: C.mist, color: C.muted }}>{labels.example}</span>
               </span>
             </div>
             <div className="grid grid-cols-4 gap-2">
               <div className={card} style={{ borderColor: C.line, ...rise(t, 4.15) }}>
                 <div className="flex items-baseline font-mono text-[17px] font-semibold tabular-nums">{fmt(earned - held)}{ks}</div>
-                <div className="mt-0.5 truncate text-[10px]" style={{ color: C.muted }}>{labels.balance}</div>
+                <div className="mt-0.5 truncate text-[11px]" style={{ color: C.muted }}>{labels.balance}</div>
               </div>
               <div className={card} style={{ borderColor: C.line, ...rise(t, 4.3) }}>
                 <div className="flex items-baseline font-mono text-[17px] font-semibold tabular-nums">{fmt(held)}{ks}</div>
-                <div className="mt-0.5 truncate text-[10px]" style={{ color: C.muted }}>{labels.onHold}</div>
+                <div className="mt-0.5 truncate text-[11px]" style={{ color: C.muted }}>{labels.onHold}</div>
               </div>
               {/* the views card: the opening close-up */}
               <div
@@ -523,7 +477,7 @@ function DashScreen({ active, labels }: { active: boolean; labels: StoryLabels }
                     />
                   </svg>
                 </div>
-                <div className="mt-0.5 flex items-center justify-between text-[10px]" style={{ color: C.muted }}>
+                <div className="mt-0.5 flex items-center justify-between text-[11px]" style={{ color: C.muted }}>
                   <span className="flex items-center gap-1">
                     <Icon name="eye" className="h-[10px] w-[10px]" />
                     {labels.viewsShort}
@@ -549,18 +503,18 @@ function DashScreen({ active, labels }: { active: boolean; labels: StoryLabels }
                   {fmt(earned)}
                   {ks}
                 </div>
-                <div className="mt-0.5 truncate text-[10px]" style={{ color: C.muted }}>{labels.earned}</div>
+                <div className="mt-0.5 truncate text-[11px]" style={{ color: C.muted }}>{labels.earned}</div>
               </div>
             </div>
             <div className={`${card} px-3.5 py-3`} style={{ borderColor: C.line, ...rise(t, 4.6, 16) }}>
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="text-[13px] font-bold">{labels.clipsH}</span>
-                <span className="flex items-center gap-1.5 text-[10px]" style={{ color: C.wait }}>
+                <span className="text-[14px] font-bold">{labels.clipsH}</span>
+                <span className="flex items-center gap-1.5 text-[11px]" style={{ color: C.wait }}>
                   <span className="h-1.5 w-1.5 rounded-full" style={{ background: C.wait, opacity: 0.4 + 0.6 * Math.abs(Math.sin(t * 3)) }} />
                   {labels.checking}
                 </span>
               </div>
-              <div className={`${cols} border-b pb-1 text-[9px]`} style={{ borderColor: C.line, color: C.muted }}>
+              <div className={`${cols} border-b pb-1 text-[10px]`} style={{ borderColor: C.line, color: C.muted }}>
                 <span>Clip</span>
                 <span>{labels.statusH}</span>
                 <span className="text-right">{labels.viewsShort}</span>
@@ -573,16 +527,16 @@ function DashScreen({ active, labels }: { active: boolean; labels: StoryLabels }
                   style={{ borderColor: C.line, background: "hot" in r ? "rgba(245,104,15,0.07)" : undefined, ...rise(t, 4.8 + i * 0.12, 10) }}
                 >
                   <span className="min-w-0">
-                    <span className="block truncate font-mono text-[10px]" style={{ color: C.orange }}>tiktok.com/@may.clips/video/{r.id}</span>
-                    <span className="block truncate text-[9px]" style={{ color: C.muted }}>{r.camp} · TikTok</span>
+                    <span className="block truncate font-mono text-[11px]" style={{ color: C.orange }}>tiktok.com/@may.clips/video/{r.id}</span>
+                    <span className="block truncate text-[10px]" style={{ color: C.muted }}>{r.camp} · TikTok</span>
                   </span>
                   <span>
-                    <span className="inline-flex rounded-full border px-2 py-px text-[9px] font-semibold" style={{ borderColor: "rgba(4,120,87,0.35)", color: C.ok }}>
+                    <span className="inline-flex rounded-full border px-2 py-px text-[10px] font-semibold" style={{ borderColor: "rgba(4,120,87,0.35)", color: C.ok }}>
                       {labels.approved}
                     </span>
                   </span>
-                  <span className="text-right font-mono text-[11px] tabular-nums">{fmt(r.views)}</span>
-                  <span className="text-right font-mono text-[11px] font-semibold tabular-nums" style={{ color: C.orange }}>{fmt(r.earned)}</span>
+                  <span className="text-right font-mono text-[12px] tabular-nums">{fmt(r.views)}</span>
+                  <span className="text-right font-mono text-[12px] font-semibold tabular-nums" style={{ color: C.orange }}>{fmt(r.earned)}</span>
                 </div>
               ))}
             </div>
@@ -602,11 +556,11 @@ function PaidNotice({ labels }: { labels: StoryLabels }) {
             <Icon name="card" className="h-[18px] w-[18px]" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="flex justify-between text-[11px] text-white/65">
+            <span className="flex justify-between text-[12px] text-white/65">
               <span className="font-semibold text-white">KBZPay</span>
               {labels.now}
             </span>
-            <span className="mt-0.5 block text-[13px] font-semibold leading-snug">{labels.notif}</span>
+            <span className="mt-0.5 block text-[14px] font-semibold leading-snug">{labels.notif}</span>
           </span>
         </div>
         <div className="mt-2 flex justify-end">

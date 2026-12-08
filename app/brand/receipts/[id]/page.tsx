@@ -106,7 +106,7 @@ export default async function Receipt({ params }: { params: Promise<{ id: string
             {t("txn_ref")}: <span className="font-mono text-fg">{r.txn_ref}</span>
           </div>
         </div>
-        <p className="border-t border-line pt-4 text-[11px] leading-relaxed text-muted">{t("rc_note")}</p>
+        <p className="border-t border-line pt-4 text-[12px] leading-relaxed text-muted">{t("rc_note")}</p>
       </article>
     </div>
   );

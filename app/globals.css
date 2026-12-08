@@ -73,6 +73,12 @@
   display: none;
 }
 
+/* Text a step bigger than Tailwind's defaults (2026-12-08: "a little bigger, whole site") */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+}
 @theme inline {
   --color-ink: var(--ink);
   --color-page: var(--page);
@@ -123,8 +129,8 @@ html:lang(my) {
 :lang(my) :is(h1, h2) * {
   line-height: inherit;
 }
-:lang(my) :is(.text-\[10px\], .text-\[11px\]) {
-  font-size: 12px;
+:lang(my) :is(.text-\[10px\], .text-\[11px\], .text-\[12px\]) {
+  font-size: 13px;
 }
 :lang(my) :is(.truncate, [class*="line-clamp-"]) {
   padding-block: 0.1em;
@@ -205,7 +211,7 @@ html:lang(my) {
 }
 .label {
   display: block;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--muted);
   margin-bottom: 0.3rem;
 }
@@ -217,7 +223,7 @@ html:lang(my) {
   border-radius: 999px;
   padding: 0.6rem 1.15rem;
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   transition: transform 80ms var(--ease-out), filter var(--dur-fast) var(--ease-out),
     background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
   white-space: nowrap;
@@ -285,7 +291,7 @@ html:lang(my) {
   align-items: center;
   border-radius: 999px;
   padding: 0.12rem 0.6rem;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   border: 1px solid var(--line);
   white-space: nowrap;
@@ -293,7 +299,7 @@ html:lang(my) {
 /* small muted section label above a heading: plain text, no chip (header/home cleanup 2026-12-03) */
 .eyebrow {
   display: inline-block;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--muted);
 }
@@ -315,7 +321,7 @@ html:lang(my) {
 table.tbl {
   width: 100%;
   min-width: 36rem; /* phones: the table scrolls inside its overflow-x-auto box instead of crushing the columns */
-  font-size: 0.85rem;
+  font-size: 0.9rem;
 }
 table.tbl th.text-right,
 table.tbl td.text-right {
@@ -325,7 +331,7 @@ table.tbl th {
   text-align: left;
   font-weight: 500;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   padding: 0.4rem 0.5rem;
   border-bottom: 1px solid var(--line);
 }
@@ -641,47 +647,14 @@ html {
   }
 }
 
-/* ---------- landing (2026-12-07): hero word rotator, views→money demo, pick→clip→paid flow ---------- */
-.rot {
-  display: inline-block;
-  position: relative;
-  white-space: nowrap;
-  text-align: left;
-  vertical-align: bottom;
-  /* clip sideways only, so the outgoing word never runs into the next word but Burmese marks above/below stay */
-  clip-path: inset(-0.6em 0 -0.6em 0);
-  transition: width 450ms var(--ease-out);
-}
-.rot > span {
-  position: absolute;
-  left: 0;
-  top: 0;
-  opacity: 0;
-  transform: translate3d(0, 0.3em, 0);
-  transition: opacity var(--dur-base) var(--ease-out), transform 450ms var(--ease-out);
-}
-.rot > span.on {
-  position: relative;
-  opacity: 1;
-  transform: none;
-}
-.rot > span.out {
-  transform: translate3d(0, -0.3em, 0);
-  transition-duration: var(--dur-fast); /* exits are a quick fade (MOTION.md §3) */
-}
-
+/* ---------- landing (2026-12-07): views→money demo, pick→clip→paid flow ---------- */
 @keyframes flow-pop {
   from {
     opacity: 0;
     transform: scale(0.6);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .rot,
-  .rot > span {
-    transition: none;
-  }
-}
+
 
 /* hero fan of clip cards (2026-12-07) */
 .fan {

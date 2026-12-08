@@ -18,7 +18,7 @@ export function RiskBadge({ k, lang }: { k: Clip; lang: "my" | "en" }) {
       : null;
   const flags = k.flags ? k.flags.split(",").filter(Boolean) : [];
   return (
-    <span className="inline-flex flex-wrap items-center gap-1.5 text-[11px]">
+    <span className="inline-flex flex-wrap items-center gap-1.5 text-[12px]">
       <span className={`pill ${color}`} title={flags.map((f) => FLAG_TEXT[f]?.[lang] ?? f).join(" · ")}>
         risk {k.risk}
       </span>
@@ -54,7 +54,7 @@ export function FlaggedList({ clips, t, lang, isAdmin }: { clips: Clip[]; t: T; 
             </div>
             <RiskBadge k={k} lang={lang} />
             {k.proof_status === "requested" && (
-              <div className="text-[11px] text-wait"><IconLabel name="hourglass">{t("proof_requested")}</IconLabel>: {k.proof_request}</div>
+              <div className="text-[12px] text-wait"><IconLabel name="hourglass">{t("proof_requested")}</IconLabel>: {k.proof_request}</div>
             )}
             {k.proof_status === "submitted" && (
               <div className="mt-1 rounded-xl bg-panel-2 p-2.5 text-xs">

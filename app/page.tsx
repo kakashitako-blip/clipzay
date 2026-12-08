@@ -2,15 +2,15 @@ import Link from "next/link";
 import { expireCampaigns } from "@/lib/db";
 import { getT } from "@/lib/i18n";
 import { Words } from "./components/ui";
-import { HeroCards, Rotator, ScrollWords, ProcessList } from "./components/landing";
+import { HeroCards, ScrollWords, ProcessList } from "./components/landing";
 
 export const dynamic = "force-dynamic";
 
 // Landing, rebuilt 2026-12-07: 1) you can earn here, 2) the whole process as a scroll story, task → clip → views → paid.
 export default async function Home() {
   expireCampaigns();
-  const { t } = await getT();
-  const kinds = t("hero_rot").split("|");
+  const { t, lang } = await getT();
+  const word = lang === "my" ? "ဗီဒီယို" : "videos"; // one plain word, not a rotating list (2026-12-08)
   const [l1a, l1b = ""] = t("hero_l1").split("{x}");
 
   return (
@@ -26,11 +26,11 @@ export default async function Home() {
         />
         <div className="hero-parallax relative mx-auto flex max-w-4xl flex-col items-center px-5 pb-6 pt-32 text-center sm:pt-36">
           <h1 className="rise text-[2.1rem] font-semibold leading-[1.1] tracking-tight [--d:80ms] sm:text-6xl lg:text-7xl">
-            <span className="sr-only">{t("hero_l1").replace("{x}", kinds[0])} </span>
+            <span className="sr-only">{t("hero_l1").replace("{x}", word)} </span>
             <span aria-hidden>
               {l1a && <Words text={l1a.trim()} />}
               {l1a && " "}
-              <Rotator words={kinds} />
+              <span className="hl hl-dark">{word}</span>
               {l1b && !/^[.,!?]/.test(l1b) && " "}
               {l1b && <Words text={l1b.trim()} />}
             </span>

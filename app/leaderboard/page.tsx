@@ -82,12 +82,12 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
                     {l.display_name}
                     {user?.id === l.user_id && <span className="ml-1 text-xs text-lime">({t("lb_you")})</span>}
                   </div>
-                  {l.handle && <div className="truncate text-[11px] text-white/50 sm:text-xs">@{l.handle}</div>}
+                  {l.handle && <div className="truncate text-[12px] text-white/50 sm:text-xs">@{l.handle}</div>}
                   <div className="mt-2 flex justify-center">
                     <StatusChip trusted={l.trusted} labels={labels} dark />
                   </div>
                   <div className="mt-2 font-mono text-sm font-semibold [overflow-wrap:anywhere] sm:mt-3 sm:text-xl"><CountUp value={l.earned} suffix={` ${t("ks")}`} /></div>
-                  <div className="mt-1 text-[10px] text-white/50 sm:text-xs">
+                  <div className="mt-1 text-[11px] text-white/50 sm:text-xs">
                     {compact(l.views)} {t("lb_views").toLowerCase()} · {l.clips} {t("lb_clips").toLowerCase()}
                   </div>
                 </div>
