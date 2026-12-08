@@ -540,3 +540,8 @@ export function SignedInRedirect({ to = "/dashboard" }: { to?: string }) {
   }, [to]);
   return null;
 }
+
+/** Renders its children only on the landing page (/). Used for the site footer. */
+export function LandingOnly({ children }: { children: React.ReactNode }) {
+  return usePathname() === "/" ? <>{children}</> : null;
+}

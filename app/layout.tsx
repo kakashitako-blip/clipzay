@@ -9,7 +9,7 @@ import { getLang, getT, type Key } from "@/lib/i18n";
 import { balance, listSocialAccounts } from "@/lib/db";
 import { DEMO_MODE, mmk } from "@/lib/config";
 import { setLangAction, signOutAction } from "./actions";
-import { AccountMenu, HeaderFrame, LangToggle, MobileMenu, ThemeToggle, NavLinks, PageTransition, ScrollReveal } from "./components/client";
+import { AccountMenu, HeaderFrame, LangToggle, MobileMenu, ThemeToggle, NavLinks, PageTransition, ScrollReveal, LandingOnly } from "./components/client";
 import { SocialLinks } from "./components/social";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"], preload: false }); // fallback only: Walone covers Latin
@@ -189,6 +189,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <PageTransition>{children}</PageTransition>
           <ScrollReveal />
         </main>
+        <LandingOnly>
         <footer className="border-t border-line bg-panel-2/60 px-4 pb-8 pt-14 text-sm">
           <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
             <div className="space-y-4">
@@ -243,6 +244,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <span>{t("ft_made")}</span>
           </div>
         </footer>
+        </LandingOnly>
       </body>
     </html>
   );
