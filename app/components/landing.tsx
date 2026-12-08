@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
 
 const reduced = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -157,7 +157,7 @@ export function ScrollWords({ text }: { text: string }) {
 }
 
 
-/* ---------------------------------------------------------------- story editor: the process as a video-editor timeline that plays itself */
+/* ---------------------------------------------------------------- process list: six rows, each with a clip that plays itself */
 
 type StoryLabels = {
   steps: { title: string; desc: string }[]; // six, in the order of SCREENS
@@ -180,299 +180,122 @@ type StoryLabels = {
   now: string;
 };
 
-// what the preview shows per step: a live UI screen, or a muted AI clip from the ad (public/story/<name>.mp4)
+// what each row shows: a live UI screen, or a muted AI clip from the ad (public/story/<name>.mp4)
 const SCREENS = ["ui-pick", "clip", "post", "ui-link", "views", "paid"] as const;
-const N = SCREENS.length;
+type Screen = (typeof SCREENS)[number];
 const VIEWS_TO = 40000; // example numbers, labelled as an example on screen
-const STEP_MS = 4200;
-const wrap = (p: number) => ((p % N) + N) % N;
-const clock = (ms: number) => {
-  const s = Math.floor(ms / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-};
-const WAVE = Array.from({ length: 18 }, (_, k) => k);
-const level = (i: number, k: number) => {
-  const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
-  return 0.22 + 0.78 * (x - Math.floor(x));
-};
-const CELLS = Array.from({ length: 3 * N }, (_, k) => k); // three copies of the six clips, so the track loops seamlessly
+const UI_LOOP_MS = 4200;
+const FOCUS: Partial<Record<Screen, string>> = { clip: "center 58%", post: "center 52%", views: "center 50%", paid: "center 34%" };
 
-/** Six steps from picking a campaign to getting paid, told as a clipper's own editor: a 9:16 preview, and a
- *  timeline (clips, captions, audio) that slides under a fixed playhead on its own, like a phone editor playing back.
- *  Tap a clip to jump, drag the timeline to scrub, or pause. Stops while off screen. */
-export function StoryEditor({ labels }: { labels: StoryLabels }) {
-  const root = useRef<HTMLDivElement>(null);
-  const view = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const tc = useRef<HTMLSpanElement>(null);
-  const vids = useRef<(HTMLVideoElement | null)[]>([]);
-  const p = useRef(0); // playhead, in clips: 0 … 6
-  const cur = useRef(0);
-  const drag = useRef<{ x: number; p0: number; moved: boolean; hit: number | null } | null>(null);
-  const [step, setStep] = useState(0);
-  const [run, setRun] = useState(0); // bumps each time a clip starts, to restart its screen
-  const [onScreen, setOnScreen] = useState(false);
+/** The process as a plain list, step label + title + text on the left, a 16:10 clip on the right (below on phones).
+ *  Nothing to swipe: each clip starts on its own when its row is on screen and loops; the app screens replay. */
+export function ProcessList({ labels }: { labels: StoryLabels }) {
+  return (
+    <ol className="mx-auto mt-12 max-w-6xl border-b border-white/10 sm:mt-16">
+      {SCREENS.map((s, i) => (
+        <li key={s} className="reveal grid border-t border-white/10 lg:grid-cols-2">
+          <div className="px-5 pb-5 pt-6 sm:grid sm:grid-cols-[120px_1fr] sm:content-start sm:px-8 sm:pt-9 lg:pb-9 lg:pr-12">
+            <div className="flex items-center gap-1.5 pt-1.5 font-mono text-[11px] tracking-[0.08em] text-white/50">
+              STEP <span className="h-[3px] w-[3px] rounded-full bg-white/70" /> {String(i + 1).padStart(2, "0")}
+            </div>
+            <div className="mt-2 sm:mt-0">
+              <h3 className="text-xl font-bold leading-snug sm:text-2xl">{labels.steps[i].title}</h3>
+              <p className="mt-2.5 max-w-md text-[15px] leading-[1.75] text-white/60">{labels.steps[i].desc}</p>
+            </div>
+          </div>
+          <div className="px-5 pb-7 sm:px-8 lg:p-0">
+            <ProcessMedia s={s} labels={labels} />
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function ProcessMedia({ s, labels }: { s: Screen; labels: StoryLabels }) {
+  const box = useRef<HTMLDivElement>(null);
+  const vid = useRef<HTMLVideoElement>(null);
+  const [on, setOn] = useState(false);
   const [near, setNear] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const [scrub, setScrub] = useState(false);
-
-  const paint = useCallback(() => {
-    track.current?.style.setProperty("--p", String(p.current));
-    if (tc.current) tc.current.textContent = `${clock(p.current * STEP_MS)} / ${clock(N * STEP_MS)}`;
-    const s = Math.floor(p.current) % N;
-    if (s !== cur.current) {
-      cur.current = s;
-      setStep(s);
-      setRun((r) => r + 1);
-    }
-  }, []);
-  const seek = (i: number) => {
-    p.current = wrap(i);
-    cur.current = -1; // restart even when it is the clip already playing
-    paint();
-  };
+  const [run, setRun] = useState(0); // bumps on each loop, to replay the screen or the overlay
+  const ui = s === "ui-pick" || s === "ui-link";
 
   useEffect(() => {
-    if (reduced()) setPaused(true);
-    const el = root.current;
+    const el = box.current;
     if (!el) return;
     const io = new IntersectionObserver(
       ([e]) => {
-        setOnScreen(e.isIntersecting);
+        setOn(e.isIntersecting);
         if (e.isIntersecting) setNear(true);
       },
-      { threshold: 0.3 },
+      { threshold: 0.35, rootMargin: "200px 0px 200px 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  // the playhead runs on its own
+  // clips play while on screen; app screens replay on a loop
   useEffect(() => {
-    if (!onScreen || paused || scrub) return;
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      p.current = wrap(p.current + Math.min(now - last, 100) / STEP_MS);
-      last = now;
-      paint();
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [onScreen, paused, scrub, paint]);
-
-  // each clip plays from its start; only the one under the playhead
-  useEffect(() => {
-    const v = vids.current[step];
-    if (v && !drag.current?.moved) v.currentTime = 0;
-  }, [run, step]);
-  useEffect(() => {
-    vids.current.forEach((v, i) => {
-      if (!v) return;
-      if (i === step && onScreen && !paused && !scrub) v.play().catch(() => {});
+    if (reduced()) return;
+    const v = vid.current;
+    if (v) {
+      if (on) v.play().catch(() => {});
       else v.pause();
-    });
-  }, [step, run, onScreen, paused, scrub, near]);
-
-  const cw = () => parseFloat(getComputedStyle(view.current!).getPropertyValue("--cw")) || 128;
-  const end = (tap: boolean) => {
-    const d = drag.current;
-    drag.current = null;
-    if (!d) return;
-    if (d.moved) setScrub(false);
-    else if (tap && d.hit !== null) seek(d.hit);
-  };
+      return;
+    }
+    if (!on) return;
+    setRun((r) => r + 1);
+    const id = setInterval(() => setRun((r) => r + 1), UI_LOOP_MS);
+    return () => clearInterval(id);
+  }, [on, near]);
 
   return (
-    <div ref={root} className="mx-auto mt-10 max-w-4xl px-3 sm:mt-14 sm:px-6">
-      <div className="overflow-hidden rounded-[26px] border border-white/10 bg-white/[0.035] shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)]">
-        {/* window bar */}
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 font-mono text-[11px] text-white/45">
-          <span className="flex items-center gap-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/shalclip-mark.svg" alt="" className="h-3.5 w-3.5" />
-            may-clip-042.mp4
+    <div ref={box} className="relative aspect-[16/10] overflow-hidden bg-[#0a0f1e]" aria-hidden>
+      {ui ? (
+        <>
+          <span className="absolute inset-0 [background-image:radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:18px_18px]" />
+          <span className="absolute inset-x-0 bottom-0 h-2/3 bg-[radial-gradient(60%_80%_at_50%_100%,rgba(245,104,15,0.28),transparent_70%)]" />
+          <span className="absolute left-1/2 top-[9%] aspect-[9/18.5] w-[40%] -translate-x-1/2 rounded-[14%/7%] bg-black p-[2.4%] shadow-[0_30px_70px_-20px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.12)]">
+            <span className="@container relative block h-full overflow-hidden rounded-[12%/6%] bg-[#0a0f1e] text-left text-white">
+              <span key={run} className={on ? "" : "st-still"}>
+                {s === "ui-pick" ? <PickScreen labels={labels} /> : <LinkScreen labels={labels} />}
+              </span>
+              <span className="absolute left-1/2 top-[2.6cqw] z-10 h-[7cqw] w-[25cqw] -translate-x-1/2 rounded-full bg-black" />
+            </span>
           </span>
-          <span>1080 × 1920</span>
-        </div>
-
-        <div className="ed-grid">
-          {/* preview */}
-          <div className="ed-stage flex justify-center px-6 py-6 lg:px-14 lg:py-10">
-            <div className="ed-phone">
-              <span className="ed-screen @container absolute overflow-hidden bg-[#0a0f1e] text-left text-white" aria-hidden>
-                {SCREENS.map((s, i) => {
-                  const on = i === step;
-                  return (
-                    <span key={s} className={`absolute inset-0 transition-opacity duration-150 ${on ? "opacity-100" : "opacity-0"}`}>
-                      {s === "ui-pick" || s === "ui-link" ? (
-                        on && <span key={`a${run}`}>{s === "ui-pick" ? <PickScreen labels={labels} /> : <LinkScreen labels={labels} />}</span>
-                      ) : (
-                        <>
-                          <video
-                            ref={(v) => {
-                              vids.current[i] = v;
-                            }}
-                            className="absolute inset-0 h-full w-full object-cover"
-                            src={near ? `/story/${s}.mp4` : undefined}
-                            poster={`/story/${s}.webp`}
-                            muted
-                            playsInline
-                            preload={near ? "auto" : "none"}
-                          />
-                          <span className="absolute inset-x-0 top-0 h-[24cqw] bg-gradient-to-b from-black/45 to-transparent" />
-                          {on && s === "views" && <ViewsCard key={`v${run}`} active={onScreen} labels={labels} />}
-                          {on && s === "paid" && (
-                            <span key={`p${run}`}>
-                              <PaidNotice labels={labels} />
-                            </span>
-                          )}
-                        </>
-                      )}
-                    </span>
-                  );
-                })}
-                <span className="absolute left-1/2 top-[2.6cqw] z-10 h-[7cqw] w-[25cqw] -translate-x-1/2 rounded-full bg-black" />
+        </>
+      ) : (
+        <>
+          <video
+            ref={vid}
+            className="absolute inset-0 h-full w-full object-cover"
+            style={{ objectPosition: FOCUS[s] }}
+            src={near ? `/story/${s}.mp4` : undefined}
+            poster={`/story/${s}.webp`}
+            muted
+            playsInline
+            preload={near ? "auto" : "none"}
+            onEnded={(e) => {
+              e.currentTarget.currentTime = 0;
+              e.currentTarget.play().catch(() => {});
+              setRun((r) => r + 1);
+            }}
+            onPlay={() => setRun((r) => (r === 0 ? 1 : r))}
+          />
+          {s === "views" && (
+            <span className="@container absolute inset-y-0 right-[2%] aspect-[3/4] h-full text-white">
+              <ViewsCard key={run} active={on && run > 0} labels={labels} />
+            </span>
+          )}
+          {s === "paid" && run > 0 && (
+            <span className="@container absolute inset-y-0 left-[3%] aspect-[3/4] h-full text-white">
+              <span key={run}>
+                <PaidNotice labels={labels} />
               </span>
-            </div>
-          </div>
-
-          {/* the step on screen */}
-          <div className="ed-txt px-6 pb-5 text-center lg:flex lg:flex-col lg:justify-center lg:py-10 lg:pl-0 lg:pr-12 lg:text-left">
-            <div key={step} className="st-in" aria-live="polite">
-              <div className="font-mono text-xs text-[#ff8a3d]">
-                {String(step + 1).padStart(2, "0")} / {String(N).padStart(2, "0")}
-              </div>
-              <h3 className="mt-1.5 text-xl font-semibold leading-snug sm:text-2xl lg:text-3xl">{labels.steps[step].title}</h3>
-              <p className="mx-auto mt-2 min-h-[3.2em] max-w-md text-sm leading-relaxed text-white/65 sm:text-base lg:mx-0">{labels.steps[step].desc}</p>
-            </div>
-            <ol className="mt-8 hidden space-y-0.5 lg:block">
-              {labels.steps.map((x, i) => (
-                <li key={x.title}>
-                  <button
-                    type="button"
-                    onClick={() => seek(i)}
-                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm transition-colors duration-150 ${i === step ? "bg-white/[0.06] text-white" : "text-white/45 hover:text-white/80"}`}
-                  >
-                    <span className={`font-mono text-[11px] ${i === step ? "text-[#ff8a3d]" : ""}`}>{String(i + 1).padStart(2, "0")}</span>
-                    <span className="truncate">{x.title}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          {/* timeline */}
-          <div className="ed-tl border-t border-white/10 bg-black/35 pb-4 pt-2.5">
-            <div className="flex items-center gap-3 px-4 pb-2">
-              <button
-                type="button"
-                onClick={() => setPaused((x) => !x)}
-                aria-label={paused ? "Play" : "Pause"}
-                className="grid h-8 w-8 place-items-center rounded-full bg-white/10 transition-colors duration-150 hover:bg-white/15"
-              >
-                <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 fill-white" aria-hidden>
-                  {paused ? <path d="M4 2.5v11l9-5.5z" /> : <path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" />}
-                </svg>
-              </button>
-              <span ref={tc} className="font-mono text-xs tabular-nums text-white/70">
-                0:00 / {clock(N * STEP_MS)}
-              </span>
-            </div>
-            <div
-              ref={view}
-              className="tl-view relative cursor-grab touch-pan-y select-none active:cursor-grabbing"
-              onPointerDown={(e) => {
-                const el = (e.target as HTMLElement).closest<HTMLElement>("[data-i]");
-                drag.current = { x: e.clientX, p0: p.current, moved: false, hit: el ? Number(el.dataset.i) : null };
-                e.currentTarget.setPointerCapture(e.pointerId);
-              }}
-              onPointerMove={(e) => {
-                const d = drag.current;
-                if (!d) return;
-                const dx = e.clientX - d.x;
-                if (!d.moved && Math.abs(dx) < 6) return;
-                if (!d.moved) {
-                  d.moved = true;
-                  setScrub(true);
-                }
-                p.current = wrap(d.p0 - dx / cw());
-                paint();
-                const v = vids.current[Math.floor(p.current) % N];
-                if (v && v.readyState > 0) {
-                  v.pause();
-                  v.currentTime = Math.min(((p.current % 1) * STEP_MS) / 1000, (v.duration || 5) - 0.05);
-                }
-              }}
-              onPointerUp={() => end(true)}
-              onPointerCancel={() => end(false)}
-            >
-              <div ref={track} className="tl-track" style={{ "--n": N } as React.CSSProperties}>
-                <div className="flex h-4">
-                  {CELLS.map((k) => (
-                    <div key={k} className="tl-rule relative w-(--cw) shrink-0 font-mono text-[9px] leading-none text-white/35">
-                      <span className="absolute left-1 top-0">{clock((k % N) * STEP_MS)}</span>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-1 flex h-11">
-                  {CELLS.map((k) => {
-                    const i = k % N;
-                    const main = k >= N && k < 2 * N;
-                    return (
-                      <div
-                        key={k}
-                        data-i={i}
-                        role={main ? "button" : undefined}
-                        tabIndex={main ? 0 : -1}
-                        aria-label={main ? labels.steps[i].title : undefined}
-                        aria-hidden={main ? undefined : true}
-                        onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && seek(i)}
-                        className="w-(--cw) shrink-0 pr-[3px]"
-                      >
-                        <div
-                          className={`tl-clip relative h-full rounded-md ${i === step ? "ring-2 ring-[#ff8a3d] ring-inset" : "ring-1 ring-white/15 ring-inset"}`}
-                          style={{ backgroundImage: `url(/story/${SCREENS[i]}.webp)` }}
-                        >
-                          <span className="absolute left-1 top-1 grid h-4 min-w-4 place-items-center rounded bg-black/70 px-1 font-mono text-[9px] text-white">{i + 1}</span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="mt-1 flex h-5">
-                  {CELLS.map((k) => {
-                    const i = k % N;
-                    return (
-                      <div key={k} data-i={i} className="w-(--cw) shrink-0 pr-[3px]">
-                        <div
-                          className={`flex h-full items-center truncate rounded px-1.5 text-[10px] transition-colors duration-150 ${i === step ? "bg-[#ff8a3d]/30 text-white" : "bg-[#ff8a3d]/12 text-[#ffb27a]/80"}`}
-                        >
-                          <span className="truncate">{labels.steps[i].title}</span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="mt-1 flex h-6">
-                  {CELLS.map((k) => (
-                    <div key={k} className="flex w-(--cw) shrink-0 items-center justify-between px-1">
-                      {WAVE.map((w) => (
-                        <span key={w} className="w-[2px] rounded-full bg-white/30" style={{ height: `${Math.round(level(k % N, w) * 100)}%` }} />
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              </div>
-              {/* fixed playhead */}
-              <div className="pointer-events-none absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-white shadow-[0_0_12px_rgba(0,0,0,0.6)]">
-                <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-[#ff8a3d]" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+            </span>
+          )}
+        </>
+      )}
     </div>
   );
 }

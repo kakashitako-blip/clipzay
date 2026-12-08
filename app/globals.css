@@ -766,65 +766,8 @@ html {
   }
 }
 
-/* story editor: a 9:16 preview over a timeline that slides under a fixed playhead (2026-12-07) */
-.ed-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "stage" "txt" "tl";
-}
-.ed-stage { grid-area: stage; background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px); background-size: 18px 18px; }
-.ed-txt { grid-area: txt; }
-.ed-tl { grid-area: tl; min-width: 0; }
-@media (min-width: 1024px) {
-  .ed-grid {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: "stage txt" "tl tl";
-  }
-}
-.ed-phone {
-  --w: min(46vw, 230px);
-  position: relative;
-  width: var(--w);
-  aspect-ratio: 9 / 18.5;
-  border-radius: calc(var(--w) * 0.14);
-  background: #000;
-  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.12);
-}
-@media (min-width: 640px) {
-  .ed-phone { --w: 250px; }
-}
-.ed-screen {
-  inset: calc(var(--w) * 0.024);
-  border-radius: calc(var(--w) * 0.12);
-}
-.tl-view {
-  --cw: 124px;
-  overflow: clip;
-  padding-block: 2px;
-  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-}
-@media (min-width: 640px) {
-  .tl-view { --cw: 150px; }
-}
-@media (min-width: 1024px) {
-  .tl-view { --cw: 168px; }
-}
-.tl-track {
-  position: relative;
-  left: 50%;
-  width: max-content;
-  transform: translate3d(calc((var(--p, 0) + var(--n)) * var(--cw) * -1), 0, 0);
-  will-change: transform;
-}
-.tl-rule {
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3)) left bottom / 1px 100% no-repeat,
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 1px, transparent 1px calc(var(--cw) / 4)) left bottom / 100% 4px no-repeat;
-}
-.tl-clip {
-  background-color: #0a0f1e;
-  background-size: auto 100%;
-  background-repeat: repeat-x;
+.st-still * {
+  animation: none !important;
 }
 .st-in {
   animation: rise var(--dur-slow) var(--ease-out) var(--d, 0ms) both;
