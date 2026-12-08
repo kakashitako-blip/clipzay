@@ -65,11 +65,11 @@ export default async function Home() {
           <HeroKinds
             heading={t("hero_kinds")}
             items={[
-              { label: kinds[0], img: "/hero-cards/talk-podcast.webp", pos: "50% 80%" },
-              { label: kinds[1], img: "/hero-cards/movie-trailer.webp", pos: "50% 50%" },
-              { label: kinds[2], img: "/hero-cards/reality-show.webp", pos: "50% 45%" },
-              { label: kinds[3], img: "/hero-cards/mlbb-streamer.webp", pos: "50% 30%" },
-              { label: "Vlog", img: "/hero-cards/travel-vlogger.webp", pos: "50% 60%" },
+              { label: kinds[0], clips: clipsOf("podcast") },
+              { label: kinds[1], clips: clipsOf("trailer") },
+              { label: kinds[2], clips: clipsOf("reality") },
+              { label: kinds[3], clips: clipsOf("stream") },
+              { label: "Vlog", clips: clipsOf("vlog") },
             ]}
           />
         </div>
@@ -126,4 +126,9 @@ export default async function Home() {
       </section>
     </div>
   );
+}
+
+/** Four AI-made demo clips per kind (OpenArt Vivix W1, 3:4, 2026-12-08), in public/hero-clips. */
+function clipsOf(kind: string) {
+  return [1, 2, 3, 4].map((n) => ({ video: `/hero-clips/${kind}-${n}.mp4`, poster: `/hero-clips/${kind}-${n}.jpg` }));
 }

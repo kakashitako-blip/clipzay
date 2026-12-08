@@ -8,32 +8,30 @@ const reduced = () => typeof window !== "undefined" && matchMedia("(prefers-redu
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
 /* ---------------------------------------------------------------- hero: what you can clip */
-export type HeroKind = {
-  label: string;
-  /** poster picture (and the stand-in until a real clip exists) */
-  img: string;
-  pos?: string;
-  /** optional real clip; plays muted and looped in place of the picture */
-  video?: string;
-};
+export type HeroClip = { video: string; poster: string };
+export type HeroKind = { label: string; clips: HeroClip[] };
 
-/** Five clips side by side with no gap, like one long video cut into five (owner, 2026-12-08).
- *  Until real clips exist, each picture drifts slowly (MOTION.md: ambient drift 8–20 s). */
+/** Left: the kinds of video. Right: four clips of the picked kind, edge to edge like one video cut
+ *  into four, no captions (owner, 2026-12-08). Only the picked kind's four clips load. */
 export function HeroKinds({ heading, items }: { heading: string; items: HeroKind[] }) {
+  const [on, setOn] = useState(0);
+  const clips = items[on].clips;
   return (
-    <div className="pt-8">
-      <div className="flex items-center gap-2.5 text-[15px] font-semibold text-white"><span className="h-2.5 w-2.5 bg-white/40" />{heading}</div>
-      <div className="-mx-5 mt-5 flex snap-x snap-mandatory overflow-x-auto sm:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible">
-        {items.map((it, i) => (
-          <figure key={it.label} className="tile-in relative aspect-[4/5] w-[46%] shrink-0 snap-start overflow-hidden bg-white/5 sm:w-[30%] lg:w-auto" style={{ animationDelay: `${i * 60}ms` }}>
-            {it.video ? (
-              <video src={it.video} poster={it.img} autoPlay muted loop playsInline preload="metadata" className="h-full w-full object-cover" style={{ objectPosition: it.pos ?? "50% 40%" }} />
-            ) : (
-              <img src={it.img} alt="" loading={i > 2 ? "lazy" : "eager"} decoding="async" className="kb h-full w-full object-cover"
-                style={{ objectPosition: it.pos ?? "50% 40%", animationDelay: `${-i * 2.3}s`, animationDirection: i % 2 ? "alternate-reverse" : "alternate" }} />
-            )}
-            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent px-4 pb-3.5 pt-12 text-[15px] font-semibold text-white sm:text-base">{it.label}</figcaption>
-          </figure>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 pt-8 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-8">
+      <div>
+        <div className="flex items-center gap-2.5 text-[15px] font-semibold text-white"><span className="h-2.5 w-2.5 bg-white/40" />{heading}</div>
+        <div className="-mx-5 mt-4 flex gap-1.5 overflow-x-auto px-5 pb-1 lg:mx-0 lg:mt-6 lg:flex-col lg:items-start lg:overflow-visible lg:px-0">
+          {items.map((x, i) => (
+            <button key={x.label} type="button" onClick={() => setOn(i)} aria-pressed={on === i}
+              className={`shrink-0 px-3 py-1.5 text-[15px] transition-colors duration-150 ${on === i ? "bg-white font-semibold text-[#0d1630]" : "bg-white/[0.07] text-white/70 hover:bg-white/[0.12] hover:text-white"}`}>{x.label}</button>
+          ))}
+        </div>
+      </div>
+      <div className="-mx-5 flex snap-x snap-mandatory overflow-x-auto sm:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible">
+        {clips.map((c, i) => (
+          <div key={`${on}-${i}`} className="tile-in relative aspect-[4/5] w-[46%] shrink-0 snap-start overflow-hidden bg-white/5 sm:w-[30%] lg:w-auto" style={{ animationDelay: `${i * 60}ms` }}>
+            <video src={c.video} poster={c.poster} autoPlay muted loop playsInline preload="auto" className="h-full w-full object-cover" />
+          </div>
         ))}
       </div>
     </div>
