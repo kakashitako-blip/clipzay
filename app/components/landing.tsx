@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
-import { Scene, type SceneId, BOX_Y, BOX_H, BOX_W, SCENE_W, SCENE_H } from "./hero-scenes";
 
 const reduced = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -11,166 +10,31 @@ const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 /* ---------------------------------------------------------------- hero: what you can clip */
 export type HeroKind = {
   label: string;
-  scene: SceneId;
-  /** centre of the 9:16 reframe box across the scene, in scene units (0–1600) */
-  x: number;
-  /** source length label, e.g. "1:24:10" */
-  len: string;
-  /** the cut, as a share of the timeline */
-  seg: [number, number];
-  /** cut length label, e.g. "42s" */
-  cut: string;
-  views: number;
-  /** Ks per 1,000 views */
-  rate: number;
+  /** poster picture (and the stand-in until a real clip exists) */
+  img: string;
+  pos?: string;
+  /** optional real clip; plays muted and looped in place of the picture */
+  video?: string;
 };
-export type HeroKindsCopy = { heading: string; steps: [string, string, string, string]; views: string; earn: string; rate: string; example: string };
 
-const LOOP = 7600;
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const easeInOut = (v: number) => (v < 0.5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2);
-const easeOut = (v: number) => 1 - (1 - v) ** 3;
-
-/** Left: the kinds of video. Right: one wide panel that plays the whole job for the picked kind —
- *  a long video, the best part cut and reframed to 9:16, posted, then views and kyat counting up.
- *  Loops each kind for 7.6 s, then moves to the next. Runs only while on screen. Owner's call 2026-12-08. */
-export function HeroKinds({ copy, items }: { copy: HeroKindsCopy; items: HeroKind[] }) {
-  const [on, setOn] = useState(0);
-  const [t, setT] = useState(0);
-  const box = useRef<HTMLDivElement>(null);
-  const tRef = useRef(0);
-  // scenes are trig-heavy: draw them on the client only, so server/client float noise can't break hydration
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
-
-  useEffect(() => {
-    tRef.current = 0;
-    setT(0);
-    if (reduced()) {
-      setT(5600);
-      return;
-    }
-    let raf = 0;
-    let visible = true;
-    let last = 0;
-    const tick = (now: number) => {
-      if (last) tRef.current += Math.min(64, now - last);
-      last = now;
-      if (tRef.current >= LOOP) {
-        setOn((o) => (o + 1) % items.length);
-        return;
-      }
-      setT(tRef.current);
-      raf = requestAnimationFrame(tick);
-    };
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      cancelAnimationFrame(raf);
-      last = 0;
-      if (visible) raf = requestAnimationFrame(tick);
-    });
-    if (box.current) io.observe(box.current);
-    return () => {
-      cancelAnimationFrame(raf);
-      io.disconnect();
-    };
-  }, [on, items.length]);
-
-  const it = items[on];
-  const [s0, s1] = it.seg;
-  const k = (a: number, b: number) => clamp01((t - a) / (b - a));
-  // 1 · playhead runs to the good part · 2 · the cut fills while the reframe box appears · 3 · clip lands · 4 · views count
-  const head = t < 1500 ? s0 * easeInOut(k(200, 1500)) : s0 + (s1 - s0) * easeInOut(k(1500, 2300));
-  const cutOn = t >= 1500;
-  const clipOn = t >= 2300;
-  const postOn = t >= 2700;
-  const grow = easeOut(k(2900, 5400));
-  const views = it.views * grow;
-  const earn = (views / 1000) * it.rate;
-  const step = t < 1500 ? 0 : t < 2300 ? 1 : t < 2900 ? 2 : 3;
-
+/** Five clips side by side with no gap, like one long video cut into five (owner, 2026-12-08).
+ *  Until real clips exist, each picture drifts slowly (MOTION.md: ambient drift 8–20 s). */
+export function HeroKinds({ heading, items }: { heading: string; items: HeroKind[] }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 pt-8 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-8">
-      <div>
-        <div className="flex items-center gap-2.5 text-[15px] font-semibold text-white"><span className="h-2.5 w-2.5 bg-white/40" />{copy.heading}</div>
-        <div className="-mx-5 mt-4 flex gap-1.5 overflow-x-auto px-5 pb-1 lg:mx-0 lg:mt-6 lg:flex-col lg:items-start lg:overflow-visible lg:px-0">
-          {items.map((x, i) => (
-            <button key={x.label} type="button" onClick={() => setOn(i)} aria-pressed={on === i}
-              className={`relative shrink-0 overflow-hidden px-3 py-1.5 text-[15px] transition-colors duration-150 ${on === i ? "bg-white font-semibold text-[#0d1630]" : "bg-white/[0.07] text-white/70 hover:bg-white/[0.12] hover:text-white"}`}>
-              {x.label}
-              {on === i && <span aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[#0d1630]/25" style={{ transform: `scaleX(${t / LOOP})` }} />}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div ref={box} className="flex flex-col gap-4 border border-white/10 bg-white/[0.03] p-4 sm:p-5 lg:h-[380px] lg:flex-row lg:gap-5">
-        {/* source: the long video + its timeline */}
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <div className="flex items-baseline justify-between gap-3 text-[13px]">
-            <span key={`${on}-${step}`} className="tile-in font-semibold text-white">
-              <span className="mr-2 font-mono text-white/45">0{step + 1}</span>
-              {copy.steps[step]}
-            </span>
-            <span className="font-mono text-white/45">{it.len}</span>
-          </div>
-          <div className="relative aspect-video overflow-hidden bg-white/5 lg:aspect-auto lg:flex-1">
-            {ready && <Scene key={it.scene} id={it.scene} s={t / 1000} idPrefix="hk-src" className="tile-in absolute inset-0 h-full w-full">
-              {/* 9:16 reframe box: everything outside it dims */}
-              <g style={{ opacity: cutOn ? 1 : 0, transition: "opacity 300ms cubic-bezier(.16,1,.3,1)" }}>
-                <path fillRule="evenodd" fill="#05080F" fillOpacity=".6"
-                  d={`M-400 -400H${SCENE_W + 400}V${SCENE_H + 400}H-400Z M${it.x - BOX_W / 2} ${BOX_Y}h${BOX_W}v${BOX_H}h${-BOX_W}Z`} />
-                <rect x={it.x - BOX_W / 2} y={BOX_Y} width={BOX_W} height={BOX_H} fill="none" stroke="#fff" strokeWidth={2} vectorEffect="non-scaling-stroke" />
-              </g>
-            </Scene>}
-          </div>
-          {/* timeline */}
-          <div className="relative h-9 select-none" aria-hidden>
-            <div className="absolute inset-x-0 top-3 h-2 bg-white/10" />
-            <div className="absolute left-0 top-3 h-2 bg-white/25" style={{ width: `${head * 100}%` }} />
-            {cutOn && <div className="absolute top-3 h-2 bg-[#FFA463]" style={{ left: `${s0 * 100}%`, width: `${Math.max(0, head - s0) * 100}%` }} />}
-            <div className="absolute top-0.5 h-[30px] w-[2px] -translate-x-1/2 bg-white" style={{ left: `${head * 100}%` }} />
-            {cutOn && (
-              <span className="tile-in absolute -top-5 -translate-x-1/2 font-mono text-[12px] text-[#FFA463]" style={{ left: `${((s0 + s1) / 2) * 100}%` }}>{it.cut}</span>
+    <div className="pt-8">
+      <div className="flex items-center gap-2.5 text-[15px] font-semibold text-white"><span className="h-2.5 w-2.5 bg-white/40" />{heading}</div>
+      <div className="-mx-5 mt-5 flex snap-x snap-mandatory overflow-x-auto sm:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible">
+        {items.map((it, i) => (
+          <figure key={it.label} className="tile-in relative aspect-[4/5] w-[46%] shrink-0 snap-start overflow-hidden bg-white/5 sm:w-[30%] lg:w-auto" style={{ animationDelay: `${i * 60}ms` }}>
+            {it.video ? (
+              <video src={it.video} poster={it.img} autoPlay muted loop playsInline preload="metadata" className="h-full w-full object-cover" style={{ objectPosition: it.pos ?? "50% 40%" }} />
+            ) : (
+              <img src={it.img} alt="" loading={i > 2 ? "lazy" : "eager"} decoding="async" className="kb h-full w-full object-cover"
+                style={{ objectPosition: it.pos ?? "50% 40%", animationDelay: `${-i * 2.3}s`, animationDirection: i % 2 ? "alternate-reverse" : "alternate" }} />
             )}
-            <span className="absolute bottom-0 left-0 font-mono text-[11px] text-white/40">0:00</span>
-            <span className="absolute bottom-0 right-0 font-mono text-[11px] text-white/40">{it.len}</span>
-          </div>
-        </div>
-
-        <div className="flex gap-4 lg:contents">
-          {/* the vertical clip */}
-          <div className="relative aspect-[9/16] w-[42%] shrink-0 overflow-hidden border border-white/10 bg-white/[0.04] sm:w-[34%] lg:h-full lg:w-auto">
-            {!clipOn && <span aria-hidden className="absolute inset-0 grid place-items-center font-mono text-[12px] text-white/25">9:16</span>}
-            {clipOn && (
-              <div key={`${on}-clip`} className="tile-in absolute inset-0">
-                <Scene id={it.scene} s={t / 1000} idPrefix="hk-clip" view={`${it.x - BOX_W / 2} ${BOX_Y} ${BOX_W} ${BOX_H}`} className="h-full w-full" />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-10">
-                  <div className={`flex items-center gap-1.5 text-[12px] font-semibold text-white transition-opacity duration-300 ${postOn ? "opacity-100" : "opacity-0"}`}>
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#25F4EE]" />TikTok · {it.cut}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* the money */}
-          <div className="flex min-w-0 flex-1 flex-col justify-end gap-4 lg:w-[230px] lg:flex-none">
-            <div>
-              <div className="text-[13px] text-white/55">{copy.views}</div>
-              <div className="font-mono text-3xl font-semibold leading-none tracking-tight text-white tabular-nums sm:text-4xl lg:text-[44px]">{fmt(views)}</div>
-            </div>
-            <div>
-              <div className="text-[13px] text-white/55">{copy.earn}</div>
-              <div className="font-mono text-2xl font-semibold leading-none text-[#FFA463] tabular-nums sm:text-[28px]">{fmt(earn)} Ks</div>
-              <div className="mt-3 h-1.5 bg-white/10">
-                <div className="h-full [background:linear-gradient(90deg_in_oklch,#FFA21F,#EF4A0D)]" style={{ width: `${grow * 100}%` }} />
-              </div>
-              <div className="mt-2 font-mono text-[12px] text-white/45">{copy.rate.replace("{r}", fmt(it.rate))}</div>
-            </div>
-            <div className="text-[12px] text-white/40">{copy.example}</div>
-          </div>
-        </div>
+            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent px-4 pb-3.5 pt-12 text-[15px] font-semibold text-white sm:text-base">{it.label}</figcaption>
+          </figure>
+        ))}
       </div>
     </div>
   );

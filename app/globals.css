@@ -839,8 +839,22 @@ html {
 .tile-in {
   animation: tile-in 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+/* hero clip stand-ins: a slow drift so a still picture reads as footage (ambient 8–20 s) */
+@keyframes kb {
+  from {
+    transform: scale(1.02) translate3d(-1%, 0.5%, 0);
+  }
+  to {
+    transform: scale(1.12) translate3d(1.5%, -1%, 0);
+  }
+}
+.kb {
+  animation: kb 11s ease-in-out infinite alternate;
+  will-change: transform;
+}
 @media (prefers-reduced-motion: reduce) {
-  .tile-in {
+  .tile-in,
+  .kb {
     animation: none;
   }
 }
