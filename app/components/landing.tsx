@@ -8,11 +8,58 @@ const reduced = () => typeof window !== "undefined" && matchMedia("(prefers-redu
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
 /* ---------------------------------------------------------------- hero: what you can clip */
-export type HeroClip = { video: string; poster: string };
+export type HeroClip = { video: string; poster: string; caps?: string[] };
 export type HeroKind = { label: string; clips: HeroClip[] };
 
 /** Left: the kinds of video. Right: four clips of the picked kind, edge to edge like one video cut
  *  into four, no captions (owner, 2026-12-08). Only the picked kind's four clips load. */
+// A hero clip with clipper-style captions (MOTION.md "calm": one block per phrase, fade-up 300 ms, 150 ms fade out,
+// no word-by-word highlighting, one key word in a Shal Orange box). Phrases split the loop in halves, synced to the video.
+function CaptionedVideo({ clip }: { clip: HeroClip }) {
+  const vid = useRef<HTMLVideoElement>(null);
+  const [cap, setCap] = useState({ i: 0, out: false });
+  const caps = clip.caps ?? [];
+  useEffect(() => {
+    const v = vid.current;
+    if (!v || caps.length < 2) return;
+    let raf = 0;
+    const tick = () => {
+      const d = v.duration;
+      if (d > 0) {
+        const seg = d / caps.length;
+        const i = Math.min(caps.length - 1, Math.floor(v.currentTime / seg));
+        const out = v.currentTime - i * seg > seg - 0.15; // last 150 ms of each phrase: fade out
+        setCap((p) => (p.i === i && p.out === out ? p : { i, out }));
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [caps.length]);
+  const text = caps[cap.i];
+  return (
+    <>
+      <video ref={vid} src={clip.video} poster={clip.poster} autoPlay muted loop playsInline preload="auto" className="h-full w-full object-cover" />
+      {text && (
+        <div aria-hidden className="pointer-events-none absolute inset-x-[8%] bottom-[11%] flex justify-center text-center">
+          <p key={cap.i} className={`cap-in max-w-full text-[12px] font-bold leading-[1.8] text-[#0d1630] transition-opacity duration-150 sm:text-[14px] lg:text-[clamp(14px,1.3vw,20px)] ${cap.out ? "opacity-0" : ""}`}>
+            <span className="box-decoration-clone bg-white px-2 py-1">
+              {text.split(/(\[[^\]]+\])/).filter(Boolean).map((part, j) =>
+                part.startsWith("[") ? (
+                  <span key={j} className="box-decoration-clone whitespace-nowrap bg-[#c94208] px-1 text-white">{part.slice(1, -1)}</span>
+                ) : (
+                  // Chrome splits Burmese inside words; keep each space-separated word whole
+                  part.split(/(\s+)/).map((w, k) => (/^\s*$/.test(w) ? w : <span key={`${j}-${k}`} className="whitespace-nowrap">{w}</span>))
+                ),
+              )}
+            </span>
+          </p>
+        </div>
+      )}
+    </>
+  );
+}
+
 export function HeroKinds({ heading, items }: { heading: string; items: HeroKind[] }) {
   const [on, setOn] = useState(0);
   const clips = items[on].clips;
@@ -51,7 +98,7 @@ export function HeroKinds({ heading, items }: { heading: string; items: HeroKind
         {clips.map((c, i) => (
           <div key={`${on}-${i}`} className="clip-pop relative aspect-[4/5] w-[46%] shrink-0 snap-start sm:w-[30%] lg:w-auto">
             <div className="clip-in h-full w-full overflow-hidden bg-white/5" style={{ animationDelay: `${i * 70}ms` }}>
-              <video src={c.video} poster={c.poster} autoPlay muted loop playsInline preload="auto" className="h-full w-full object-cover" />
+              <CaptionedVideo clip={c} />
             </div>
           </div>
         ))}

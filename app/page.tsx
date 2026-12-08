@@ -66,11 +66,11 @@ export default async function Home() {
           <HeroKinds
             heading={t("hero_kinds")}
             items={[
-              { label: kinds[0], clips: clipsOf("podcast") },
-              { label: kinds[1], clips: clipsOf("trailer") },
-              { label: kinds[2], clips: clipsOf("reality") },
-              { label: kinds[3], clips: clipsOf("stream") },
-              { label: "Vlog", clips: clipsOf("vlog") },
+              { label: kinds[0], clips: clipsOf("podcast", lang) },
+              { label: kinds[1], clips: clipsOf("trailer", lang) },
+              { label: kinds[2], clips: clipsOf("reality", lang) },
+              { label: kinds[3], clips: clipsOf("stream", lang) },
+              { label: "Vlog", clips: clipsOf("vlog", lang) },
             ]}
           />
         </div>
@@ -130,6 +130,32 @@ export default async function Home() {
 }
 
 /** Four AI-made demo clips per kind (OpenArt Vivix W1, 3:4, 2026-12-08), in public/hero-clips. */
-function clipsOf(kind: string) {
-  return [1, 2, 3, 4].map((n) => ({ video: `/hero-clips/${kind}-${n}.mp4`, poster: `/hero-clips/${kind}-${n}.jpg` }));
+// Two caption phrases per hero clip, the way a clipper would caption it. [word] = the one key word, set in an orange box.
+// The people and numbers are fictional (AI footage).
+const heroCaps: Record<string, { my: string[][]; en: string[][] }> = {
+  podcast: {
+    my: [["ငါတို့ [ပထမဆုံး] လ", "ဝင်ငွေ သုည ပဲ"], ["ဒါကို [ဘယ်သူမှ] မပြောပြဘူး", "မသုံးခင် အရင်စု"], ["အလုပ်ထွက်ဖို့ [ကြောက်] ခဲ့တယ်", "ဒါပေမဲ့ ထွက်ခဲ့တယ်"], ["Episode [၁၀၀] ရောက်ပြီ", "နားထောင်ပေးလို့ ကျေးဇူး"]],
+    en: [["Our [first] month", "we made zero"], ["[Nobody] tells you this", "save before you spend"], ["I was [scared] to quit", "I quit anyway"], ["Episode [100]", "thanks for listening"]],
+  },
+  trailer: {
+    my: [["သူ [ပြန်လာ] ပြီ", "ဒီတစ်ခါ မလွတ်ဘူး"], ["သူမ [အမှန်တရား] ကို သိသွားပြီ", "မကြာမီ ရုံတင်မယ်"], ["[တစ်ညတည်း] မှာ", "အရာအားလုံး ပြောင်းသွားတယ်"], ["သူ့ကို [မယုံ] နဲ့", "မကြာမီ ရုံတင်မယ်"]],
+    en: [["He's [back]", "no escape this time"], ["She knows the [truth]", "coming soon"], ["[One night]", "changed everything"], ["Don't [trust] him", "coming soon"]],
+  },
+  reality: {
+    my: [["[ဗိုလ်စွဲသူ] က...", "အခု ကြေညာမယ်"], ["[၁၀ မိနစ်] ပဲ ကျန်တော့တယ်", "အမှတ်ပြည့် ရမလား"], ["ဒိုင်တွေ [ထရပ်] သွားတယ်", "အမှတ် ၁၀ ပြည့်"], ["[ညီအစ်မ] ပြန်ဆုံပြီ", "၁၀ နှစ်ကြာမှ"]],
+    en: [["And the [winner] is...", "announced now"], ["[10 minutes] left", "a perfect score?"], ["Judges [stood] up", "a perfect 10"], ["[Sisters] reunited", "after 10 years"]],
+  },
+  stream: {
+    my: [["[Clutch] 1v4", "ဒါကို ကြည့်"], ["[နောက်ဆုံး] zone", "သွေး ၁ ချက်ပဲ ကျန်"], ["ဆိုင်တစ်ဆိုင်လုံး [အော်] သွားတယ်", "Final round နိုင်ပြီ"], ["Followers [10K] ပြည့်ပြီ", "ညတိုင်း ၈ နာရီ live"]],
+    en: [["[Clutch] 1v4", "watch this"], ["[Final] zone", "one HP left"], ["The whole cafe [screamed]", "final round won"], ["[10K] followers", "live every night at 8"]],
+  },
+  vlog: {
+    my: [["[ပုဂံ] မနက် ၆ နာရီ", "ဒါ တကယ် ရှိတာ"], ["[၁,၅၀၀] ကျပ် မုန့်ဟင်းခါး", "ရန်ကုန်မှာ အကောင်းဆုံး"], ["ဈေးထဲ [လျှော့ဈေး] ရှာမယ်", "ပထမဆုံး ဆိုင်က..."], ["[အင်းလေး] ကန်", "ဖုန်းပိတ်ပြီး ဒါပဲ ကြည့်"]],
+    en: [["[Bagan], 6 a.m.", "this is real"], ["[1,500] kyat mohinga", "best in Yangon"], ["Hunting [bargains]", "first stop..."], ["[Inle] Lake", "phone off, just this"]],
+  },
+};
+
+function clipsOf(kind: string, lang: string) {
+  const caps = heroCaps[kind][lang === "my" ? "my" : "en"];
+  return [1, 2, 3, 4].map((n) => ({ video: `/hero-clips/${kind}-${n}.mp4`, poster: `/hero-clips/${kind}-${n}.jpg`, caps: caps[n - 1] }));
 }

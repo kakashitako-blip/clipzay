@@ -904,6 +904,12 @@ a.card:hover,
   animation: clip-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 /* hero clips: the one under the cursor pops forward, the rest step back */
+@keyframes cap-in {
+  from { opacity: 0; translate: 0 12px; }
+}
+.cap-in {
+  animation: cap-in 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
 .clip-pop {
   transition:
     scale 320ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -967,6 +973,7 @@ a.card:hover,
 }
 @media (prefers-reduced-motion: reduce) {
   .clip-in,
+  .cap-in,
   .hero-cover {
     animation: none !important;
   }
