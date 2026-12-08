@@ -7,59 +7,49 @@ const reduced = () => typeof window !== "undefined" && matchMedia("(prefers-redu
 
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
-/* ---------------------------------------------------------------- hero: fanned clip cards */
-type HeroCard = { img: string; label: string; pos: number }; // pos: -2 … 2, 0 = centre (on top)
-
-/** Five vertical clip cards fly in as one stack and fan out under the headline, then three small tags pop in
- *  around the centre card. Pure CSS (no JS): geometry comes from --x / --y / --r on each card. */
-export function HeroCards({ cards, tags }: { cards: HeroCard[]; tags: { money: string; handle: string; views: string } }) {
+/* ---------------------------------------------------------------- hero: what you can clip */
+/** Left: the kinds of video, one selected. Right: three big tiles starting at the selected kind.
+ *  Picking a kind brings its tile to the front with a short fade-up (MOTION.md §3). */
+export function HeroKinds({ heading, items }: { heading: string; items: { label: string; img: string }[] }) {
+  const [on, setOn] = useState(0);
+  const shown = [0, 1, 2].map((k) => items[(on + k) % items.length]);
   return (
-    <div className="fan relative mx-auto mt-14 w-full max-w-5xl" aria-hidden>
-      {cards.map((c) => {
-        const a = Math.abs(c.pos);
-        return (
-          <div
-            key={c.img}
-            className="fan-card"
-            style={
-              {
-                "--x": c.pos,
-                "--y": `${a * a * 9 + a * 6}px`,
-                "--r": `${c.pos * 6}deg`,
-                "--d": `${350 + a * 70}ms`,
-                zIndex: 10 - a,
-              } as React.CSSProperties
-            }
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={c.img} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(5,8,15,.85)_100%)]" />
-            <div
-              className={`absolute inset-x-2.5 bottom-2.5 sm:inset-x-3.5 sm:bottom-3.5 ${c.pos > 0 ? "text-right" : "text-left"} ${c.pos ? "hidden sm:block" : ""}`}
+    <div className="grid gap-8 pt-8 lg:grid-cols-[220px_1fr] lg:gap-10">
+      <div>
+        <div className="flex items-center gap-2.5 text-[15px] font-semibold text-white">
+          <span className="h-2.5 w-2.5 rounded-full bg-white/40" />
+          {heading}
+        </div>
+        <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:mt-6 lg:flex-col lg:items-start lg:overflow-visible lg:px-0">
+          {items.map((it, i) => (
+            <button
+              key={it.label}
+              type="button"
+              onClick={() => setOn(i)}
+              aria-pressed={on === i}
+              className={`shrink-0 rounded-lg px-3 py-1.5 text-[15px] transition-colors duration-150 ${
+                on === i ? "bg-white font-semibold text-[#0d1630]" : "bg-white/[0.07] text-white/70 hover:bg-white/[0.12] hover:text-white"
+              }`}
             >
-              <div className={`inline-flex items-center gap-1.5 text-[12px] font-semibold text-white sm:text-sm ${c.pos > 0 ? "flex-row-reverse" : ""}`}>
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#25f4ee]" />
-                {c.label}
-              </div>
+              {it.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0">
+        {shown.map((it, k) => (
+          <figure key={`${on}-${k}`} className="tile-in w-[68%] shrink-0 snap-start sm:w-auto" style={{ animationDelay: `${k * 60}ms` }}>
+            <div className="aspect-[4/5] overflow-hidden rounded-[22px] bg-white/5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={it.img} alt="" loading={k ? "lazy" : "eager"} decoding="async" className="h-full w-full object-cover" />
             </div>
-          </div>
-        );
-      })}
-      <span className="fan-tag left-[calc(50%+42px)] top-[6%] bg-[#34d399]/15 text-[#6ee7b7] ring-[#34d399]/30 sm:left-[calc(50%+80px)] [--d:1250ms]">
-        {tags.money}
-      </span>
-      <span className="fan-tag right-[calc(50%+40px)] top-[34%] bg-white/10 text-white ring-white/15 sm:right-[calc(50%+86px)] [--d:1400ms]">
-        {tags.handle}
-      </span>
-      <span className="fan-tag left-[calc(50%+36px)] top-[62%] bg-white/10 text-white ring-white/15 sm:left-[calc(50%+90px)] [--d:1550ms]">
-        <Icon name="eye" className="h-3.5 w-3.5 text-white/70" />
-        {tags.views}
-      </span>
+            <figcaption className="mt-3 text-lg font-semibold text-white sm:text-xl">{it.label}</figcaption>
+          </figure>
+        ))}
+      </div>
     </div>
   );
 }
-
-/* ---------------------------------------------------------------- scroll word reveal */
 
 /** A headline whose words light up one by one as it scrolls up the screen (dim → full), then stay lit.
  *  Server renders every word lit, so no-JS and reduced-motion visitors simply see the title. */

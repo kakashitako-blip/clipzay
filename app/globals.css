@@ -828,3 +828,19 @@ html {
     animation-delay: 0s !important;
   }
 }
+
+/* hero kind tiles: quick fade-up when a kind is picked (MOTION.md §3: 300 ms, 12 px, ease-out) */
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+}
+.tile-in {
+  animation: tile-in 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile-in {
+    animation: none;
+  }
+}

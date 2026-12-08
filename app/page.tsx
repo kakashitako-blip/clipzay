@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { expireCampaigns } from "@/lib/db";
+import { expireCampaigns, listActiveCampaigns } from "@/lib/db";
 import { getT } from "@/lib/i18n";
 import { Words } from "./components/ui";
-import { HeroCards, ScrollWords, ProcessList } from "./components/landing";
+import { HeroKinds, ScrollWords, ProcessList } from "./components/landing";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +10,8 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   expireCampaigns();
   const { t, lang } = await getT();
+  const liveCount = listActiveCampaigns().length; // real campaigns only; hidden while there are none
+  const kinds = t("hero_rot").split("|");
   const word = lang === "my" ? "ဗီဒီယို" : "videos"; // one plain word, not a rotating list (2026-12-08)
   const [l1a, l1b = ""] = t("hero_l1").split("{x}");
 
@@ -21,40 +23,54 @@ export default async function Home() {
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(70% 55% at 50% 0%, rgba(245,104,15,.42), transparent 70%), linear-gradient(180deg, color-mix(in oklch, var(--night) 35%, transparent) 0%, color-mix(in oklch, var(--night) 60%, transparent) 55%, var(--night) 100%)",
+              "radial-gradient(55% 45% at 15% 0%, rgba(245,104,15,.30), transparent 70%), var(--night)",
           }}
         />
-        <div className="hero-parallax relative mx-auto flex max-w-4xl flex-col items-center px-5 pb-6 pt-32 text-center sm:pt-36">
-          <h1 className="rise text-[2.1rem] font-semibold leading-[1.1] tracking-tight [--d:80ms] sm:text-6xl lg:text-7xl">
-            <span className="sr-only">{t("hero_l1").replace("{x}", word)} </span>
-            <span aria-hidden>
-              {l1a && <Words text={l1a.trim()} />}
-              {l1a && " "}
-              <span className="hl hl-dark">{word}</span>
-              {l1b && !/^[.,!?]/.test(l1b) && " "}
-              {l1b && <Words text={l1b.trim()} />}
-            </span>
-            <br />
-            <Words text={t("hero_l2")} />
-          </h1>
-          <p className="rise mt-6 max-w-xl text-sm leading-relaxed text-white/75 [--d:160ms] sm:text-base">{t("hero_lead")}</p>
-          <div className="rise mt-9 flex flex-wrap justify-center gap-3 [--d:240ms]">
-            <Link href="/signup?role=clipper" className="btn btn-accent px-7 py-3.5">
-              {t("start_clipping")}
-            </Link>
-            <Link href="/signup?role=brand" className="btn border border-white/30 px-7 py-3.5 text-white backdrop-blur hover:bg-white/10">
-              {t("launch_campaign")}
-            </Link>
+        {/* Editorial layout (2026-12-08, owner's reference): left headline + live count, a hairline, then kinds + three big tiles */}
+        <div className="relative mx-auto max-w-6xl px-5 pb-16 pt-28 sm:px-8 sm:pt-36">
+          <div className="flex items-end justify-between gap-6">
+            <h1 className="rise text-[2.6rem] font-bold leading-[1.05] tracking-[-0.02em] [--d:80ms] sm:text-6xl lg:text-7xl">
+              <span className="sr-only">{t("hero_l1").replace("{x}", word)} </span>
+              <span aria-hidden>
+                {l1a && <Words text={l1a.trim()} />}
+                {l1a && " "}
+                <span className="hl hl-dark">{word}</span>
+                {l1b && !/^[.,!?]/.test(l1b) && " "}
+                {l1b && <Words text={l1b.trim()} />}
+              </span>
+              <br />
+              <Words text={t("hero_l2")} />
+            </h1>
+            {liveCount > 0 && (
+              <Link href="/campaigns" className="rise hidden shrink-0 text-right [--d:160ms] sm:block">
+                <span className="block font-mono text-6xl font-semibold leading-none tracking-tight lg:text-7xl">
+                  ({String(liveCount).padStart(2, "0")})
+                </span>
+                <span className="mt-2 block text-[13px] text-white/60">{t("hero_live")}</span>
+              </Link>
+            )}
           </div>
-          <HeroCards
-            cards={[
-              { img: "/hero-cards/mlbb-streamer.webp", label: "Live stream", pos: -2 },
-              { img: "/hero-cards/movie-trailer.webp", label: "Movie trailer", pos: -1 },
-              { img: "/hero-cards/talk-podcast.webp", label: "Podcast", pos: 0 },
-              { img: "/hero-cards/reality-show.webp", label: "Reality show", pos: 1 },
-              { img: "/hero-cards/travel-vlogger.webp", label: "Vlog", pos: 2 },
+          <div className="rise mt-7 flex flex-col gap-6 [--d:200ms] sm:flex-row sm:items-center sm:justify-between">
+            <p className="max-w-md text-[15px] leading-relaxed text-white/70 sm:text-base">{t("hero_lead")}</p>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/signup?role=clipper" className="btn btn-accent px-7 py-3.5">
+                {t("start_clipping")}
+              </Link>
+              <Link href="/signup?role=brand" className="btn border border-white/25 px-7 py-3.5 text-white hover:bg-white/10">
+                {t("launch_campaign")}
+              </Link>
+            </div>
+          </div>
+          <div className="mt-12 border-t border-white/10" />
+          <HeroKinds
+            heading={t("hero_kinds")}
+            items={[
+              { label: kinds[0], img: "/hero-cards/talk-podcast.webp" },
+              { label: kinds[1], img: "/hero-cards/movie-trailer.webp" },
+              { label: kinds[2], img: "/hero-cards/reality-show.webp" },
+              { label: kinds[3], img: "/hero-cards/mlbb-streamer.webp" },
+              { label: "Vlog", img: "/hero-cards/travel-vlogger.webp" },
             ]}
-            tags={{ money: `+12,000 ${t("ks")}`, handle: "@thura.clips", views: "48.2K" }}
           />
         </div>
       </section>

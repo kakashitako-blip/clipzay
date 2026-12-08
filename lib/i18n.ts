@@ -317,7 +317,9 @@ const en = {
   hero_post: "Get paid for every view.",
   hero_l1: "Clip {x}.",
   hero_l2: "Get paid per view.",
-  hero_rot: "podcasts|movie launches|reality shows|live streams",
+  hero_rot: "Podcast|Movie trailer|Reality show|Live stream",
+  hero_kinds: "What you can clip",
+  hero_live: "live campaigns",
   hero_lead:
     "Cut short clips, post on TikTok, earn per 1,000 real views.",
   nt_now: "now",
@@ -833,6 +835,8 @@ const my: Record<Key, string> = {
   hero_l1: "{x} ဖြတ်၊",
   hero_l2: "view အလိုက် ငွေရ။",
   hero_rot: "Podcast|ရုပ်ရှင် trailer|Reality show|Live stream",
+  hero_kinds: "ဘာတွေ ကလစ်လို့ရလဲ",
+  hero_live: "campaign ဖွင့်ထား",
   hero_lead:
     "ကလစ်တို ဖြတ်၊ TikTok မှာ တင်၊ view ၁,၀၀၀ တိုင်း ငွေရမယ်။",
   nt_now: "ယခု",
