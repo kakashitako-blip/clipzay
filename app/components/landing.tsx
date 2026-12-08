@@ -173,6 +173,8 @@ type StoryLabels = {
   send: string;
   sent: string;
   checking: string;
+  posting: string;
+  posted: string;
   views: string;
   ks: string;
   example: string;
@@ -263,6 +265,7 @@ function ProcessMedia({ s, labels }: { s: Screen; labels: StoryLabels }) {
       {live && (
         <span className="absolute inset-0">
           {s === "pick" && <PickCard labels={labels} />}
+          {s === "post" && <PostCard labels={labels} />}
           {s === "link" && <LinkCard labels={labels} />}
           {s === "views" && <ViewsCard active={on} labels={labels} />}
           {s === "paid" && <PaidNotice labels={labels} />}
@@ -297,6 +300,29 @@ function PickCard({ labels }: { labels: StoryLabels }) {
         <span className="st-pop absolute right-2 top-2 flex h-[26px] w-[26px] items-center justify-center rounded-full text-white [background:var(--grad)]" style={d("2.7s")}>
           <Icon name="check" className="h-[15px] w-[15px]" strokeWidth={2.8} />
         </span>
+      </div>
+    </div>
+  );
+}
+
+function PostCard({ labels }: { labels: StoryLabels }) {
+  // small and low-left, over the empty floor, well clear of the phone
+  return (
+    <div className={cornerL.replace("scale-[.72]", "scale-[.62]")}>
+      <div className={`st-drop w-[176px] px-3 py-2.5 ${glass}`} style={d("900ms")}>
+        <div className="flex items-center gap-1.5 text-[11px] text-white/70">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#25f4ee]" />
+          {labels.posting}
+        </div>
+        <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-white/10">
+          <div className="st-bar h-full rounded-full [background:var(--grad)]" style={d("1.4s")} />
+        </div>
+        <div className="st-in mt-2 flex items-center gap-1.5 text-[12px] font-medium" style={d("3.3s")}>
+          <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#34d399]/15 text-[#34d399]">
+            <Icon name="check" className="h-[11px] w-[11px]" strokeWidth={2.8} />
+          </span>
+          {labels.posted}
+        </div>
       </div>
     </div>
   );

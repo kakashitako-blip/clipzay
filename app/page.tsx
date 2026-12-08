@@ -82,6 +82,8 @@ export default async function Home() {
             send: t("st_send"),
             sent: t("st_sent"),
             checking: t("st_checking"),
+            posting: t("st_posting"),
+            posted: t("st_posted"),
             views: t("st_views"),
             ks: t("ks"),
             example: t("kind_example"),

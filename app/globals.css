@@ -827,7 +827,17 @@ html {
 .st-drop {
   animation: st-drop 450ms var(--ease-out) var(--d, 0ms) both;
 }
+@keyframes st-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+.st-bar {
+  transform-origin: left;
+  animation: st-bar 1.8s cubic-bezier(0.4, 0, 0.2, 1) var(--d, 0ms) both;
+}
 @media (prefers-reduced-motion: reduce) {
+  .st-bar,
   .st-in,
   .st-sel,
   .st-pop,
