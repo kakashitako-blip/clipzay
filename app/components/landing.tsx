@@ -184,7 +184,7 @@ type StoryLabels = {
 const SCREENS = ["pick", "clip", "post", "link", "views", "paid"] as const;
 type Screen = (typeof SCREENS)[number];
 const VIEWS_TO = 40000; // example numbers, labelled as an example on screen
-const CLIP_V = "2"; // bump when the clips change: Cloudflare caches /story/* for 30 days by URL
+const CLIP_V = "3"; // bump when the clips change: Cloudflare caches /story/* for 30 days by URL
 
 /** The process as a plain list, step label + title + text on the left, a 16:9 clip on the right (below on phones).
  *  Nothing to swipe: each clip starts on its own when its row is on screen and loops; its overlay replays with it. */
@@ -302,7 +302,7 @@ function PickCard({ labels }: { labels: StoryLabels }) {
 
 function LinkCard({ labels }: { labels: StoryLabels }) {
   return (
-    <div className={cornerL}>
+    <div className={corner}>
       <div className={`st-drop w-[232px] p-3.5 ${glass}`} style={d("1.2s")}>
         <div className="text-[11px] text-white/60">{labels.link}</div>
         <div className="mt-1.5 flex h-[34px] items-center overflow-hidden rounded-[10px] bg-[#192136] px-2.5 font-mono text-[11px]">
@@ -362,8 +362,8 @@ function ViewsCard({ active, labels }: { active: boolean; labels: StoryLabels })
 
 function PaidNotice({ labels }: { labels: StoryLabels }) {
   return (
-    <div className="absolute right-3 top-3 origin-top-right scale-[.72] @md:right-5 @md:top-5 @md:scale-100">
-      <div className={`st-drop w-[256px] p-3 ${glass}`} style={d("1.4s")}>
+    <div className="absolute left-3 top-3 origin-top-left scale-[.72] @md:left-5 @md:top-5 @md:scale-100">
+      <div className={`st-drop w-[256px] p-3 ${glass}`} style={d("2.6s")}>
         <div className="flex gap-2.5">
           <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#1d4ed8]">
             <Icon name="card" className="h-[18px] w-[18px]" />
