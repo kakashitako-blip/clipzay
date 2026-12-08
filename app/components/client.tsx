@@ -363,7 +363,7 @@ export function CoverHero({ className = "", children }: { className?: string; ch
     };
   }, []);
   return (
-    <section ref={ref} className={`sticky ${className}`} style={{ top }}>
+    <section ref={ref} className={`sticky ${className}`} style={{ position: "sticky", top }}>
       {children}
     </section>
   );
