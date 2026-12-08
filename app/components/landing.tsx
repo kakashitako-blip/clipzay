@@ -175,6 +175,14 @@ type StoryLabels = {
   checking: string;
   posting: string;
   posted: string;
+  dash: string;
+  earned: string;
+  viewsShort: string;
+  balance: string;
+  onHold: string;
+  clipsH: string;
+  statusH: string;
+  approved: string;
   views: string;
   ks: string;
   example: string;
@@ -248,6 +256,9 @@ function ProcessMedia({ s, labels }: { s: Screen; labels: StoryLabels }) {
   const live = run > 0;
   return (
     <div ref={box} className="@container relative aspect-video overflow-hidden bg-[#0a0f1e] text-left text-white" aria-hidden>
+      {s === "views" ? (
+        <DashScreen active={on} labels={labels} />
+      ) : (
       <video
         ref={vid}
         className="absolute inset-0 h-full w-full object-cover"
@@ -262,12 +273,12 @@ function ProcessMedia({ s, labels }: { s: Screen; labels: StoryLabels }) {
         }}
         onPlay={() => setRun((r) => (r === 0 ? 1 : r))}
       />
+      )}
       {live && (
         <span className="absolute inset-0">
           {s === "pick" && <PickCard labels={labels} />}
           {s === "post" && <PostCard labels={labels} />}
           {s === "link" && <LinkCard labels={labels} />}
-          {s === "views" && <ViewsCard active={on} labels={labels} />}
           {s === "paid" && <PaidNotice labels={labels} />}
         </span>
       )}
@@ -351,37 +362,117 @@ function ExampleChip({ text }: { text: string }) {
   return <span className="rounded-full bg-white/12 px-2 py-0.5 text-[10px] font-medium text-white/80">{text}</span>;
 }
 
-function ViewsCard({ active, labels }: { active: boolean; labels: StoryLabels }) {
-  const [v, setV] = useState(0);
+// the real clipper dashboard (same cards and table as /dashboard, dark theme), drawn at 640x360 and scaled to the tile
+const DW = 640;
+function DashScreen({ active, labels }: { active: boolean; labels: StoryLabels }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const [k, setK] = useState(0);
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setK(e.contentRect.width / DW));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   useEffect(() => {
     if (!active) return;
     if (reduced()) {
-      setV(VIEWS_TO);
+      setP(1);
       return;
     }
     let raf = 0;
-    const t0 = performance.now() + 1200;
+    const t0 = performance.now() + 900;
     const tick = (now: number) => {
-      const p = Math.min(1, Math.max(0, (now - t0) / 2600));
-      setV(VIEWS_TO * (1 - Math.pow(1 - p, 2.2)));
-      if (p < 1) raf = requestAnimationFrame(tick);
+      const q = Math.min(1, Math.max(0, (now - t0) / 4200));
+      setP(1 - Math.pow(1 - q, 2));
+      if (q < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [active]);
+  const v = Math.round(VIEWS_TO * p);
+  const e = Math.floor(v / 1000) * 1000;
+  const held = 43_800;
+  const views = 149_000 + v;
+  const earned = 112_000 + e;
+  const ks = <span className="ml-1 text-[10px] font-semibold text-[#8f98b5]">{labels.ks}</span>;
+  const stat = (label: string, val: React.ReactNode, extra?: React.ReactNode) => (
+    <div className="rounded-[14px] border border-[#243049] bg-[#111829] px-3 py-2.5">
+      <div className="flex items-baseline font-mono text-[17px] font-semibold tabular-nums text-[#e8ecf6]">{val}</div>
+      <div className="mt-0.5 flex items-center justify-between text-[10px] text-[#8f98b5]">
+        {label}
+        {extra}
+      </div>
+    </div>
+  );
+  const rows = [
+    { id: 7712001, camp: labels.trailer, views: 61_300, earned: 61_300 },
+    { id: 7712002, camp: labels.podKind, views: 48_200, earned: 38_560 },
+  ];
   return (
-    <div className={cornerTL}>
-      <div className={`st-drop w-[200px] p-3.5 ${glass}`} style={d("800ms")}>
-        <div className="flex items-center justify-between text-[11px] text-white/70">
-          <span className="flex items-center gap-1.5">
-            <Icon name="eye" className="h-[13px] w-[13px]" />
-            {labels.views}
-          </span>
-          <ExampleChip text={labels.example} />
+    <div ref={wrap} className="absolute inset-0 overflow-hidden bg-[#05080f]">
+      <div className="absolute left-0 top-0 origin-top-left" style={{ width: DW, height: DW * 0.5625, transform: `scale(${k})` }}>
+        {/* browser bar */}
+        <div className="flex h-[26px] items-center gap-1.5 border-b border-[#243049] bg-[#111829] px-3">
+          <span className="h-2 w-2 rounded-full bg-white/15" />
+          <span className="h-2 w-2 rounded-full bg-white/15" />
+          <span className="h-2 w-2 rounded-full bg-white/15" />
+          <span className="mx-auto rounded-full bg-[#192136] px-3 py-0.5 font-mono text-[9px] text-[#8f98b5]">shalclip.com/dashboard</span>
         </div>
-        <div className="mt-0.5 font-mono text-[30px] font-semibold leading-tight tracking-tight tabular-nums">{fmt(v)}</div>
-        <div className="font-mono text-[13px] font-semibold tabular-nums text-[#6ee7b7]">
-          +{fmt(Math.floor(v / 1000) * 1000)} {labels.ks}
+        <div className="space-y-3 bg-[#0a0f1e] px-4 pb-4 pt-3" style={{ height: DW * 0.5625 - 26 }}>
+          <div className="flex items-center justify-between">
+            <span className="text-[17px] font-semibold tracking-tight text-[#e8ecf6]">{labels.dash}</span>
+            <span className="flex items-center gap-2 text-[11px] text-[#e8ecf6]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold text-white [background:var(--grad)]">M</span>
+              @may.clips
+              <ExampleChip text={labels.example} />
+            </span>
+          </div>
+          <div className="grid grid-cols-4 gap-2">
+            {stat(labels.balance, <>{fmt(earned - held)}{ks}</>)}
+            {stat(labels.onHold, <>{fmt(held)}{ks}</>)}
+            {stat(
+              labels.viewsShort,
+              fmt(views),
+              <span className="font-mono font-semibold text-[#34d399]" style={{ opacity: p > 0 ? 1 : 0 }}>+{fmt(v)}</span>,
+            )}
+            {stat(labels.earned, <span className="text-[#ff8a3d]">{fmt(earned)}{ks}</span>)}
+          </div>
+          <div className="rounded-[14px] border border-[#243049] bg-[#111829] px-3.5 py-3">
+            <div className="mb-1.5 flex items-center justify-between">
+              <span className="text-[13px] font-bold text-[#e8ecf6]">{labels.clipsH}</span>
+              <span className="flex items-center gap-1.5 text-[10px] text-[#8fb3ff]">
+                <span className="relative flex h-1.5 w-1.5">
+                  {p < 1 && <span className="absolute inset-0 animate-ping rounded-full bg-[#8fb3ff]" />}
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#8fb3ff]" />
+                </span>
+                {labels.checking}
+              </span>
+            </div>
+            <div className="grid grid-cols-[1fr_74px_78px_86px] border-b border-[#243049] pb-1 text-[9px] text-[#8f98b5]">
+              <span>Clip</span>
+              <span>{labels.statusH}</span>
+              <span className="text-right">{labels.viewsShort}</span>
+              <span className="text-right">{labels.earned}</span>
+            </div>
+            {[{ id: 7712042, camp: labels.pod, views: v, earned: e, hot: true }, ...rows].map((r) => (
+              <div
+                key={r.id}
+                className={`grid grid-cols-[1fr_74px_78px_86px] items-center border-b border-[#243049] py-1.5 last:border-0 ${"hot" in r ? "-mx-2 rounded-[8px] bg-[#ff8a3d]/[.07] px-2" : ""}`}
+              >
+                <span className="min-w-0">
+                  <span className="block truncate font-mono text-[10px] text-[#ff8a3d]">tiktok.com/@may.clips/video/{r.id}</span>
+                  <span className="block truncate text-[9px] text-[#8f98b5]">{r.camp} · TikTok</span>
+                </span>
+                <span>
+                  <span className="inline-flex rounded-full border border-[#34d399]/40 px-2 py-px text-[9px] font-semibold text-[#34d399]">{labels.approved}</span>
+                </span>
+                <span className="text-right font-mono text-[11px] tabular-nums text-[#e8ecf6]">{fmt(r.views)}</span>
+                <span className="text-right font-mono text-[11px] tabular-nums text-[#ff8a3d]">{fmt(r.earned)}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
