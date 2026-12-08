@@ -184,6 +184,7 @@ type StoryLabels = {
 const SCREENS = ["pick", "clip", "post", "link", "views", "paid"] as const;
 type Screen = (typeof SCREENS)[number];
 const VIEWS_TO = 40000; // example numbers, labelled as an example on screen
+const CLIP_V = "2"; // bump when the clips change: Cloudflare caches /story/* for 30 days by URL
 
 /** The process as a plain list, step label + title + text on the left, a 16:9 clip on the right (below on phones).
  *  Nothing to swipe: each clip starts on its own when its row is on screen and loops; its overlay replays with it. */
@@ -248,8 +249,8 @@ function ProcessMedia({ s, labels }: { s: Screen; labels: StoryLabels }) {
       <video
         ref={vid}
         className="absolute inset-0 h-full w-full object-cover"
-        src={near ? `/story/${s}.mp4` : undefined}
-        poster={`/story/${s}.webp`}
+        src={near ? `/story/${s}.mp4?v=${CLIP_V}` : undefined}
+        poster={`/story/${s}.webp?v=${CLIP_V}`}
         muted
         playsInline
         preload={near ? "auto" : "none"}
