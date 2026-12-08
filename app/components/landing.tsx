@@ -8,59 +8,127 @@ const reduced = () => typeof window !== "undefined" && matchMedia("(prefers-redu
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
 /* ---------------------------------------------------------------- hero: what you can clip */
-export type HeroClip = { video: string; poster: string; caps?: string[] };
+export type HeroClip = { video: string; poster: string; caps?: string[]; badge?: HeroBadge };
 export type HeroKind = { label: string; clips: HeroClip[] };
 
 /** Left: the kinds of video. Right: four clips of the picked kind, edge to edge like one video cut
  *  into four, no captions (owner, 2026-12-08). Only the picked kind's four clips load. */
-// A hero clip with clipper-style captions (MOTION.md "calm": one block per phrase, fade-up 300 ms, 150 ms fade out,
-// no word-by-word highlighting, one key word in a Shal Orange box). Phrases split the loop in halves, synced to the video.
-function CaptionedVideo({ clip }: { clip: HeroClip }) {
+// Hero clip overlays: each clip carries ONE small glass card, and the four clips of a tab get four different kinds
+// (caption / live views / earnings / TikTok link) in different corners, so the strip never reads as four copies.
+// Captions follow MOTION.md "calm": one block per phrase, fade-up 300 ms, 150 ms fade out, one key word highlighted.
+export type HeroBadge =
+  | { type: "cap"; pos: BadgePos }
+  | { type: "views"; pos: BadgePos; n: number }
+  | { type: "earn"; pos: BadgePos; ks: string }
+  | { type: "link"; pos: BadgePos; url: string };
+type BadgePos = "tl" | "tr" | "bl" | "br" | "b";
+export type HeroLabels = { views: string; earned: string; paid: string; link: string; sent: string; note: string };
+
+const glassSm = "rounded-[12px] border border-white/15 bg-[#111829]/55 text-white backdrop-blur-xl shadow-[0_18px_50px_-18px_rgba(0,0,0,0.7)]";
+const badgeAt: Record<BadgePos, string> = {
+  tl: "left-2.5 top-2.5 origin-top-left lg:left-4 lg:top-4",
+  tr: "right-2.5 top-2.5 origin-top-right lg:right-4 lg:top-4",
+  bl: "left-2.5 bottom-2.5 origin-bottom-left lg:left-4 lg:bottom-4",
+  br: "right-2.5 bottom-2.5 origin-bottom-right lg:right-4 lg:bottom-4",
+  b: "inset-x-[7%] bottom-[8%] flex justify-center",
+};
+const compact = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${Math.round(n)}`);
+
+function Check({ size = 20 }: { size?: number }) {
+  return (
+    <span className="flex shrink-0 items-center justify-center rounded-full bg-[#34d399]/15 text-[#34d399]" style={{ width: size, height: size }}>
+      <Icon name="check" className="h-[60%] w-[60%]" strokeWidth={2.8} />
+    </span>
+  );
+}
+
+function ClipView({ clip, labels }: { clip: HeroClip; labels: HeroLabels }) {
   const vid = useRef<HTMLVideoElement>(null);
-  const [cap, setCap] = useState({ i: 0, out: false });
+  const [st, setSt] = useState({ i: 0, out: false, p: 0 });
   const caps = clip.caps ?? [];
+  const badge = clip.badge;
   useEffect(() => {
     const v = vid.current;
-    if (!v || caps.length < 2) return;
+    if (!v) return;
     let raf = 0;
     const tick = () => {
       const d = v.duration;
       if (d > 0) {
-        const seg = d / caps.length;
-        const i = Math.min(caps.length - 1, Math.floor(v.currentTime / seg));
-        const out = v.currentTime - i * seg > seg - 0.15; // last 150 ms of each phrase: fade out
-        setCap((p) => (p.i === i && p.out === out ? p : { i, out }));
+        const n = Math.max(1, caps.length);
+        const seg = d / n;
+        const i = Math.min(n - 1, Math.floor(v.currentTime / seg));
+        const out = caps.length > 1 && v.currentTime - i * seg > seg - 0.15; // last 150 ms of a phrase: fade out
+        const p = Math.round((v.currentTime / d) * 50) / 50; // loop progress, in 2% steps, drives the view counter
+        setSt((o) => (o.i === i && o.out === out && o.p === p ? o : { i, out, p }));
       }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [caps.length]);
-  const text = caps[cap.i];
+
+  let card: React.ReactNode = null;
+  if (badge?.type === "cap" && caps[st.i]) {
+    card = (
+      <p key={st.i} className={`cap-in max-w-full px-3 py-1.5 text-center text-[12px] font-bold leading-[1.7] transition-opacity duration-150 sm:text-[13px] lg:text-[clamp(13px,1.1vw,17px)] ${glassSm} ${st.out ? "opacity-0" : ""}`}>
+        {caps[st.i].split(/(\[[^\]]+\])/).filter(Boolean).map((part, j) =>
+          part.startsWith("[") ? (
+            <span key={j} className="whitespace-nowrap text-[#ffa463]">{part.slice(1, -1)}</span>
+          ) : (
+            // Chrome splits Burmese inside words; keep each space-separated word whole
+            part.split(/(\s+)/).map((w, k) => (/^\s*$/.test(w) ? w : <span key={`${j}-${k}`} className="whitespace-nowrap">{w}</span>))
+          ),
+        )}
+      </p>
+    );
+  } else if (badge?.type === "views") {
+    card = (
+      <div className={`cap-in px-3 py-2 ${glassSm}`} style={{ animationDelay: "350ms" }}>
+        <div className="flex items-center gap-1.5 text-[11px] text-white/65">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#25f4ee]" />
+          TikTok · {labels.views}
+        </div>
+        <div className="mt-0.5 font-mono text-[18px] font-semibold tabular-nums leading-tight lg:text-[20px]">{compact(badge.n * (0.55 + 0.45 * st.p))}</div>
+      </div>
+    );
+  } else if (badge?.type === "earn") {
+    card = (
+      <div className={`cap-in flex items-center gap-2.5 px-3 py-2 ${glassSm}`} style={{ animationDelay: "350ms" }}>
+        <div>
+          <div className="text-[11px] text-white/65">{labels.earned}</div>
+          <div className="whitespace-nowrap font-mono text-[15px] font-semibold leading-tight text-[#ff8a3d] lg:text-[18px]">{badge.ks} Ks</div>
+        </div>
+        <span className="flex items-center gap-1 rounded-full bg-[#34d399]/15 p-0.5 text-[11px] text-[#6ee7b7] sm:pr-2">
+          <Check size={16} />
+          <span className="whitespace-nowrap max-sm:hidden">{labels.paid}</span>
+        </span>
+      </div>
+    );
+  } else if (badge?.type === "link") {
+    card = (
+      <div className={`cap-in w-[190px] p-2.5 lg:w-[210px] ${glassSm}`} style={{ animationDelay: "350ms" }}>
+        <div className="text-[11px] text-white/60">{labels.link}</div>
+        <div className="mt-1 flex h-[28px] items-center overflow-hidden whitespace-nowrap rounded-[8px] bg-[#192136] px-2 font-mono text-[11px]">{badge.url}</div>
+        <div className="mt-1.5 flex items-center gap-1.5 text-[12px]">
+          <Check size={18} />
+          {labels.sent}
+        </div>
+      </div>
+    );
+  }
   return (
     <>
       <video ref={vid} src={clip.video} poster={clip.poster} autoPlay muted loop playsInline preload="auto" className="h-full w-full object-cover" />
-      {text && (
-        <div aria-hidden className="pointer-events-none absolute inset-x-[8%] bottom-[11%] flex justify-center text-center">
-          <p key={cap.i} className={`cap-in max-w-full text-[12px] font-bold leading-[1.8] text-[#0d1630] transition-opacity duration-150 sm:text-[14px] lg:text-[clamp(14px,1.3vw,20px)] ${cap.out ? "opacity-0" : ""}`}>
-            <span className="box-decoration-clone bg-white px-2 py-1">
-              {text.split(/(\[[^\]]+\])/).filter(Boolean).map((part, j) =>
-                part.startsWith("[") ? (
-                  <span key={j} className="box-decoration-clone whitespace-nowrap bg-[#c94208] px-1 text-white">{part.slice(1, -1)}</span>
-                ) : (
-                  // Chrome splits Burmese inside words; keep each space-separated word whole
-                  part.split(/(\s+)/).map((w, k) => (/^\s*$/.test(w) ? w : <span key={`${j}-${k}`} className="whitespace-nowrap">{w}</span>))
-                ),
-              )}
-            </span>
-          </p>
+      {card && (
+        <div aria-hidden className={`pointer-events-none absolute max-sm:scale-[.82] ${badge ? badgeAt[badge.pos] : ""}`}>
+          {card}
         </div>
       )}
     </>
   );
 }
 
-export function HeroKinds({ heading, items }: { heading: string; items: HeroKind[] }) {
+export function HeroKinds({ heading, items, labels }: { heading: string; items: HeroKind[]; labels: HeroLabels }) {
   const [on, setOn] = useState(0);
   const clips = items[on].clips;
   // one white chip that glides to the picked tab (MOTION.md carousel move: 500 ms ease-move, here 320 ms for a small hop)
@@ -98,11 +166,13 @@ export function HeroKinds({ heading, items }: { heading: string; items: HeroKind
         {clips.map((c, i) => (
           <div key={`${on}-${i}`} className="clip-pop relative aspect-[4/5] w-[46%] shrink-0 snap-start sm:w-[30%] lg:w-auto">
             <div className="clip-in h-full w-full overflow-hidden bg-white/5" style={{ animationDelay: `${i * 70}ms` }}>
-              <CaptionedVideo clip={c} />
+              <ClipView clip={c} labels={labels} />
             </div>
           </div>
         ))}
+        <p className="col-span-4 mt-3 hidden text-[12px] text-white/50 lg:block">{labels.note}</p>
       </div>
+      <p className="-mt-3 text-[12px] text-white/50 lg:hidden">{labels.note}</p>
     </div>
   );
 }

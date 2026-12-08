@@ -2,7 +2,7 @@ import Link from "next/link";
 import { expireCampaigns, listActiveCampaigns } from "@/lib/db";
 import { getT } from "@/lib/i18n";
 import { Words } from "./components/ui";
-import { HeroKinds, ScrollWords, ProcessList } from "./components/landing";
+import { HeroKinds, ScrollWords, ProcessList, type HeroBadge } from "./components/landing";
 import { CoverHero } from "./components/client";
 
 export const dynamic = "force-dynamic";
@@ -65,6 +65,9 @@ export default async function Home() {
           <div className="mt-12 border-t border-white/10" />
           <HeroKinds
             heading={t("hero_kinds")}
+            labels={lang === "my"
+              ? { views: "views", earned: "ရရှိငွေ", paid: "ပေးပြီး", link: "TikTok link", sent: "Link ပို့ပြီး", note: "ကိန်းဂဏန်းများသည် ဥပမာသာ ဖြစ်ပါတယ်။" }
+              : { views: "views", earned: "Earned", paid: "Paid", link: "TikTok link", sent: "Link sent", note: "Numbers are examples." }}
             items={[
               { label: kinds[0], clips: clipsOf("podcast", lang) },
               { label: kinds[1], clips: clipsOf("trailer", lang) },
@@ -155,7 +158,16 @@ const heroCaps: Record<string, { my: string[][]; en: string[][] }> = {
   },
 };
 
+// One glass card per clip; each tab mixes all four kinds in different corners. Numbers and handles are examples.
+const heroBadges: Record<string, HeroBadge[]> = {
+  podcast: [{ type: "views", pos: "tl", n: 48200 }, { type: "cap", pos: "b" }, { type: "earn", pos: "br", ks: "18,600" }, { type: "link", pos: "bl", url: "tiktok.com/@may.clips/video/7451" }],
+  trailer: [{ type: "cap", pos: "b" }, { type: "views", pos: "tr", n: 1240000 }, { type: "link", pos: "bl", url: "tiktok.com/@zaw.edits/video/7448" }, { type: "earn", pos: "tl", ks: "96,000" }],
+  reality: [{ type: "earn", pos: "tr", ks: "42,500" }, { type: "link", pos: "bl", url: "tiktok.com/@thiri.cuts/video/7460" }, { type: "cap", pos: "b" }, { type: "views", pos: "tl", n: 312000 }],
+  stream: [{ type: "views", pos: "tr", n: 86100 }, { type: "cap", pos: "b" }, { type: "link", pos: "bl", url: "tiktok.com/@clutch.mm/video/7439" }, { type: "earn", pos: "br", ks: "24,800" }],
+  vlog: [{ type: "cap", pos: "b" }, { type: "earn", pos: "br", ks: "31,200" }, { type: "views", pos: "tl", n: 157000 }, { type: "link", pos: "bl", url: "tiktok.com/@yangon.walks/video/7457" }],
+};
+
 function clipsOf(kind: string, lang: string) {
   const caps = heroCaps[kind][lang === "my" ? "my" : "en"];
-  return [1, 2, 3, 4].map((n) => ({ video: `/hero-clips/${kind}-${n}.mp4`, poster: `/hero-clips/${kind}-${n}.jpg`, caps: caps[n - 1] }));
+  return [1, 2, 3, 4].map((n) => ({ video: `/hero-clips/${kind}-${n}.mp4`, poster: `/hero-clips/${kind}-${n}.jpg`, caps: caps[n - 1], badge: heroBadges[kind][n - 1] }));
 }
