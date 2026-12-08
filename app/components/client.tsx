@@ -103,16 +103,16 @@ export function PasswordInput({
 export function LangToggle({ lang, onSet }: { lang: "my" | "en"; onSet: (l: "my" | "en") => Promise<void> }) {
   // Quiet segmented control: the chosen language is a white chip on a soft track (no loud accent fill).
   return (
-    <div className="inline-flex h-9 items-center rounded-full bg-[var(--hdr-hover,var(--panel-2))] p-1 align-middle text-xs">
+    <div className="inline-flex h-9 items-center rounded-full border border-[var(--hdr-line,var(--line))] p-[3px] align-middle text-[13px] leading-none">
       {(["my", "en"] as const).map((l) => (
         <button
           key={l}
           type="button"
           onClick={() => onSet(l)}
           aria-pressed={lang === l}
-          className={`h-9 rounded-full px-3.5 transition-colors xl:h-7 xl:px-3 duration-150 ${
+          className={`h-full rounded-full px-3.5 transition-colors xl:px-3 duration-150 ${
             lang === l
-              ? "bg-panel font-semibold text-fg shadow-[0_1px_2px_rgba(13,22,48,0.12)]"
+              ? "bg-[var(--hdr-hover,var(--panel-2))] font-semibold text-[var(--hdr-fg,var(--fg))]"
               : "text-[var(--hdr-muted,var(--muted))] hover:text-[var(--hdr-fg,var(--fg))]"
           }`}
         >
@@ -457,7 +457,7 @@ export function AccountMenu({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="flex h-9 items-center gap-2 rounded-full border border-[var(--hdr-line)] pl-1 pr-2.5 text-xs transition hover:bg-[var(--hdr-hover)]"
+        className="flex h-9 items-center gap-2 rounded-full border border-[var(--hdr-line)] pl-1 pr-3 text-[13px] leading-none transition hover:bg-[var(--hdr-hover)]"
       >
         {avatar("h-7 w-7")}
         <span className="hidden max-w-[9rem] truncate font-medium sm:inline">{name}</span>

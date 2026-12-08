@@ -58,7 +58,7 @@ export const viewport: Viewport = { themeColor: "#0b1226" };
 
 function Logo() {
   return (
-    <span className="inline-flex items-center gap-2 text-[17px] font-semibold tracking-tight">
+    <span className="inline-flex items-center gap-2 text-[17px] font-semibold leading-none tracking-tight">
       <svg viewBox="0 0 28 28" className="h-7 w-7" aria-hidden>
         <defs>
           <linearGradient id="shal-mark" x1="0" y1="0" x2="1" y2="1">
@@ -103,15 +103,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <body className="flex min-h-screen flex-col overflow-x-clip font-sans">
         <HeaderFrame>
-          <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-4">
-            <Link href="/" aria-label="ShalClip">
+          <div className="mx-auto flex h-16 max-w-6xl items-center gap-10 px-5 sm:px-8">
+            <Link href="/" aria-label="ShalClip" className="flex h-9 shrink-0 items-center leading-none">
               <Logo />
             </Link>
-            <nav className="hidden items-center gap-6 text-[13.5px] xl:flex">
+            <nav className="hidden items-center gap-7 text-[14px] xl:flex">
               <NavLinks items={siteNav} />
             </nav>
-            <div className="ml-auto flex items-center gap-2">
-              <div className="hidden items-center gap-2 xl:flex">
+            <div className="ml-auto flex items-center gap-2.5">
+              <div className="hidden items-center gap-2.5 xl:flex">
                 <LangToggle lang={lang} onSet={setLangAction} />
                 <ThemeToggle label={t("theme_toggle")} />
               </div>
@@ -120,7 +120,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   {user.role === "clipper" && (
                     <Link
                       href="/dashboard/wallet"
-                      className="hidden h-9 items-center whitespace-nowrap rounded-full border border-[var(--hdr-line)] px-3.5 font-mono text-xs transition-colors duration-150 hover:bg-[var(--hdr-hover)] xl:inline-flex"
+                      className="hidden h-9 items-center whitespace-nowrap rounded-full border border-[var(--hdr-line)] px-3.5 font-mono text-[13px] leading-none transition-colors duration-150 hover:bg-[var(--hdr-hover)] xl:inline-flex"
                     >
                       {mmk(balance(user.id), t("ks"))}
                     </Link>
@@ -185,12 +185,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </div>
         </HeaderFrame>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8">
           <PageTransition>{children}</PageTransition>
           <ScrollReveal />
         </main>
         <LandingOnly>
-        <footer className="border-t border-line bg-panel-2/60 px-4 pb-8 pt-14 text-sm">
+        <footer className="border-t border-line bg-panel-2/60 px-5 pb-8 pt-14 text-sm sm:px-8">
           <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
             <div className="space-y-4">
               <Link href="/">
