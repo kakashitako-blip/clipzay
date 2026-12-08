@@ -184,7 +184,7 @@ type StoryLabels = {
 const SCREENS = ["pick", "clip", "post", "link", "views", "paid"] as const;
 type Screen = (typeof SCREENS)[number];
 const VIEWS_TO = 40000; // example numbers, labelled as an example on screen
-const CLIP_V = "3"; // bump when the clips change: Cloudflare caches /story/* for 30 days by URL
+const CLIP_V = "4"; // bump when the clips change: Cloudflare caches /story/* for 30 days by URL
 
 /** The process as a plain list, step label + title + text on the left, a 16:9 clip on the right (below on phones).
  *  Nothing to swipe: each clip starts on its own when its row is on screen and loops; its overlay replays with it. */
@@ -276,6 +276,8 @@ function ProcessMedia({ s, labels }: { s: Screen; labels: StoryLabels }) {
 const glass = "rounded-[14px] border border-white/15 bg-[#111829]/60 backdrop-blur-xl shadow-[0_18px_50px_-18px_rgba(0,0,0,0.7)]";
 const corner = "absolute bottom-3 right-3 origin-bottom-right scale-[.72] @md:bottom-5 @md:right-5 @md:scale-100";
 const cornerL = "absolute bottom-3 left-3 origin-bottom-left scale-[.72] @md:bottom-5 @md:left-5 @md:scale-100";
+const cornerTL = "absolute left-3 top-3 origin-top-left scale-[.72] @md:left-5 @md:top-5 @md:scale-100";
+const cornerTR = "absolute right-3 top-3 origin-top-right scale-[.72] @md:right-5 @md:top-5 @md:scale-100";
 const d = (v: string) => ({ "--d": v }) as React.CSSProperties;
 
 function PickCard({ labels }: { labels: StoryLabels }) {
@@ -342,7 +344,7 @@ function ViewsCard({ active, labels }: { active: boolean; labels: StoryLabels })
     return () => cancelAnimationFrame(raf);
   }, [active]);
   return (
-    <div className={cornerL}>
+    <div className={cornerTL}>
       <div className={`st-drop w-[200px] p-3.5 ${glass}`} style={d("800ms")}>
         <div className="flex items-center justify-between text-[11px] text-white/70">
           <span className="flex items-center gap-1.5">
@@ -362,8 +364,8 @@ function ViewsCard({ active, labels }: { active: boolean; labels: StoryLabels })
 
 function PaidNotice({ labels }: { labels: StoryLabels }) {
   return (
-    <div className="absolute left-3 top-3 origin-top-left scale-[.72] @md:left-5 @md:top-5 @md:scale-100">
-      <div className={`st-drop w-[256px] p-3 ${glass}`} style={d("2.6s")}>
+    <div className={cornerTR}>
+      <div className={`st-drop w-[256px] p-3 ${glass}`} style={d("3.6s")}>
         <div className="flex gap-2.5">
           <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#1d4ed8]">
             <Icon name="card" className="h-[18px] w-[18px]" />
