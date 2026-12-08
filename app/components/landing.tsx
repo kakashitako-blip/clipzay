@@ -375,6 +375,7 @@ function DashScreen({ active, labels }: { active: boolean; labels: StoryLabels }
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  const [cycle, setCycle] = useState(0); // loops like the video tiles: count up, hold, start again
   useEffect(() => {
     if (!active) return;
     if (reduced()) {
@@ -382,15 +383,21 @@ function DashScreen({ active, labels }: { active: boolean; labels: StoryLabels }
       return;
     }
     let raf = 0;
+    let hold = 0;
+    setP(0);
     const t0 = performance.now() + 900;
     const tick = (now: number) => {
       const q = Math.min(1, Math.max(0, (now - t0) / 4200));
       setP(1 - Math.pow(1 - q, 2));
       if (q < 1) raf = requestAnimationFrame(tick);
+      else hold = window.setTimeout(() => setCycle((c) => c + 1), 2600);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [active]);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(hold);
+    };
+  }, [active, cycle]);
   const v = Math.round(VIEWS_TO * p);
   const e = Math.floor(v / 1000) * 1000;
   const held = 43_800;
@@ -420,7 +427,7 @@ function DashScreen({ active, labels }: { active: boolean; labels: StoryLabels }
           <span className="h-2 w-2 rounded-full bg-white/15" />
           <span className="mx-auto rounded-full bg-[#192136] px-3 py-0.5 font-mono text-[9px] text-[#8f98b5]">shalclip.com/dashboard</span>
         </div>
-        <div className="space-y-3 bg-[#0a0f1e] px-4 pb-4 pt-3" style={{ height: DW * 0.5625 - 26 }}>
+        <div key={cycle} className="dash-cam space-y-3 bg-[#0a0f1e] px-4 pb-4 pt-3" style={{ height: DW * 0.5625 - 26 }}>
           <div className="flex items-center justify-between">
             <span className="text-[17px] font-semibold tracking-tight text-[#e8ecf6]">{labels.dash}</span>
             <span className="flex items-center gap-2 text-[11px] text-[#e8ecf6]">
@@ -459,7 +466,8 @@ function DashScreen({ active, labels }: { active: boolean; labels: StoryLabels }
             {[{ id: 7712042, camp: labels.pod, views: v, earned: e, hot: true }, ...rows].map((r) => (
               <div
                 key={r.id}
-                className={`grid grid-cols-[1fr_74px_78px_86px] items-center border-b border-[#243049] py-1.5 last:border-0 ${"hot" in r ? "-mx-2 rounded-[8px] bg-[#ff8a3d]/[.07] px-2" : ""}`}
+                className={`grid grid-cols-[1fr_74px_78px_86px] items-center border-b border-[#243049] py-1.5 last:border-0 ${"hot" in r ? "st-drop -mx-2 rounded-[8px] bg-[#ff8a3d]/[.07] px-2" : ""}`}
+                style={"hot" in r ? d("250ms") : undefined}
               >
                 <span className="min-w-0">
                   <span className="block truncate font-mono text-[10px] text-[#ff8a3d]">tiktok.com/@may.clips/video/{r.id}</span>
