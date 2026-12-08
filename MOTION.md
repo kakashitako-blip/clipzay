@@ -115,8 +115,8 @@ Feeling: **premium**. Calm confidence, expensive restraint. Never a scam ad.
 ## 5. Texture and finish
 - Flat, clean surfaces.
 - **Grain, decided 2026-11-30:** 4% fine noise on dark grounds only (looks A and C, end cards). It stops gradient banding.
-  - Never on white or Mist grounds, never on text plates.
-  - The website's dark sections don't have it yet.
+  - Never on white or Mist grounds, never on text plates (video/motion work).
+  - **Website, changed 2026-12-08 (owner):** one fixed film-grain layer over the whole site, like the reference site: 13% on dark, 7% on light (measured: pixel noise ≈ ±5 on dark grounds).
 - Glass only in look C (translucent tint + hairline ring). Everything else is opaque.
 - **Corners:**
   - pills 999 px

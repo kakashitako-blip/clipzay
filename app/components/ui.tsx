@@ -83,17 +83,36 @@ export function Budget({ c, t }: { c: Campaign; t: T }) {
   );
 }
 
+/** Shown when a campaign has no cover: the brand's initial on the site's night + orange glow, so no card is blank.
+ *  The glow sits in a different corner per campaign so a grid of them doesn't look copy-pasted. */
+export function CoverFallback({ id, brand = "" }: { id: number; brand?: string }) {
+  const spots = ["20% 30%", "80% 25%", "30% 80%", "75% 75%"];
+  const at = spots[Math.abs(id) % spots.length];
+  const initial = Array.from(brand.trim())[0]?.toUpperCase() ?? "S";
+  return (
+    <div
+      aria-hidden
+      className="flex h-full w-full items-center justify-center bg-night text-white"
+      style={{ background: `radial-gradient(60% 90% at ${at}, rgba(245,104,15,.55), transparent 70%), var(--night)` }}
+    >
+      <span className="flex h-14 w-14 items-center justify-center rounded-2xl [background:var(--grad)] text-2xl font-bold shadow-lg">{initial}</span>
+    </div>
+  );
+}
+
 export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
   const sample = c.id < 0; // launch-preview example (lib/campaign-sample.ts): labelled; its detail page is viewable but not joinable
   const cover = coverSrc(c.cover);
   const body = (
     <>
-      {cover && (
-        <div className="-mx-5 -mt-5 mb-1 aspect-[2/1] overflow-hidden rounded-t-[1.4rem] bg-panel-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+      <div className="-mx-5 -mt-5 mb-1 aspect-[2/1] overflow-hidden rounded-t-[1.4rem] bg-panel-2">
+        {cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
           <img src={cover} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-        </div>
-      )}
+        ) : (
+          <CoverFallback id={c.id} brand={c.brand_name} />
+        )}
+      </div>
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">

@@ -16,6 +16,16 @@ export default async function NewCampaign() {
           <input name="title" required maxLength={90} placeholder="e.g. Best moments from my PUBG stream" className="input" />
         </div>
         <div>
+          <label className="label">{t("cover")}</label>
+          <input
+            name="cover"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-panel-2 file:px-4 file:py-2 file:text-fg"
+          />
+          <p className="mt-1.5 text-xs text-muted">{t("cover_h")}</p>
+        </div>
+        <div>
           <label className="label">{t("description")}</label>
           <textarea name="description" required rows={4} className="input" />
         </div>
@@ -49,16 +59,6 @@ export default async function NewCampaign() {
             ))}
           </div>
           <p className="mt-1.5 text-xs text-muted">{t("source_links_h")}</p>
-        </div>
-        <div>
-          <label className="label">{t("cover")}</label>
-          <input
-            name="cover"
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            className="w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-panel-2 file:px-4 file:py-2 file:text-fg"
-          />
-          <p className="mt-1.5 text-xs text-muted">{t("cover_h")}</p>
         </div>
         <div>
           <label className="label">{t("caption_tags")}</label>
