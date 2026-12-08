@@ -63,13 +63,20 @@ export default async function Home() {
           </div>
           <div className="mt-12 border-t border-white/10" />
           <HeroKinds
-            heading={t("hero_kinds")}
+            copy={{
+              heading: t("hero_kinds"),
+              steps: [t("hk_s1"), t("hk_s2"), t("hk_s3"), t("hk_s4")],
+              views: t("hk_views"),
+              earn: t("hk_earn"),
+              rate: t("hk_rate"),
+              example: t("hk_example"),
+            }}
             items={[
-              { label: kinds[0], img: "/hero-cards/talk-podcast.webp", pos: "50% 85%" },
-              { label: kinds[1], img: "/hero-cards/movie-trailer.webp", pos: "50% 55%" },
-              { label: kinds[2], img: "/hero-cards/reality-show.webp", pos: "50% 45%" },
-              { label: kinds[3], img: "/hero-cards/mlbb-streamer.webp", pos: "50% 30%" },
-              { label: "Vlog", img: "/hero-cards/travel-vlogger.webp", pos: "50% 60%" },
+              { label: kinds[0], img: "/hero-cards/talk-podcast.webp", pos: "50% 75%", x: 62, len: "1:24:10", seg: [0.41, 0.53], cut: "48s", views: 52400, rate: 1000 },
+              { label: kinds[1], img: "/hero-cards/movie-trailer.webp", pos: "50% 50%", x: 50, len: "2:31", seg: [0.22, 0.4], cut: "27s", views: 86300, rate: 800 },
+              { label: kinds[2], img: "/hero-cards/reality-show.webp", pos: "50% 45%", x: 52, len: "58:20", seg: [0.6, 0.71], cut: "35s", views: 41800, rate: 1200 },
+              { label: kinds[3], img: "/hero-cards/mlbb-streamer.webp", pos: "50% 30%", x: 46, len: "3:12:45", seg: [0.33, 0.42], cut: "40s", views: 67500, rate: 1000 },
+              { label: "Vlog", img: "/hero-cards/travel-vlogger.webp", pos: "50% 60%", x: 55, len: "18:05", seg: [0.5, 0.64], cut: "30s", views: 29600, rate: 1500 },
             ]}
           />
         </div>

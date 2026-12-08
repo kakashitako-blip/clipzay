@@ -8,32 +8,164 @@ const reduced = () => typeof window !== "undefined" && matchMedia("(prefers-redu
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
 /* ---------------------------------------------------------------- hero: what you can clip */
-/** Left: the kinds of video, one selected. Right: three big tiles starting at the selected kind.
- *  Picking a kind brings its tile to the front with a short fade-up (MOTION.md §3). */
-export function HeroKinds({ heading, items }: { heading: string; items: { label: string; img: string; pos?: string }[] }) {
+export type HeroKind = {
+  label: string;
+  img: string;
+  /** object-position of the source frame */
+  pos?: string;
+  /** where the 9:16 reframe box sits across the source, 0–100 */
+  x: number;
+  /** source length label, e.g. "1:24:10" */
+  len: string;
+  /** the cut, as a share of the timeline */
+  seg: [number, number];
+  /** cut length label, e.g. "42s" */
+  cut: string;
+  views: number;
+  /** Ks per 1,000 views */
+  rate: number;
+};
+export type HeroKindsCopy = { heading: string; steps: [string, string, string, string]; views: string; earn: string; rate: string; example: string };
+
+const LOOP = 7600;
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const easeInOut = (v: number) => (v < 0.5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2);
+const easeOut = (v: number) => 1 - (1 - v) ** 3;
+
+/** Left: the kinds of video. Right: one wide panel that plays the whole job for the picked kind —
+ *  a long video, the best part cut and reframed to 9:16, posted, then views and kyat counting up.
+ *  Loops each kind for 7.6 s, then moves to the next. Runs only while on screen. Owner's call 2026-12-08. */
+export function HeroKinds({ copy, items }: { copy: HeroKindsCopy; items: HeroKind[] }) {
   const [on, setOn] = useState(0);
-  const shown = [0, 1, 2, 3].map((k) => items[(on + k) % items.length]);
+  const [t, setT] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  const tRef = useRef(0);
+
+  useEffect(() => {
+    tRef.current = 0;
+    setT(0);
+    if (reduced()) {
+      setT(5600);
+      return;
+    }
+    let raf = 0;
+    let visible = true;
+    let last = 0;
+    const tick = (now: number) => {
+      if (last) tRef.current += Math.min(64, now - last);
+      last = now;
+      if (tRef.current >= LOOP) {
+        setOn((o) => (o + 1) % items.length);
+        return;
+      }
+      setT(tRef.current);
+      raf = requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      cancelAnimationFrame(raf);
+      last = 0;
+      if (visible) raf = requestAnimationFrame(tick);
+    });
+    if (box.current) io.observe(box.current);
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+    };
+  }, [on, items.length]);
+
+  const it = items[on];
+  const [s0, s1] = it.seg;
+  const k = (a: number, b: number) => clamp01((t - a) / (b - a));
+  // 1 · playhead runs to the good part · 2 · the cut fills while the reframe box appears · 3 · clip lands · 4 · views count
+  const head = t < 1500 ? s0 * easeInOut(k(200, 1500)) : s0 + (s1 - s0) * easeInOut(k(1500, 2300));
+  const cutOn = t >= 1500;
+  const clipOn = t >= 2300;
+  const postOn = t >= 2700;
+  const grow = easeOut(k(2900, 5400));
+  const views = it.views * grow;
+  const earn = (views / 1000) * it.rate;
+  const step = t < 1500 ? 0 : t < 2300 ? 1 : t < 2900 ? 2 : 3;
+
   return (
-    <div className="grid gap-6 pt-8 lg:grid-cols-[180px_1fr] lg:gap-8">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 pt-8 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-8">
       <div>
-        <div className="flex items-center gap-2.5 text-[15px] font-semibold text-white"><span className="h-2.5 w-2.5 bg-white/40" />{heading}</div>
+        <div className="flex items-center gap-2.5 text-[15px] font-semibold text-white"><span className="h-2.5 w-2.5 bg-white/40" />{copy.heading}</div>
         <div className="-mx-5 mt-4 flex gap-1.5 overflow-x-auto px-5 pb-1 lg:mx-0 lg:mt-6 lg:flex-col lg:items-start lg:overflow-visible lg:px-0">
-          {items.map((it, i) => (
-            <button key={it.label} type="button" onClick={() => setOn(i)} aria-pressed={on === i}
-              className={`shrink-0 px-3 py-1.5 text-[15px] transition-colors duration-150 ${on === i ? "bg-white font-semibold text-[#0d1630]" : "bg-white/[0.07] text-white/70 hover:bg-white/[0.12] hover:text-white"}`}>{it.label}</button>
+          {items.map((x, i) => (
+            <button key={x.label} type="button" onClick={() => setOn(i)} aria-pressed={on === i}
+              className={`relative shrink-0 overflow-hidden px-3 py-1.5 text-[15px] transition-colors duration-150 ${on === i ? "bg-white font-semibold text-[#0d1630]" : "bg-white/[0.07] text-white/70 hover:bg-white/[0.12] hover:text-white"}`}>
+              {x.label}
+              {on === i && <span aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[#0d1630]/25" style={{ transform: `scaleX(${t / LOOP})` }} />}
+            </button>
           ))}
         </div>
       </div>
-      {/* Flat full-bleed tiles (owner, 2026-12-08: square corners, bigger, subject in focus) */}
-      <div className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-2 overflow-x-auto px-5 pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
-        {shown.map((it, k) => (
-          <figure key={`${on}-${k}`} className="tile-in w-[64%] shrink-0 snap-start sm:w-[38%] lg:w-auto" style={{ animationDelay: `${k * 60}ms` }}>
-            <div className="aspect-[4/5] overflow-hidden bg-white/5">
-              <img src={it.img} alt="" loading={k ? "lazy" : "eager"} decoding="async" className="h-full w-full object-cover" style={{ objectPosition: it.pos ?? "50% 40%" }} />
+
+      <div ref={box} className="flex flex-col gap-4 border border-white/10 bg-white/[0.03] p-4 sm:p-5 lg:h-[380px] lg:flex-row lg:gap-5">
+        {/* source: the long video + its timeline */}
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div className="flex items-baseline justify-between gap-3 text-[13px]">
+            <span key={`${on}-${step}`} className="tile-in font-semibold text-white">
+              <span className="mr-2 font-mono text-white/45">0{step + 1}</span>
+              {copy.steps[step]}
+            </span>
+            <span className="font-mono text-white/45">{it.len}</span>
+          </div>
+          <div className="relative aspect-video overflow-hidden bg-white/5 lg:aspect-auto lg:flex-1">
+            <img key={it.img} src={it.img} alt="" decoding="async" className="tile-in absolute inset-0 h-full w-full object-cover brightness-[.8]" style={{ objectPosition: it.pos ?? "50% 40%" }} />
+            {/* 9:16 reframe box: everything outside it dims */}
+            <div aria-hidden
+              className="absolute top-[6%] bottom-[6%] aspect-[9/16] -translate-x-1/2 border-2 border-white transition-opacity duration-300 ease-[cubic-bezier(.16,1,.3,1)]"
+              style={{ left: `${it.x}%`, opacity: cutOn ? 1 : 0, boxShadow: "0 0 0 100vmax rgba(5,8,15,.55)" }} />
+          </div>
+          {/* timeline */}
+          <div className="relative h-9 select-none" aria-hidden>
+            <div className="absolute inset-x-0 top-3 h-2 bg-white/10" />
+            <div className="absolute left-0 top-3 h-2 bg-white/25" style={{ width: `${head * 100}%` }} />
+            {cutOn && <div className="absolute top-3 h-2 bg-[#FFA463]" style={{ left: `${s0 * 100}%`, width: `${Math.max(0, head - s0) * 100}%` }} />}
+            <div className="absolute top-0.5 h-[30px] w-[2px] -translate-x-1/2 bg-white" style={{ left: `${head * 100}%` }} />
+            {cutOn && (
+              <span className="tile-in absolute -top-5 -translate-x-1/2 font-mono text-[12px] text-[#FFA463]" style={{ left: `${((s0 + s1) / 2) * 100}%` }}>{it.cut}</span>
+            )}
+            <span className="absolute bottom-0 left-0 font-mono text-[11px] text-white/40">0:00</span>
+            <span className="absolute bottom-0 right-0 font-mono text-[11px] text-white/40">{it.len}</span>
+          </div>
+        </div>
+
+        <div className="flex gap-4 lg:contents">
+          {/* the vertical clip */}
+          <div className="relative aspect-[9/16] w-[42%] shrink-0 overflow-hidden border border-white/10 bg-white/[0.04] sm:w-[34%] lg:h-full lg:w-auto">
+            {!clipOn && <span aria-hidden className="absolute inset-0 grid place-items-center font-mono text-[12px] text-white/25">9:16</span>}
+            {clipOn && (
+              <div key={`${on}-clip`} className="tile-in absolute inset-0">
+                <img src={it.img} alt="" decoding="async" className="h-full w-full object-cover" style={{ objectPosition: `${it.x}% 50%` }} />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-10">
+                  <div className={`flex items-center gap-1.5 text-[12px] font-semibold text-white transition-opacity duration-300 ${postOn ? "opacity-100" : "opacity-0"}`}>
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#25F4EE]" />TikTok · {it.cut}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* the money */}
+          <div className="flex min-w-0 flex-1 flex-col justify-end gap-4 lg:w-[230px] lg:flex-none">
+            <div>
+              <div className="text-[13px] text-white/55">{copy.views}</div>
+              <div className="font-mono text-3xl font-semibold leading-none tracking-tight text-white tabular-nums sm:text-4xl lg:text-[44px]">{fmt(views)}</div>
             </div>
-            <figcaption className="mt-2.5 text-base font-semibold text-white sm:text-lg">{it.label}</figcaption>
-          </figure>
-        ))}
+            <div>
+              <div className="text-[13px] text-white/55">{copy.earn}</div>
+              <div className="font-mono text-2xl font-semibold leading-none text-[#FFA463] tabular-nums sm:text-[28px]">{fmt(earn)} Ks</div>
+              <div className="mt-3 h-1.5 bg-white/10">
+                <div className="h-full [background:linear-gradient(90deg_in_oklch,#FFA21F,#EF4A0D)]" style={{ width: `${grow * 100}%` }} />
+              </div>
+              <div className="mt-2 font-mono text-[12px] text-white/45">{copy.rate.replace("{r}", fmt(it.rate))}</div>
+            </div>
+            <div className="text-[12px] text-white/40">{copy.example}</div>
+          </div>
+        </div>
       </div>
     </div>
   );
