@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
+import { Scene, type SceneId, BOX_Y, BOX_H, BOX_W, SCENE_W, SCENE_H } from "./hero-scenes";
 
 const reduced = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -10,10 +11,8 @@ const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 /* ---------------------------------------------------------------- hero: what you can clip */
 export type HeroKind = {
   label: string;
-  img: string;
-  /** object-position of the source frame */
-  pos?: string;
-  /** where the 9:16 reframe box sits across the source, 0–100 */
+  scene: SceneId;
+  /** centre of the 9:16 reframe box across the scene, in scene units (0–1600) */
   x: number;
   /** source length label, e.g. "1:24:10" */
   len: string;
@@ -40,6 +39,9 @@ export function HeroKinds({ copy, items }: { copy: HeroKindsCopy; items: HeroKin
   const [t, setT] = useState(0);
   const box = useRef<HTMLDivElement>(null);
   const tRef = useRef(0);
+  // scenes are trig-heavy: draw them on the client only, so server/client float noise can't break hydration
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   useEffect(() => {
     tRef.current = 0;
@@ -113,11 +115,14 @@ export function HeroKinds({ copy, items }: { copy: HeroKindsCopy; items: HeroKin
             <span className="font-mono text-white/45">{it.len}</span>
           </div>
           <div className="relative aspect-video overflow-hidden bg-white/5 lg:aspect-auto lg:flex-1">
-            <img key={it.img} src={it.img} alt="" decoding="async" className="tile-in absolute inset-0 h-full w-full object-cover brightness-[.8]" style={{ objectPosition: it.pos ?? "50% 40%" }} />
-            {/* 9:16 reframe box: everything outside it dims */}
-            <div aria-hidden
-              className="absolute top-[6%] bottom-[6%] aspect-[9/16] -translate-x-1/2 border-2 border-white transition-opacity duration-300 ease-[cubic-bezier(.16,1,.3,1)]"
-              style={{ left: `${it.x}%`, opacity: cutOn ? 1 : 0, boxShadow: "0 0 0 100vmax rgba(5,8,15,.55)" }} />
+            {ready && <Scene key={it.scene} id={it.scene} s={t / 1000} idPrefix="hk-src" className="tile-in absolute inset-0 h-full w-full">
+              {/* 9:16 reframe box: everything outside it dims */}
+              <g style={{ opacity: cutOn ? 1 : 0, transition: "opacity 300ms cubic-bezier(.16,1,.3,1)" }}>
+                <path fillRule="evenodd" fill="#05080F" fillOpacity=".6"
+                  d={`M-400 -400H${SCENE_W + 400}V${SCENE_H + 400}H-400Z M${it.x - BOX_W / 2} ${BOX_Y}h${BOX_W}v${BOX_H}h${-BOX_W}Z`} />
+                <rect x={it.x - BOX_W / 2} y={BOX_Y} width={BOX_W} height={BOX_H} fill="none" stroke="#fff" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+              </g>
+            </Scene>}
           </div>
           {/* timeline */}
           <div className="relative h-9 select-none" aria-hidden>
@@ -139,7 +144,7 @@ export function HeroKinds({ copy, items }: { copy: HeroKindsCopy; items: HeroKin
             {!clipOn && <span aria-hidden className="absolute inset-0 grid place-items-center font-mono text-[12px] text-white/25">9:16</span>}
             {clipOn && (
               <div key={`${on}-clip`} className="tile-in absolute inset-0">
-                <img src={it.img} alt="" decoding="async" className="h-full w-full object-cover" style={{ objectPosition: `${it.x}% 50%` }} />
+                <Scene id={it.scene} s={t / 1000} idPrefix="hk-clip" view={`${it.x - BOX_W / 2} ${BOX_Y} ${BOX_W} ${BOX_H}`} className="h-full w-full" />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-10">
                   <div className={`flex items-center gap-1.5 text-[12px] font-semibold text-white transition-opacity duration-300 ${postOn ? "opacity-100" : "opacity-0"}`}>
                     <span className="h-1.5 w-1.5 rounded-full bg-[#25F4EE]" />TikTok · {it.cut}
