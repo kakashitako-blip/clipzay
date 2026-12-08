@@ -18,6 +18,7 @@ export default async function Privacy() {
         <h2>What we collect</h2>
         <ul>
           <li>Account details you give us: username, display name, password (stored only as a salted hash), optional phone number.</li>
+          <li>If you choose &quot;Continue with Google&quot;: your Google account ID, verified email address and name. We use them only to sign you in; the email is never shown to other users.</li>
           <li>Payout details you give us: payment method (KBZPay, WavePay, AYA Pay, CB Pay or bank), account number and account name.</li>
           <li>Campaign and clip data: clip links you submit, their view, like, comment and share counts over time, and review decisions.</li>
           <li>Payment proof you upload (deposit slips, analytics screenshots).</li>
@@ -98,6 +99,7 @@ export default async function Privacy() {
       <h2>စုဆောင်းသော အချက်အလက်များ</h2>
       <ul>
         <li>သင်ပေးသော အကောင့်အချက်အလက် — username၊ display name၊ password (salted hash အဖြစ်သာ သိမ်းသည်)၊ ဖုန်းနံပါတ် (ထည့်လိုမှ)။</li>
+        <li>&quot;Google နဲ့ ဆက်သွားမယ်&quot; ကို ရွေးလျှင် — Google account ID၊ အတည်ပြုထားသော email နှင့် နာမည်။ Login ဝင်ရန်အတွက်သာ သုံးပြီး email ကို အခြားသူများအား မပြပါ။</li>
         <li>
           သင်ပေးသော ငွေလက်ခံမည့် အချက်အလက် — ငွေပေးချေမှုနည်းလမ်း (KBZPay၊ WavePay၊ AYA Pay၊ CB Pay သို့မဟုတ် ဘဏ်)၊ အကောင့်နံပါတ်နှင့်
           အကောင့်အမည်။

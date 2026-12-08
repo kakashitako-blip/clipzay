@@ -57,7 +57,8 @@ export async function requireUser(...roles: Role[]): Promise<User> {
   return u;
 }
 
-async function startSession(userId: number) {
+/** Starts a session for an already-verified user (e.g. after Google sign-in). */
+export async function startSession(userId: number) {
   const store = await cookies();
   // a token already in this browser (another account, or a planted one) is ended, never reused
   const prev = store.get(COOKIE)?.value;

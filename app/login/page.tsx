@@ -4,7 +4,8 @@ import { currentUser } from "@/lib/session";
 import Link from "next/link";
 import { errText, getT } from "@/lib/i18n";
 import { HOLD_DAYS } from "@/lib/config";
-import { PasswordInput, SignedInRedirect } from "../components/client";
+import { GoogleButton, OrDivider, PasswordInput, SignedInRedirect } from "../components/client";
+import { googleConfigured } from "@/lib/google-auth";
 import { AuthShell, Field, fieldInput, StagePanel } from "../components/auth";
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ tt?: string; e?: string; u?: string }> }) {
@@ -13,7 +14,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   if ((await currentUser()) && !(await headers()).get("next-action")) redirect("/dashboard");
   const { tt, e, u } = await searchParams;
   const { t, lang } = await getT();
-  const err = e && ["wrong_login", "too_many"].includes(e) ? errText(e, lang) : null;
+  const err = e && ["wrong_login", "too_many", "google_failed"].includes(e) ? errText(e, lang) : null;
   return (
     <AuthShell
       panel={
@@ -37,7 +38,13 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           // TikTok opened its callback in this browser (not the one they started in): one sign-in here finishes it
           <p className="mt-5 rounded-2xl border border-lime/30 bg-lime/[0.06] px-4 py-3 text-sm leading-relaxed text-fg">{t("li_tt_finish")}</p>
         )}
-        <form method="post" action="/api/auth/login" className="mt-7 space-y-5">
+        {googleConfigured() && (
+          <div className="mt-7 space-y-5">
+            <GoogleButton label={t("g_continue")} />
+            <OrDivider label={t("g_or")} />
+          </div>
+        )}
+        <form method="post" action="/api/auth/login" className={googleConfigured() ? "mt-5 space-y-5" : "mt-7 space-y-5"}>
           <Field id="username" label={t("username")} icon="at">
             <input id="username" name="username" required defaultValue={u ?? ""} autoComplete="username" autoCapitalize="none" spellCheck={false} className={fieldInput} />
           </Field>

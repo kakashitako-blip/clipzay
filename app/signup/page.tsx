@@ -4,7 +4,8 @@ import { currentUser } from "@/lib/session";
 import Link from "next/link";
 import { errText, getT } from "@/lib/i18n";
 import { HOLD_DAYS } from "@/lib/config";
-import { PasswordInput, SignedInRedirect } from "../components/client";
+import { GoogleButton, OrDivider, PasswordInput, SignedInRedirect } from "../components/client";
+import { googleConfigured } from "@/lib/google-auth";
 import { AuthShell, Field, fieldInput, Icon, StagePanel } from "../components/auth";
 
 export default async function Signup({ searchParams }: { searchParams: Promise<{ role?: string; e?: string; u?: string }> }) {
@@ -80,6 +81,13 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
             ))}
           </div>
         </fieldset>
+
+        {googleConfigured() && (
+          <>
+            <GoogleButton label={t("g_continue")} />
+            <OrDivider label={t("g_or")} />
+          </>
+        )}
 
         <Field id="display_name" label={t("display_name")} icon="user">
           <input id="display_name" name="display_name" required maxLength={40} autoComplete="name" className={fieldInput} />

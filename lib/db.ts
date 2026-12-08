@@ -343,6 +343,9 @@ function open(): DatabaseSync {
     if (!cols.some((c) => c.name === col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
   };
   addCol("users", "banned", "INTEGER NOT NULL DEFAULT 0");
+  addCol("users", "google_sub", "TEXT"); // "Continue with Google": Google's stable account id
+  addCol("users", "email", "TEXT"); // verified email from Google (not shown publicly)
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google ON users(google_sub) WHERE google_sub IS NOT NULL");
   addCol("clips", "likes", "INTEGER");
   addCol("clips", "comments", "INTEGER");
   addCol("clips", "shares", "INTEGER");
@@ -629,6 +632,27 @@ export function updateProfile(userId: number, displayName: string, phone: string
 }
 export function setPasswordHash(userId: number, hash: string) {
   run("UPDATE users SET password_hash = ? WHERE id = ?", hash, userId);
+}
+export function userIdByGoogle(sub: string): number | undefined {
+  return one<{ id: number }>("SELECT id FROM users WHERE google_sub = ?", sub)?.id;
+}
+/** New account from a Google sign-in. Username comes from the email, made unique; no password (it can't be used to log in). */
+export function createGoogleUser(input: { sub: string; email: string; name: string; role: "clipper" | "brand" }): number {
+  return tx(() => {
+    const existing = userIdByGoogle(input.sub);
+    if (existing) return existing;
+    let base = input.email.split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 14);
+    if (base.length < 3) base = `user${base}`;
+    let username = base;
+    for (let i = 0; getAuthByUsername(username) && i < 50; i++) username = `${base}${randomBytes(2).readUInt16BE() % 10000}`.slice(0, 20);
+    if (getAuthByUsername(username)) fail("username_taken");
+    const display = (input.name || base).slice(0, 40);
+    const r = run(
+      "INSERT INTO users (username, display_name, password_hash, role, google_sub, email) VALUES (?,?,?,?,?,?)",
+      username, display.length >= 2 ? display : username, "!google", input.role, input.sub, input.email,
+    );
+    return Number(r.lastInsertRowid);
+  });
 }
 export function setRole(userId: number, role: Role) {
   run("UPDATE users SET role = ? WHERE id = ?", role, userId);
