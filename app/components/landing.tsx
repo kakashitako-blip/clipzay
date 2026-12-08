@@ -16,21 +16,43 @@ export type HeroKind = { label: string; clips: HeroClip[] };
 export function HeroKinds({ heading, items }: { heading: string; items: HeroKind[] }) {
   const [on, setOn] = useState(0);
   const clips = items[on].clips;
+  // one white chip that glides to the picked tab (MOTION.md carousel move: 500 ms ease-move, here 320 ms for a small hop)
+  const list = useRef<HTMLDivElement>(null);
+  const btns = useRef<(HTMLButtonElement | null)[]>([]);
+  const [pill, setPill] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  useEffect(() => {
+    const place = () => {
+      const b = btns.current[on];
+      if (b) setPill({ x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight });
+    };
+    place();
+    addEventListener("resize", place);
+    return () => removeEventListener("resize", place);
+  }, [on]);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 pt-8 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-8">
       <div>
         <div className="flex items-center gap-2.5 text-[15px] font-semibold text-white"><span className="h-2.5 w-2.5 bg-white/40" />{heading}</div>
-        <div className="-mx-5 mt-4 flex gap-1.5 overflow-x-auto px-5 pb-1 lg:mx-0 lg:mt-6 lg:flex-col lg:items-start lg:overflow-visible lg:px-0">
+        <div ref={list} role="tablist" className="relative -mx-5 mt-4 flex gap-1.5 overflow-x-auto px-5 pb-1 lg:mx-0 lg:mt-6 lg:flex-col lg:items-start lg:overflow-visible lg:px-0">
+          {pill && (
+            <span aria-hidden className="absolute left-0 top-0 bg-white transition-[transform,width,height] duration-300 ease-[cubic-bezier(.2,.8,.2,1)]"
+              style={{ transform: `translate(${pill.x}px, ${pill.y}px)`, width: pill.w, height: pill.h }} />
+          )}
           {items.map((x, i) => (
-            <button key={x.label} type="button" onClick={() => setOn(i)} aria-pressed={on === i}
-              className={`shrink-0 px-3 py-1.5 text-[15px] transition-colors duration-150 ${on === i ? "bg-white font-semibold text-[#0d1630]" : "bg-white/[0.07] text-white/70 hover:bg-white/[0.12] hover:text-white"}`}>{x.label}</button>
+            <button key={x.label} ref={(el) => { btns.current[i] = el; }} type="button" role="tab" aria-selected={on === i} onClick={() => setOn(i)}
+              className={`press relative shrink-0 px-3 py-1.5 text-[15px] transition-[color,background-color,translate] duration-200 focus-visible:outline-white/60 ${
+                on === i ? `${pill ? "" : "bg-white "}font-semibold text-[#0d1630]` : "bg-white/[0.07] text-white/70 hover:bg-white/[0.14] hover:text-white lg:hover:translate-x-1"
+              }`}>{x.label}</button>
           ))}
         </div>
       </div>
-      <div className="-mx-5 flex snap-x snap-mandatory overflow-x-auto sm:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible">
+      {/* hover: the clip under the cursor pops forward, the others step back */}
+      <div className="group/strip -mx-5 flex snap-x snap-mandatory overflow-x-auto sm:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible">
         {clips.map((c, i) => (
-          <div key={`${on}-${i}`} className="tile-in relative aspect-[4/5] w-[46%] shrink-0 snap-start overflow-hidden bg-white/5 sm:w-[30%] lg:w-auto" style={{ animationDelay: `${i * 60}ms` }}>
-            <video src={c.video} poster={c.poster} autoPlay muted loop playsInline preload="auto" className="h-full w-full object-cover" />
+          <div key={`${on}-${i}`} className="clip-pop relative aspect-[4/5] w-[46%] shrink-0 snap-start sm:w-[30%] lg:w-auto">
+            <div className="clip-in h-full w-full overflow-hidden bg-white/5" style={{ animationDelay: `${i * 70}ms` }}>
+              <video src={c.video} poster={c.poster} autoPlay muted loop playsInline preload="auto" className="h-full w-full object-cover" />
+            </div>
           </div>
         ))}
       </div>
@@ -186,7 +208,7 @@ function ProcessMedia({ s, labels }: { s: Screen; labels: StoryLabels }) {
 
   const live = run > 0;
   return (
-    <div ref={box} className="@container relative aspect-video overflow-hidden bg-[#0a0f1e] text-left text-white" aria-hidden>
+    <div ref={box} className="pm @container relative aspect-video overflow-hidden bg-[#0a0f1e] text-left text-white" aria-hidden>
       {s === "views" ? (
         <DashScreen active={on} labels={labels} />
       ) : (
@@ -218,7 +240,7 @@ function ProcessMedia({ s, labels }: { s: Screen; labels: StoryLabels }) {
 }
 
 /* overlays: real px sizes so the text stays readable; a bit smaller on narrow (phone) tiles */
-const glass = "rounded-[14px] border border-white/15 bg-[#111829]/60 backdrop-blur-xl shadow-[0_18px_50px_-18px_rgba(0,0,0,0.7)]";
+const glass = "pop rounded-[14px] border border-white/15 bg-[#111829]/60 backdrop-blur-xl shadow-[0_18px_50px_-18px_rgba(0,0,0,0.7)]";
 const corner = "absolute bottom-3 right-3 origin-bottom-right scale-[.72] @md:bottom-5 @md:right-5 @md:scale-100";
 const cornerL = "absolute bottom-3 left-3 origin-bottom-left scale-[.72] @md:bottom-5 @md:left-5 @md:scale-100";
 const cornerTL = "absolute left-3 top-3 origin-top-left scale-[.72] @md:left-5 @md:top-5 @md:scale-100";

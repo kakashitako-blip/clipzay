@@ -3,6 +3,7 @@ import { expireCampaigns, listActiveCampaigns } from "@/lib/db";
 import { getT } from "@/lib/i18n";
 import { Words } from "./components/ui";
 import { HeroKinds, ScrollWords, ProcessList } from "./components/landing";
+import { CoverHero } from "./components/client";
 
 export const dynamic = "force-dynamic";
 
@@ -16,9 +17,9 @@ export default async function Home() {
   const [l1a, l1b = ""] = t("hero_l1").split("{x}");
 
   return (
-    <div className="space-y-24 pb-8">
+    <div className="cover-scope space-y-24 pb-8">
       {/* ---------- 1 · HERO: income (full bleed under the transparent header) ---------- */}
-      <section className="grain relative left-1/2 -mt-8 !mb-0 w-screen -translate-x-1/2 overflow-hidden bg-night text-white">
+      <CoverHero className="grain z-0 -mt-8 !mb-0 ml-[calc(50%-50vw)] w-screen overflow-hidden bg-night text-white">
         <div
           className="absolute inset-0"
           style={{
@@ -27,7 +28,7 @@ export default async function Home() {
           }}
         />
         {/* Editorial layout (2026-12-08, owner's reference): left headline + live count, a hairline, then kinds + three big tiles */}
-        <div className="relative mx-auto max-w-[1600px] px-5 pb-16 pt-28 sm:px-8 sm:pt-36 lg:px-12">
+        <div className="hero-cover relative mx-auto max-w-[1600px] px-5 pb-16 pt-28 sm:px-8 sm:pt-36 lg:px-12">
           <div className="flex items-end justify-between gap-6">
             <h1 className="rise text-[2.6rem] font-bold leading-[1.05] tracking-[-0.02em] [--d:80ms] sm:text-6xl lg:text-7xl">
               <span className="sr-only">{t("hero_l1").replace("{x}", word)} </span>
@@ -73,10 +74,10 @@ export default async function Home() {
             ]}
           />
         </div>
-      </section>
+      </CoverHero>
 
       {/* ---------- 2 · THE PROCESS: a giant title, then six rows, each with a clip that plays itself (Monolog-style list) ---------- */}
-      <section id="how" className="grain relative left-1/2 !mt-0 w-screen -translate-x-1/2 overflow-hidden bg-night pb-20 pt-16 text-white sm:pb-28 sm:pt-24">
+      <section id="how" className="sheet grain relative z-10 left-1/2 !mt-0 w-screen -translate-x-1/2 overflow-hidden border-t border-white/10 bg-night pb-20 pt-16 text-white shadow-[0_-40px_80px_-30px_rgba(0,0,0,.85)] sm:pb-28 sm:pt-24">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <h2 className="text-balance text-[2.6rem] font-bold leading-[1.15] tracking-[-0.03em] sm:text-7xl lg:text-[6.5rem] lg:leading-[1.08]">
             <ScrollWords text={t("flow_title")} />

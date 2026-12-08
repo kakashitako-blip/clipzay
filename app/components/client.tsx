@@ -207,7 +207,7 @@ export function NavLinks({ items, sheet = false }: { items: [string, string][]; 
             className={
               sheet
                 ? `flex items-center justify-between border-b border-line py-4 text-[17px] font-medium ${active ? "text-lime" : "text-fg"}`
-                : `whitespace-nowrap py-2 font-medium transition-colors duration-150 ${
+                : `nav-u whitespace-nowrap py-2 font-medium transition-colors duration-150 ${
                     active ? "text-[var(--hdr-fg)]" : "text-[var(--hdr-muted)] hover:text-[var(--hdr-fg)]"
                   }`
             }
@@ -343,6 +343,32 @@ export function SwapFade({ k, children }: { k: string; children: React.ReactNode
 
 // Header that floats transparent over the homepage hero and turns into a white bar elsewhere.
 // Children use the --hdr-* colour variables so they adapt automatically.
+/** The home hero stays pinned while the next section slides up over it like a sheet (owner, 2026-12-08:
+ *  "add a transition between these two sections"). Pinned at top = min(0, screen − hero height), so a hero taller
+ *  than the screen still scrolls to its bottom before it pins. */
+export function CoverHero({ className = "", children }: { className?: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+  const [top, setTop] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => setTop(Math.min(0, innerHeight - el.offsetHeight));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    addEventListener("resize", fit);
+    return () => {
+      ro.disconnect();
+      removeEventListener("resize", fit);
+    };
+  }, []);
+  return (
+    <section ref={ref} className={`sticky ${className}`} style={{ top }}>
+      {children}
+    </section>
+  );
+}
+
 export function HeaderFrame({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const overHero = path === "/";
