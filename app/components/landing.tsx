@@ -180,15 +180,13 @@ type StoryLabels = {
   now: string;
 };
 
-// what each row shows: a live UI screen, or a muted AI clip from the ad (public/story/<name>.mp4)
-const SCREENS = ["ui-pick", "clip", "post", "ui-link", "views", "paid"] as const;
+// what each row shows: a muted 16:9 AI clip (public/story/<name>.mp4), with the key numbers drawn on top in code
+const SCREENS = ["pick", "clip", "post", "link", "views", "paid"] as const;
 type Screen = (typeof SCREENS)[number];
 const VIEWS_TO = 40000; // example numbers, labelled as an example on screen
-const UI_LOOP_MS = 4200;
-const FOCUS: Partial<Record<Screen, string>> = { clip: "center 58%", post: "center 52%", views: "center 50%", paid: "center 34%" };
 
-/** The process as a plain list, step label + title + text on the left, a 16:10 clip on the right (below on phones).
- *  Nothing to swipe: each clip starts on its own when its row is on screen and loops; the app screens replay. */
+/** The process as a plain list, step label + title + text on the left, a 16:9 clip on the right (below on phones).
+ *  Nothing to swipe: each clip starts on its own when its row is on screen and loops; its overlay replays with it. */
 export function ProcessList({ labels }: { labels: StoryLabels }) {
   return (
     <ol className="mx-auto mt-12 max-w-6xl border-b border-white/10 sm:mt-16">
@@ -217,8 +215,7 @@ function ProcessMedia({ s, labels }: { s: Screen; labels: StoryLabels }) {
   const vid = useRef<HTMLVideoElement>(null);
   const [on, setOn] = useState(false);
   const [near, setNear] = useState(false);
-  const [run, setRun] = useState(0); // bumps on each loop, to replay the screen or the overlay
-  const ui = s === "ui-pick" || s === "ui-link";
+  const [run, setRun] = useState(0); // 1 once the clip has started: the overlay comes in once and stays
 
   useEffect(() => {
     const el = box.current;
@@ -234,193 +231,95 @@ function ProcessMedia({ s, labels }: { s: Screen; labels: StoryLabels }) {
     return () => io.disconnect();
   }, []);
 
-  // clips play while on screen; app screens replay on a loop
   useEffect(() => {
-    if (reduced()) return;
     const v = vid.current;
-    if (v) {
-      if (on) v.play().catch(() => {});
-      else v.pause();
+    if (!v) return;
+    if (reduced()) {
+      setRun(1);
       return;
     }
-    if (!on) return;
-    setRun((r) => r + 1);
-    const id = setInterval(() => setRun((r) => r + 1), UI_LOOP_MS);
-    return () => clearInterval(id);
+    if (on) v.play().catch(() => {});
+    else v.pause();
   }, [on, near]);
 
+  const live = run > 0;
   return (
-    <div ref={box} className="relative aspect-[16/10] overflow-hidden bg-[#0a0f1e]" aria-hidden>
-      {ui ? (
-        <>
-          <span className="absolute inset-0 [background-image:radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:18px_18px]" />
-          <span className="absolute inset-x-0 bottom-0 h-2/3 bg-[radial-gradient(60%_80%_at_50%_100%,rgba(245,104,15,0.28),transparent_70%)]" />
-          <span className="absolute left-1/2 top-[9%] aspect-[9/18.5] w-[40%] -translate-x-1/2 rounded-[14%/7%] bg-black p-[2.4%] shadow-[0_30px_70px_-20px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.12)]">
-            <span className="@container relative block h-full overflow-hidden rounded-[12%/6%] bg-[#0a0f1e] text-left text-white">
-              <span key={run} className={on ? "" : "st-still"}>
-                {s === "ui-pick" ? <PickScreen labels={labels} /> : <LinkScreen labels={labels} />}
-              </span>
-              <span className="absolute left-1/2 top-[2.6cqw] z-10 h-[7cqw] w-[25cqw] -translate-x-1/2 rounded-full bg-black" />
-            </span>
-          </span>
-        </>
-      ) : (
-        <>
-          <video
-            ref={vid}
-            className="absolute inset-0 h-full w-full object-cover"
-            style={{ objectPosition: FOCUS[s] }}
-            src={near ? `/story/${s}.mp4` : undefined}
-            poster={`/story/${s}.webp`}
-            muted
-            playsInline
-            preload={near ? "auto" : "none"}
-            onEnded={(e) => {
-              e.currentTarget.currentTime = 0;
-              e.currentTarget.play().catch(() => {});
-              setRun((r) => r + 1);
-            }}
-            onPlay={() => setRun((r) => (r === 0 ? 1 : r))}
-          />
-          {s === "views" && (
-            <span className="@container absolute inset-y-0 right-[2%] aspect-[3/4] h-full text-white">
-              <ViewsCard key={run} active={on && run > 0} labels={labels} />
-            </span>
-          )}
-          {s === "paid" && run > 0 && (
-            <span className="@container absolute inset-y-0 left-[3%] aspect-[3/4] h-full text-white">
-              <span key={run}>
-                <PaidNotice labels={labels} />
-              </span>
-            </span>
-          )}
-        </>
+    <div ref={box} className="@container relative aspect-video overflow-hidden bg-[#0a0f1e] text-left text-white" aria-hidden>
+      <video
+        ref={vid}
+        className="absolute inset-0 h-full w-full object-cover"
+        src={near ? `/story/${s}.mp4` : undefined}
+        poster={`/story/${s}.webp`}
+        muted
+        playsInline
+        preload={near ? "auto" : "none"}
+        onEnded={(e) => {
+          e.currentTarget.currentTime = 0;
+          e.currentTarget.play().catch(() => {});
+        }}
+        onPlay={() => setRun((r) => (r === 0 ? 1 : r))}
+      />
+      {live && (
+        <span className="absolute inset-0">
+          {s === "pick" && <PickCard labels={labels} />}
+          {s === "link" && <LinkCard labels={labels} />}
+          {s === "views" && <ViewsCard active={on} labels={labels} />}
+          {s === "paid" && <PaidNotice labels={labels} />}
+        </span>
       )}
     </div>
   );
 }
 
-function AppBar() {
-  return (
-    <div className="flex items-center gap-[2cqw] text-[4.6cqw] font-semibold tracking-tight">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/shalclip-mark.svg" alt="" className="h-[6.4cqw] w-[6.4cqw]" />
-      <span>
-        <span className="text-[#ff8a3d]">Shal</span>Clip
-      </span>
-    </div>
-  );
-}
+/* overlays: real px sizes so the text stays readable; a bit smaller on narrow (phone) tiles */
+const glass = "rounded-[14px] border border-white/15 bg-[#111829]/60 backdrop-blur-xl shadow-[0_18px_50px_-18px_rgba(0,0,0,0.7)]";
+const corner = "absolute bottom-3 right-3 origin-bottom-right scale-[.72] @md:bottom-5 @md:right-5 @md:scale-100";
+const cornerL = "absolute bottom-3 left-3 origin-bottom-left scale-[.72] @md:bottom-5 @md:left-5 @md:scale-100";
+const d = (v: string) => ({ "--d": v }) as React.CSSProperties;
 
-function TabBar({ on }: { on: number }) {
-  const icons = ["film", "trophy", "banknote", "user"] as const;
+function PickCard({ labels }: { labels: StoryLabels }) {
   return (
-    <div className="absolute inset-x-0 bottom-0 flex justify-around border-t border-[#243049] bg-[#0a0f1e]/95 px-[6cqw] pb-[6cqw] pt-[3.2cqw]">
-      {icons.map((n, i) => (
-        <Icon key={n} name={n} className={`h-[6cqw] w-[6cqw] ${i === on ? "text-[#ff8a3d]" : "text-white/35"}`} />
-      ))}
-    </div>
-  );
-}
-
-function Tap({ d, className }: { d: string; className: string }) {
-  return (
-    <span
-      className={`st-tap absolute h-[15cqw] w-[15cqw] rounded-full border-[0.9cqw] border-white/85 ${className}`}
-      style={{ "--d": d } as React.CSSProperties}
-    />
-  );
-}
-
-function PickScreen({ labels }: { labels: StoryLabels }) {
-  const cards = [
-    { img: "/campaign-samples/talk-podcast.webp", kind: labels.podKind, title: labels.pod, rate: labels.rate1, fill: 34 },
-    { img: "/hero-cards/movie-trailer.webp", kind: labels.trailerKind, title: labels.trailer, rate: labels.rate2, fill: 61 },
-  ];
-  return (
-    <div className="absolute inset-0 px-[5cqw] pt-[15cqw]">
-      <AppBar />
-      <div className="mt-[5cqw] text-[6.2cqw] font-semibold">{labels.campaigns}</div>
-      <div className="mt-[4cqw] space-y-[4cqw]">
-        {cards.map((c, i) => (
-          <div key={c.title} className="st-in" style={{ "--d": `${i * 120}ms` } as React.CSSProperties}>
-            <div className={`relative rounded-[5cqw] border border-[#243049] bg-[#111829] ${i === 0 ? "st-sel" : ""}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={c.img} alt="" className="h-[30cqw] w-full rounded-t-[5cqw] object-cover" style={{ objectPosition: i === 0 ? "center 45%" : "center 42%" }} />
-              <div className="p-[3.6cqw]">
-                <div className="flex items-center gap-[1.6cqw] text-[3.3cqw] text-white/55">
-                  <span className="h-[1.8cqw] w-[1.8cqw] rounded-full bg-[#25f4ee]" />
-                  {c.kind}
-                </div>
-                <div className="mt-[0.8cqw] text-[4.3cqw] font-semibold leading-snug">{c.title}</div>
-                <div className="mt-[0.8cqw] font-mono text-[3.5cqw] text-[#ff8a3d]">{c.rate}</div>
-                <div className="mt-[2.4cqw] h-[1.6cqw] overflow-hidden rounded-full bg-[#192136]">
-                  <div className="h-full rounded-full [background:linear-gradient(90deg_in_oklch,#ffa21f,#ef4a0d)]" style={{ width: `${c.fill}%` }} />
-                </div>
-              </div>
-              {i === 0 && (
-                <>
-                  <Tap d="750ms" className="left-1/2 top-[40%]" />
-                  <span
-                    className="st-pop absolute -right-[2cqw] -top-[2cqw] flex h-[9cqw] w-[9cqw] items-center justify-center rounded-full text-white [background:var(--grad)]"
-                    style={{ "--d": "1100ms" } as React.CSSProperties}
-                  >
-                    <Icon name="check" className="h-[5cqw] w-[5cqw]" strokeWidth={2.8} />
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-      <TabBar on={0} />
-    </div>
-  );
-}
-
-function LinkScreen({ labels }: { labels: StoryLabels }) {
-  return (
-    <div className="absolute inset-0 px-[5cqw] pt-[15cqw]">
-      <AppBar />
-      <div className="mt-[5cqw] text-[6.2cqw] font-semibold">{labels.submit}</div>
-      <div className="st-in mt-[4cqw] flex items-center gap-[3cqw] rounded-[4.5cqw] border border-[#243049] bg-[#111829] p-[2.6cqw]">
+    <div className={cornerL}>
+      <div className={`st-drop relative w-[210px] overflow-hidden ${glass}`} style={d("2.2s")}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/hero-cards/talk-podcast.webp" alt="" className="h-[15cqw] w-[15cqw] shrink-0 rounded-[3cqw] object-cover" />
-        <div className="min-w-0">
-          <div className="text-[4cqw] font-semibold leading-snug">{labels.pod}</div>
-          <div className="font-mono text-[3.3cqw] text-[#ff8a3d]">{labels.rate1}</div>
+        <img src="/campaign-samples/talk-podcast.webp" alt="" className="h-[64px] w-full object-cover @md:h-[84px]" style={{ objectPosition: "center 45%" }} />
+        <div className="p-3">
+          <div className="flex items-center gap-1.5 text-[11px] text-white/60">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#25f4ee]" />
+            {labels.podKind}
+          </div>
+          <div className="mt-0.5 truncate text-[13px] font-semibold leading-snug">{labels.pod}</div>
+          <div className="mt-0.5 font-mono text-[12px] text-[#ff8a3d]">{labels.rate1}</div>
         </div>
+        <span className="st-pop absolute right-2 top-2 flex h-[26px] w-[26px] items-center justify-center rounded-full text-white [background:var(--grad)]" style={d("2.7s")}>
+          <Icon name="check" className="h-[15px] w-[15px]" strokeWidth={2.8} />
+        </span>
       </div>
-      <div className="mt-[6cqw] text-[3.6cqw] text-white/55">{labels.link}</div>
-      <div className="mt-[2cqw] flex h-[13cqw] items-center overflow-hidden rounded-[3.6cqw] border border-[#243049] bg-[#192136] px-[3.6cqw] font-mono text-[3.5cqw]">
-        <span className="st-type">tiktok.com/@may.clips/video/7451</span>
-        <span className="ml-[0.4cqw] h-[5cqw] w-[0.5cqw] bg-[#ff8a3d]" />
-      </div>
-      <div className="relative mt-[4cqw]">
-        <div className="st-press flex h-[13cqw] items-center justify-center rounded-full text-[4.4cqw] font-semibold [background:var(--grad)]">{labels.send}</div>
-        <Tap d="1.45s" className="left-1/2 top-1/2" />
-      </div>
-      <div className="mt-[5cqw] space-y-[2.6cqw] text-[3.9cqw]">
-        <div className="st-in flex items-center gap-[3cqw] rounded-[3.6cqw] border border-[#243049] bg-[#111829] px-[3.6cqw] py-[3cqw]" style={{ "--d": "1.8s" } as React.CSSProperties}>
-          <span className="flex h-[7cqw] w-[7cqw] items-center justify-center rounded-full bg-[#34d399]/15 text-[#34d399]">
-            <Icon name="check" className="h-[4cqw] w-[4cqw]" strokeWidth={2.8} />
+    </div>
+  );
+}
+
+function LinkCard({ labels }: { labels: StoryLabels }) {
+  return (
+    <div className={cornerL}>
+      <div className={`st-drop w-[232px] p-3.5 ${glass}`} style={d("1.2s")}>
+        <div className="text-[11px] text-white/60">{labels.link}</div>
+        <div className="mt-1.5 flex h-[34px] items-center overflow-hidden rounded-[10px] bg-[#192136] px-2.5 font-mono text-[11px]">
+          <span className="st-type" style={{ animationDelay: "1.7s" }}>tiktok.com/@may.clips/video/7451</span>
+        </div>
+        <div className="st-in mt-2.5 flex items-center gap-2 text-[12px]" style={d("3s")}>
+          <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-[#34d399]/15 text-[#34d399]">
+            <Icon name="check" className="h-[13px] w-[13px]" strokeWidth={2.8} />
           </span>
           {labels.sent}
         </div>
-        <div className="st-in flex items-center gap-[3cqw] rounded-[3.6cqw] border border-[#243049] bg-[#111829] px-[3.6cqw] py-[3cqw]" style={{ "--d": "2.3s" } as React.CSSProperties}>
-          <span className="flex h-[7cqw] w-[7cqw] items-center justify-center rounded-full bg-[#8fb3ff]/15">
-            <span className="h-[2.4cqw] w-[2.4cqw] rounded-full bg-[#8fb3ff]" />
-          </span>
-          {labels.checking}
-        </div>
       </div>
-      <TabBar on={0} />
     </div>
   );
 }
 
 function ExampleChip({ text }: { text: string }) {
-  return <span className="rounded-full bg-white/12 px-[2.4cqw] py-[0.6cqw] text-[3cqw] font-medium text-white/80">{text}</span>;
+  return <span className="rounded-full bg-white/12 px-2 py-0.5 text-[10px] font-medium text-white/80">{text}</span>;
 }
 
 function ViewsCard({ active, labels }: { active: boolean; labels: StoryLabels }) {
@@ -432,30 +331,29 @@ function ViewsCard({ active, labels }: { active: boolean; labels: StoryLabels })
       return;
     }
     let raf = 0;
-    const t0 = performance.now() + 400;
+    const t0 = performance.now() + 1200;
     const tick = (now: number) => {
       const p = Math.min(1, Math.max(0, (now - t0) / 2600));
       setV(VIEWS_TO * (1 - Math.pow(1 - p, 2.2)));
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      setV(0);
-    };
+    return () => cancelAnimationFrame(raf);
   }, [active]);
   return (
-    <div className="absolute inset-x-[5cqw] bottom-[7cqw] rounded-[5cqw] border border-white/15 bg-[#111829]/55 p-[4.5cqw] backdrop-blur-xl">
-      <div className="flex items-center justify-between text-[3.6cqw] text-white/70">
-        <span className="flex items-center gap-[1.6cqw]">
-          <Icon name="eye" className="h-[4.4cqw] w-[4.4cqw]" />
-          {labels.views}
-        </span>
-        <ExampleChip text={labels.example} />
-      </div>
-      <div className="mt-[1cqw] font-mono text-[11cqw] font-semibold leading-tight tracking-tight tabular-nums">{fmt(v)}</div>
-      <div className="font-mono text-[4.6cqw] font-semibold tabular-nums text-[#6ee7b7]">
-        +{fmt(Math.floor(v / 1000) * 1000)} {labels.ks}
+    <div className={cornerL}>
+      <div className={`st-drop w-[200px] p-3.5 ${glass}`} style={d("800ms")}>
+        <div className="flex items-center justify-between text-[11px] text-white/70">
+          <span className="flex items-center gap-1.5">
+            <Icon name="eye" className="h-[13px] w-[13px]" />
+            {labels.views}
+          </span>
+          <ExampleChip text={labels.example} />
+        </div>
+        <div className="mt-0.5 font-mono text-[30px] font-semibold leading-tight tracking-tight tabular-nums">{fmt(v)}</div>
+        <div className="font-mono text-[13px] font-semibold tabular-nums text-[#6ee7b7]">
+          +{fmt(Math.floor(v / 1000) * 1000)} {labels.ks}
+        </div>
       </div>
     </div>
   );
@@ -463,25 +361,24 @@ function ViewsCard({ active, labels }: { active: boolean; labels: StoryLabels })
 
 function PaidNotice({ labels }: { labels: StoryLabels }) {
   return (
-    <>
-      <div
-        className="st-drop absolute inset-x-[4cqw] top-[14cqw] flex gap-[3cqw] rounded-[5cqw] border border-white/15 bg-[#111829]/55 p-[3.6cqw] backdrop-blur-xl"
-        style={{ "--d": "500ms" } as React.CSSProperties}
-      >
-        <span className="flex h-[11cqw] w-[11cqw] shrink-0 items-center justify-center rounded-[3cqw] bg-[#1d4ed8]">
-          <Icon name="card" className="h-[6cqw] w-[6cqw]" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="flex justify-between text-[3.3cqw] text-white/65">
-            <span className="font-semibold text-white">KBZPay</span>
-            {labels.now}
+    <div className="absolute right-3 top-3 origin-top-right scale-[.72] @md:right-5 @md:top-5 @md:scale-100">
+      <div className={`st-drop w-[256px] p-3 ${glass}`} style={d("1.4s")}>
+        <div className="flex gap-2.5">
+          <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#1d4ed8]">
+            <Icon name="card" className="h-[18px] w-[18px]" />
           </span>
-          <span className="mt-[0.4cqw] block text-[4.1cqw] font-semibold leading-snug">{labels.notif}</span>
-        </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex justify-between text-[11px] text-white/65">
+              <span className="font-semibold text-white">KBZPay</span>
+              {labels.now}
+            </span>
+            <span className="mt-0.5 block text-[13px] font-semibold leading-snug">{labels.notif}</span>
+          </span>
+        </div>
+        <div className="mt-2 flex justify-end">
+          <ExampleChip text={labels.example} />
+        </div>
       </div>
-      <div className="absolute inset-x-0 bottom-[6cqw] flex justify-center">
-        <ExampleChip text={labels.example} />
-      </div>
-    </>
+    </div>
   );
 }
