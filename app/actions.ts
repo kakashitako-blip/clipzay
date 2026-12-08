@@ -219,6 +219,15 @@ export async function updateProfileAction(_: FormState, f: FormData): Promise<Fo
   });
 }
 
+export async function switchRoleAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("clipper", "brand");
+  if (u.role === "admin") return { error: errText("bad_input", await getLang()) };
+  if (await limited(`role:${u.id}`, 5, 60_000)) return { error: errText("too_many", await getLang()) };
+  const to = s(f, "to") === "brand" ? "brand" : "clipper";
+  const res = await guard(() => db.switchRole(u.id, to));
+  return res.error ? res : { ...res, go: to === "brand" ? "/brand/new" : "/dashboard" };
+}
+
 export async function changePasswordAction(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser();
   const lang = await getLang();

@@ -12,11 +12,12 @@ import {
   listPendingClips,
   listPendingViewReports,
   listSocialAccounts,
+  canSwitchRole,
 } from "@/lib/db";
 import { requireUser } from "@/lib/session";
-import { getT } from "@/lib/i18n";
+import { getT, type Key } from "@/lib/i18n";
 import { compact, mmk, PLATFORM_LABEL } from "@/lib/config";
-import { reportViewsAction, submitProofAction } from "../actions";
+import { reportViewsAction, submitProofAction, switchRoleAction } from "../actions";
 import { ActionForm, Submit } from "../components/client";
 import { Budget, Empty, ExtLink, Stat, Status, TagWarning } from "../components/ui";
 import { ClipReviewList, FlaggedList, ViewReportList } from "../components/review";
@@ -46,6 +47,7 @@ export default async function Dashboard() {
           </Link>
         </div>
         <TelegramCard userId={user.id} role="brand" t={t} nudge />
+        {canSwitchRole(user.id) && <SwitchRole to="clipper" t={t} />}
         {campaigns.length === 0 ? (
           <Empty>{t("nothing_here")}</Empty>
         ) : (
@@ -108,6 +110,7 @@ export default async function Dashboard() {
       </div>
 
       <TelegramCard userId={user.id} role="clipper" t={t} nudge />
+      {canSwitchRole(user.id) && <SwitchRole to="brand" t={t} />}
 
       {user.banned === 1 && (
         <div className="rounded-2xl border border-rose/40 bg-rose/5 px-4 py-3 text-sm font-medium text-rose"><IconLabel name="ban">{t("banned_banner")}</IconLabel></div>
@@ -281,5 +284,21 @@ function ReportViewsForm({ id, t }: { id: number; t: Awaited<ReturnType<typeof g
         ↑
       </Submit>
     </ActionForm>
+  );
+}
+
+function SwitchRole({ to, t }: { to: "brand" | "clipper"; t: (k: Key) => string }) {
+  const k = to === "brand" ? "brand" : "clipper";
+  return (
+    <section className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 className="font-semibold">{t(`sw_${k}_h` as Key)}</h2>
+        <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted">{t(`sw_${k}_d` as Key)}</p>
+      </div>
+      <ActionForm action={switchRoleAction} className="shrink-0">
+        <input type="hidden" name="to" value={to} />
+        <Submit variant="ghost">{t(`sw_${k}_btn` as Key)}</Submit>
+      </ActionForm>
+    </section>
   );
 }

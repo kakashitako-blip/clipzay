@@ -633,6 +633,25 @@ export function setPasswordHash(userId: number, hash: string) {
 export function setRole(userId: number, role: Role) {
   run("UPDATE users SET role = ? WHERE id = ?", role, userId);
 }
+/** A clipper or brand account may switch role only while it has no money or activity yet
+ *  (no clips, campaigns, deposits, ledger rows or withdrawals) and is not banned. */
+export function canSwitchRole(userId: number): boolean {
+  const r = one<{ busy: number }>(
+    `SELECT (SELECT COUNT(*) FROM clips WHERE clipper_id = ?) + (SELECT COUNT(*) FROM campaigns WHERE brand_id = ?)
+          + (SELECT COUNT(*) FROM deposits WHERE user_id = ?) + (SELECT COUNT(*) FROM ledger WHERE user_id = ?)
+          + (SELECT COUNT(*) FROM withdrawals WHERE user_id = ?) + (SELECT COUNT(*) FROM users WHERE id = ? AND banned = 1) AS busy`,
+    userId, userId, userId, userId, userId, userId,
+  );
+  return r?.busy === 0;
+}
+export function switchRole(userId: number, to: "clipper" | "brand") {
+  tx(() => {
+    const u = getUser(userId);
+    if (!u || (u.role !== "clipper" && u.role !== "brand") || u.role === to) fail("bad_input");
+    if (!canSwitchRole(userId)) fail("role_locked");
+    setRole(userId, to);
+  });
+}
 // Normalise "09-791 234 567" / "+959791234567" to "09791234567" so the same wallet can't hide behind formatting.
 function normAccount(a: string) {
   const d = a.replace(/\D/g, "");
