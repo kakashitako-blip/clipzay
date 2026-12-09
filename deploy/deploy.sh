@@ -10,7 +10,7 @@ HOST=root@161.97.124.27
 APP=/srv/clipzay
 BUILD=/srv/clipzay-build
 
-rsync -az --delete --exclude node_modules --exclude .next --exclude data --exclude '.env*' --exclude .audit \
+rsync -az --delete --exclude node_modules --exclude '.next*' --exclude data --exclude '.env*' --exclude .audit \
   --exclude ADMIN_LOGIN.txt --exclude .git --exclude .claude ./ "$HOST:$BUILD/"
 
 ssh "$HOST" "set -e
@@ -27,7 +27,7 @@ ssh "$HOST" "set -e
   grep -m1 Compiled /tmp/clipzay-build.log
 
   # --- swap: from here the live folder changes ---
-  rsync -a --delete --exclude node_modules --exclude .next --exclude data --exclude '.env*' --exclude .audit \
+  rsync -a --delete --exclude node_modules --exclude '.next*' --exclude data --exclude '.env*' --exclude .audit \
     --exclude ADMIN_LOGIN.txt --exclude .git --exclude .claude $BUILD/ $APP/
   cd $APP
   [ \$NEW_DEPS = 1 ] && rsync -a --delete $BUILD/node_modules/ $APP/node_modules/
