@@ -80,7 +80,8 @@ ${faqText()}`;
 export function chatCampaigns(): string {
   try {
     const list = listActiveCampaigns().slice(0, 15);
-    if (!list.length) return "## Open campaigns right now\nNone open at the moment. New ones are posted on the campaigns page.";
+    if (!list.length)
+      return `## Open campaigns right now (live data, checked just now)\nThere are 0 open campaigns at this moment. If asked, say plainly that no campaign is open right now and that new ones appear on ${SITE}/campaigns. Do not say you cannot see the list.`;
     return (
       "## Open campaigns right now (live data)\n" +
       list
