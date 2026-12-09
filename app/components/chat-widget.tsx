@@ -15,7 +15,6 @@ export type ChatLabels = {
   placeholder: string;
   send: string;
   close: string;
-  note: string;
   suggestions: string[];
 };
 
@@ -203,7 +202,6 @@ export function ChatWidget({ lang, labels }: { lang: string; labels: ChatLabels 
               <Icon name="arrow" className="h-4 w-4 -rotate-90" />
             </button>
           </div>
-          <p className="mt-2 px-1 text-[11px] leading-snug text-muted">{labels.note}</p>
         </form>
       </div>
     </>
