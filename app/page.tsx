@@ -134,7 +134,6 @@ export default async function Home() {
             approved: t("approved"),
             views: t("st_views"),
             ks: t("ks"),
-            example: t("kind_example"),
             notif: t("nt_kbz").replace("{amt}", "40,000"),
             now: t("nt_now"),
           }}

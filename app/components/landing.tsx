@@ -85,7 +85,6 @@ type StoryLabels = {
   approved: string;
   views: string;
   ks: string;
-  example: string;
   notif: string; // already filled: "Received 40,000 Ks from ShalClip"
   now: string;
 };
@@ -93,7 +92,7 @@ type StoryLabels = {
 // what each row shows: a muted 16:9 AI clip (public/story/<name>.mp4), with the key numbers drawn on top in code
 const SCREENS = ["pick", "clip", "post", "link", "views", "paid"] as const;
 type Screen = (typeof SCREENS)[number];
-const VIEWS_TO = 40000; // example numbers, labelled as an example on screen
+const VIEWS_TO = 40000; // example numbers
 const CLIP_V = "4"; // bump when the clips change: Cloudflare caches /story/* for 30 days by URL
 
 /** The process as a plain list, step label + title + text on the left, a 16:9 clip on the right (below on phones).
@@ -258,10 +257,6 @@ function LinkCard({ labels }: { labels: StoryLabels }) {
   );
 }
 
-function ExampleChip({ text }: { text: string }) {
-  return <span className="rounded-full bg-white/12 px-2 py-0.5 text-[11px] font-medium text-white/80">{text}</span>;
-}
-
 // the clipper dashboard in light mode (same cards and table as /dashboard), drawn at 640x360 and scaled to the tile.
 // One 9 s timeline: close on the views card while it counts, pull back to reveal the rest, then the money counts.
 const DW = 640;
@@ -369,7 +364,6 @@ function DashScreen({ active, labels }: { active: boolean; labels: StoryLabels }
               <span className="flex items-center gap-2 text-[12px]">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold text-white [background:var(--grad)]">M</span>
                 @may.clips
-                <span className="rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ background: C.mist, color: C.muted }}>{labels.example}</span>
               </span>
             </div>
             <div className="grid grid-cols-4 gap-2">
@@ -508,9 +502,6 @@ function PaidNotice({ labels }: { labels: StoryLabels }) {
             </span>
             <span className="mt-0.5 block text-[14px] font-semibold leading-snug">{labels.notif}</span>
           </span>
-        </div>
-        <div className="mt-2 flex justify-end">
-          <ExampleChip text={labels.example} />
         </div>
       </div>
     </div>
