@@ -1019,3 +1019,8 @@ a.card:hover,
   .chat-panel, .chat-fab { transition: none; }
   .chat-in, .chat-dots i { animation: none; }
 }
+
+
+/* hero photo: slow drift (MOTION.md hero background drift 22 s) */
+@keyframes kb { from { scale: 1.02; } to { scale: 1.09; translate: -1.2% -0.6%; } }
+@media (prefers-reduced-motion: reduce) { .animate-\[kb_22s_ease-in-out_infinite_alternate\] { animation: none; } }

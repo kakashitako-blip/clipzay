@@ -2,7 +2,8 @@ import Link from "next/link";
 import { expireCampaigns, listActiveCampaigns } from "@/lib/db";
 import { getT } from "@/lib/i18n";
 import { Words } from "./components/ui";
-import { HeroKinds, ScrollWords, ProcessList } from "./components/landing";
+import { ScrollWords, ProcessList } from "./components/landing";
+import { PayoutScene } from "./components/hero-photo";
 import { CoverHero } from "./components/client";
 
 export const dynamic = "force-dynamic";
@@ -63,18 +64,39 @@ export default async function Home() {
             </div>
           </div>
           <div className="mt-12 border-t border-white/10" />
-          <HeroKinds
-            heading={t("hero_kinds")}
+          <PayoutScene
+            img="/hero-photo/tea-shop.webp"
+            pos="50% 50%"
+            mobilePos="80% 50%"
+            items={(["podcast", "trailer", "reality", "stream", "vlog"] as const).map((k, j) => ({
+              label: j < 4 ? kinds[j] : "Vlog",
+              views: heroViews[k],
+              rate: heroRate[k],
+              poster: `/hero-clips/${k}-1.jpg`,
+            }))}
             labels={lang === "my"
-              ? { views: "views", note: "ကိန်းဂဏန်းများသည် ဥပမာသာ ဖြစ်ပါတယ်။" }
-              : { views: "views", note: "Numbers are examples." }}
-            items={[
-              { label: kinds[0], rate: heroRate.podcast, clips: clipsOf("podcast", lang) },
-              { label: kinds[1], rate: heroRate.trailer, clips: clipsOf("trailer", lang) },
-              { label: kinds[2], rate: heroRate.reality, clips: clipsOf("reality", lang) },
-              { label: kinds[3], rate: heroRate.stream, clips: clipsOf("stream", lang) },
-              { label: "Vlog", rate: heroRate.vlog, clips: clipsOf("vlog", lang) },
-            ]}
+              ? {
+                  line1: "ကလစ်တင်ပါ။",
+                  line2: "View ရရင် ငွေရပါတယ်။",
+                  approved: "ကလစ် အတည်ပြုပြီး",
+                  clipOf: "{k} ကလစ် · TikTok",
+                  views: "views",
+                  viewsSub: "TikTok မှ စစ်ပြီး",
+                  payout: "ငွေလွှဲပြီး",
+                  payoutSub: "သောကြာနေ့ · KBZPay",
+                  example: "ကိန်းဂဏန်းများသည် ဥပမာသာ ဖြစ်ပါတယ်။",
+                }
+              : {
+                  line1: "Post a clip.",
+                  line2: "Get paid for the views.",
+                  approved: "Clip approved",
+                  clipOf: "{k} clip · TikTok",
+                  views: "views",
+                  viewsSub: "Checked on TikTok",
+                  payout: "Payout sent",
+                  payoutSub: "Friday · KBZPay",
+                  example: "Numbers are examples.",
+                }}
           />
         </div>
       </CoverHero>
@@ -132,43 +154,7 @@ export default async function Home() {
   );
 }
 
-/** Four AI-made demo clips per kind (OpenArt Vivix W1, 3:4, 2026-12-08), in public/hero-clips. */
-// Two caption phrases per hero clip, the way a clipper would caption it. [word] = the one key word, set in an orange box.
-// The people and numbers are fictional (AI footage).
-const heroCaps: Record<string, { my: string[][]; en: string[][] }> = {
-  podcast: {
-    my: [["ငါတို့ [ပထမဆုံး] လ", "ဝင်ငွေ သုည ပဲ"], ["ဒါကို [ဘယ်သူမှ] မပြောပြဘူး", "မသုံးခင် အရင်စု"], ["အလုပ်ထွက်ဖို့ [ကြောက်] ခဲ့တယ်", "ဒါပေမဲ့ ထွက်ခဲ့တယ်"], ["Episode [၁၀၀] ရောက်ပြီ", "နားထောင်ပေးလို့ ကျေးဇူး"]],
-    en: [["Our [first] month", "we made zero"], ["[Nobody] tells you this", "save before you spend"], ["I was [scared] to quit", "I quit anyway"], ["Episode [100]", "thanks for listening"]],
-  },
-  trailer: {
-    my: [["သူ [ပြန်လာ] ပြီ", "ဒီတစ်ခါ မလွတ်ဘူး"], ["သူမ [အမှန်တရား] ကို သိသွားပြီ", "မကြာမီ ရုံတင်မယ်"], ["[တစ်ညတည်း] မှာ", "အရာအားလုံး ပြောင်းသွားတယ်"], ["သူ့ကို [မယုံ] နဲ့", "မကြာမီ ရုံတင်မယ်"]],
-    en: [["He's [back]", "no escape this time"], ["She knows the [truth]", "coming soon"], ["[One night]", "changed everything"], ["Don't [trust] him", "coming soon"]],
-  },
-  reality: {
-    my: [["[ဗိုလ်စွဲသူ] က...", "အခု ကြေညာမယ်"], ["[၁၀ မိနစ်] ပဲ ကျန်တော့တယ်", "အမှတ်ပြည့် ရမလား"], ["ဒိုင်တွေ [ထရပ်] သွားတယ်", "အမှတ် ၁၀ ပြည့်"], ["[ညီအစ်မ] ပြန်ဆုံပြီ", "၁၀ နှစ်ကြာမှ"]],
-    en: [["And the [winner] is...", "announced now"], ["[10 minutes] left", "a perfect score?"], ["Judges [stood] up", "a perfect 10"], ["[Sisters] reunited", "after 10 years"]],
-  },
-  stream: {
-    my: [["[Clutch] 1v4", "ဒါကို ကြည့်"], ["[နောက်ဆုံး] zone", "သွေး ၁ ချက်ပဲ ကျန်"], ["ဆိုင်တစ်ဆိုင်လုံး [အော်] သွားတယ်", "Final round နိုင်ပြီ"], ["Followers [10K] ပြည့်ပြီ", "ညတိုင်း ၈ နာရီ live"]],
-    en: [["[Clutch] 1v4", "watch this"], ["[Final] zone", "one HP left"], ["The whole cafe [screamed]", "final round won"], ["[10K] followers", "live every night at 8"]],
-  },
-  vlog: {
-    my: [["[ပုဂံ] မနက် ၆ နာရီ", "ဒါ တကယ် ရှိတာ"], ["[၁,၅၀၀] ကျပ် မုန့်ဟင်းခါး", "ရန်ကုန်မှာ အကောင်းဆုံး"], ["ဈေးထဲ [လျှော့ဈေး] ရှာမယ်", "ပထမဆုံး ဆိုင်က..."], ["[အင်းလေး] ကန်", "ဖုန်းပိတ်ပြီး ဒါပဲ ကြည့်"]],
-    en: [["[Bagan], 6 a.m.", "this is real"], ["[1,500] kyat mohinga", "best in Yangon"], ["Hunting [bargains]", "first stop..."], ["[Inle] Lake", "phone off, just this"]],
-  },
-};
-
-// Example numbers only (labelled on screen): views per clip and the campaign rate (Ks per 1,000 views) per kind.
-const heroViews: Record<string, number[]> = {
-  podcast: [48200, 31500, 62400, 27900],
-  trailer: [124000, 86300, 97100, 71800],
-  reality: [58600, 43200, 77500, 39400],
-  stream: [36100, 52800, 44700, 29300],
-  vlog: [41900, 67200, 33600, 55100],
-};
+// Hero payout story: example numbers only (labelled on screen). Views on one clip, and the campaign rate (Ks per 1,000 views), per kind.
+// The photo is AI-made (OpenArt Nano Banana Pro, 2026-12-09); the woman in it is fictional.
+const heroViews = { podcast: 48200, trailer: 124000, reality: 58600, stream: 36100, vlog: 41900 };
 const heroRate = { podcast: 300, trailer: 200, reality: 250, stream: 300, vlog: 350 };
-
-function clipsOf(kind: string, lang: string) {
-  const caps = heroCaps[kind][lang === "my" ? "my" : "en"];
-  return [1, 2, 3, 4].map((n) => ({ video: `/hero-clips/${kind}-${n}.mp4`, poster: `/hero-clips/${kind}-${n}.jpg`, caps: caps[n - 1], views: heroViews[kind][n - 1] }));
-}
