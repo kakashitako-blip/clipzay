@@ -5,6 +5,8 @@ import { chatCampaigns, chatSystemPrompt } from "@/lib/chatbot";
 // Help chat bot (Claude Haiku 5.5). Streams plain text back to the widget.
 // General questions only: it has no access to accounts. Cost guards: per-IP limits + a site-wide daily cap.
 const MODEL = "claude-haiku-5-5";
+// A first line like "Burmese question, so reply in Burmese only." (model talking to itself), with no Myanmar script or link.
+const META_LINE = /^(?=[^\n\u1000-\u109F]{0,160}\n)(?=[^\n]*\b(?:Burmese|English|Myanmar)\b)(?=[^\n]*\b(?:repl|answer|respond|question|message|language))(?![^\n]*https?:)[^\n]*\n+/i;
 const DAILY_MAX = Number(process.env.CHAT_DAILY_MAX ?? 3000); // answers per day, whole site
 const MAX_TURNS = 16;
 const MAX_CHARS = 800;
@@ -37,6 +39,8 @@ export async function POST(req: Request) {
     return say("ဒီနေ့အတွက် chat အသုံးများနေလို့ အကူအညီ စာမျက်နှာမှာ ကြည့်ပေးပါ။", "The help chat is busy today. Please see the Help page.", 429);
 
   const live = chatCampaigns();
+  // Decide the reply language in code (Myanmar script in the last message = Burmese), so the model never narrates it.
+  const replyMy = /[\u1000-\u109F]/.test(String(messages[messages.length - 1].content));
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(ctrl) {
@@ -48,18 +52,31 @@ export async function POST(req: Request) {
           system: [
             { type: "text", text: chatSystemPrompt(), cache_control: { type: "ephemeral" } },
             ...(live ? [{ type: "text" as const, text: live }] : []),
+            { type: "text", text: `Write the whole reply in ${replyMy ? "Burmese" : "English"}. Start directly with the answer.` },
           ],
           messages,
         });
+        // Hold back the first line until it is complete, and drop it if it is a note about the reply language.
+        let head = "";
+        let flushed = false;
+        const flush = () => {
+          flushed = true;
+          const out = head.replace(META_LINE, "");
+          if (out) ctrl.enqueue(encoder.encode(out));
+        };
         for await (const ev of s) {
-          if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") ctrl.enqueue(encoder.encode(ev.delta.text));
+          if (ev.type !== "content_block_delta" || ev.delta.type !== "text_delta") continue;
+          if (flushed) { ctrl.enqueue(encoder.encode(ev.delta.text)); continue; }
+          head += ev.delta.text;
+          if (head.includes("\n") || head.length > 200) flush();
         }
+        if (!flushed) flush();
         const final = await s.finalMessage();
         if (final.stop_reason === "refusal")
-          ctrl.enqueue(encoder.encode(my ? "\n\nဒီမေးခွန်းကို ဖြေလို့ မရပါဘူး။ ShalClip အကြောင်း မေးပေးပါ။" : "\n\nI can't help with that one. Please ask about ShalClip."));
+          ctrl.enqueue(encoder.encode(replyMy ? "\n\nဒီမေးခွန်းကို ဖြေလို့ မရပါဘူး။ ShalClip အကြောင်း မေးပေးပါ။" : "\n\nI can't help with that one. Please ask about ShalClip."));
       } catch (e) {
         console.error("chat error:", e instanceof Anthropic.APIError ? `${e.status} ${e.message}` : e);
-        ctrl.enqueue(encoder.encode(my ? "\n\nခဏ ချို့ယွင်းနေပါတယ်။ နောက်မှ ထပ်မေးပေးပါ။" : "\n\nSomething went wrong. Please try again in a moment."));
+        ctrl.enqueue(encoder.encode(replyMy ? "\n\nခဏ ချို့ယွင်းနေပါတယ်။ နောက်မှ ထပ်မေးပေးပါ။" : "\n\nSomething went wrong. Please try again in a moment."));
       } finally {
         ctrl.close();
       }
