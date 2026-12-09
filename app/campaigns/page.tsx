@@ -67,9 +67,7 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
   };
 
   return (
-    // wide frame (owner, 2026-12-09: "use the space left on both sides"), same 1600 px as the home page and the header
-    <div className="ml-[calc(50%-50vw)] w-screen">
-     <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
+    <div>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">{t("live_campaigns")}</h1>
         {all.length > 0 && (
@@ -119,7 +117,6 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
           )}
         </Empty>
       )}
-     </div>
     </div>
   );
 }

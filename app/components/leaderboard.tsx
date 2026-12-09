@@ -55,9 +55,13 @@ export function LeaderRow({
         <div className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
           <span className="min-w-0 truncate">{l.display_name}</span>
           {you && <span className="shrink-0 rounded-full bg-grad px-1.5 py-0.5 text-[11px] font-semibold text-white">{youLabel}</span>}
-          {labels && <StatusChip trusted={l.trusted} labels={labels} />}
         </div>
-        {l.handle && <div className="truncate text-xs text-muted">@{l.handle}</div>}
+        {(labels || l.handle) && (
+          <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted">
+            {labels && <StatusChip trusted={l.trusted} labels={labels} />}
+            {l.handle && <span className="min-w-0 truncate">@{l.handle}</span>}
+          </div>
+        )}
       </div>
       <div className="hidden w-14 text-right text-xs text-muted sm:block">{l.clips}</div>
       <div className="w-12 shrink-0 text-right font-mono text-xs text-muted sm:w-16">{compact(l.views)}</div>

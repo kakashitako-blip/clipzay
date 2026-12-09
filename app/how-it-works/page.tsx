@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Full-bleed dark band (look A). */
 function Band({ children }: { children: React.ReactNode }) {
-  return <section className="grain relative left-1/2 w-screen -translate-x-1/2 bg-night px-4 py-16 text-white sm:py-20">{children}</section>;
+  return <section className="grain relative left-1/2 w-screen -translate-x-1/2 bg-night px-5 py-16 text-white sm:px-8 sm:py-20 lg:px-12">{children}</section>;
 }
 
 function Steps({ title, keys, href, cta, t }: { title: string; keys: Key[]; href: string; cta: string; t: (k: Key) => string }) {
@@ -81,7 +81,7 @@ export default async function HowItWorks() {
       </section>
 
       <Band>
-        <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-[1600px]">
           <span className="eyebrow !text-white/60">{t("trust_eyebrow")}</span>
           <h2 className="reveal mt-4 max-w-2xl text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl">{t("hw_trust")}</h2>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

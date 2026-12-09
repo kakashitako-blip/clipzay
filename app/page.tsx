@@ -101,7 +101,7 @@ export default async function Home() {
 
       {/* ---------- 2 · THE PROCESS: a giant title, then six rows, each with a clip that plays itself (Monolog-style list) ---------- */}
       <section id="how" className="sheet grain relative z-10 left-1/2 !mt-0 w-screen -translate-x-1/2 overflow-hidden border-t border-white/10 bg-night pb-20 pt-16 text-white shadow-[0_-40px_80px_-30px_rgba(0,0,0,.85)] sm:pb-28 sm:pt-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
           <h2 className="text-balance text-[2.6rem] font-bold leading-[1.15] tracking-[-0.03em] sm:text-7xl lg:text-[6.5rem] lg:leading-[1.08]">
             <ScrollWords text={t("flow_title")} />
           </h2>

@@ -104,7 +104,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <body className="flex min-h-screen flex-col overflow-x-clip font-sans">
         <HeaderFrame>
-          <div className="mx-auto flex h-16 max-w-6xl items-center gap-10 px-5 sm:px-8 group-data-[wide]/hdr:max-w-[1600px] group-data-[wide]/hdr:lg:px-12">
+          <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-10 px-5 sm:px-8 lg:px-12">
             <Link href="/" aria-label="ShalClip" className="flex h-9 shrink-0 items-center leading-none">
               <Logo />
             </Link>
@@ -186,13 +186,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </div>
         </HeaderFrame>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8">
+        <main className="mx-auto w-full max-w-[1600px] flex-1 px-5 py-8 sm:px-8 lg:px-12">
           <PageTransition>{children}</PageTransition>
           <ScrollReveal />
         </main>
         <LandingOnly>
-        <footer className="border-t border-line bg-panel-2/60 px-5 pb-8 pt-14 text-sm sm:px-8">
-          <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+        <footer className="border-t border-line bg-panel-2/60 px-5 pb-8 pt-14 text-sm sm:px-8 lg:px-12">
+          <div className="mx-auto grid max-w-[1600px] gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
             <div className="space-y-4">
               <Link href="/">
                 <Logo />
@@ -238,7 +238,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </div>
             ))}
           </div>
-          <div className="mx-auto mt-12 flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-xs text-muted">
+          <div className="mx-auto mt-12 flex max-w-[1600px] flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-xs text-muted">
             <span>
               © {new Date().getFullYear()} ShalClip. {t("ft_rights")}
             </span>

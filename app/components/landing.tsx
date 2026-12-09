@@ -99,10 +99,10 @@ const CLIP_V = "4"; // bump when the clips change: Cloudflare caches /story/* fo
  *  Nothing to swipe: each clip starts on its own when its row is on screen and loops; its overlay replays with it. */
 export function ProcessList({ labels }: { labels: StoryLabels }) {
   return (
-    <ol className="mx-auto mt-12 max-w-6xl border-b border-white/10 sm:mt-16">
+    <ol className="mx-auto mt-12 max-w-[1600px] border-b border-white/10 sm:mt-16 lg:px-12">
       {SCREENS.map((s, i) => (
         <li key={s} className="reveal grid border-t border-white/10 lg:grid-cols-2">
-          <div className="px-5 pb-5 pt-6 sm:grid sm:grid-cols-[120px_1fr] sm:content-start sm:px-8 sm:pt-9 lg:pb-9 lg:pr-12">
+          <div className="px-5 pb-5 pt-6 sm:grid sm:grid-cols-[120px_1fr] sm:content-start sm:px-8 sm:pt-9 lg:pb-9 lg:pl-0 lg:pr-12">
             <div className="flex items-center gap-1.5 pt-1.5 font-mono text-[12px] tracking-[0.08em] text-white/50">
               STEP <span className="h-[3px] w-[3px] rounded-full bg-white/70" /> {String(i + 1).padStart(2, "0")}
             </div>

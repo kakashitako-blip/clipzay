@@ -372,7 +372,6 @@ export function CoverHero({ className = "", children }: { className?: string; ch
 export function HeaderFrame({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const overHero = path === "/";
-  const wide = overHero || path === "/campaigns"; // pages laid out in the 1600 px frame; the header lines up with them
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     // boolean state: React skips re-renders while the value doesn't change, so no rAF throttle needed
@@ -386,7 +385,6 @@ export function HeaderFrame({ children }: { children: React.ReactNode }) {
   return (
     <header
       data-home={overHero ? "" : undefined}
-      data-wide={wide ? "" : undefined}
       className={`group/hdr ${overHero ? "fixed" : "sticky"} inset-x-0 top-0 z-30 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-out ${
         transparent
           ? "border-transparent bg-transparent [--hdr-fg:#fff] [--hdr-muted:rgba(255,255,255,.72)] [--hdr-line:rgba(255,255,255,.28)] [--hdr-hover:rgba(255,255,255,.12)] [--hdr-accent:#ffa463] [--hdr-cta-bg:var(--grad)] [--hdr-cta-fg:#fff]"
