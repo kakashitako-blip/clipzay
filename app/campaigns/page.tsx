@@ -67,7 +67,9 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
   };
 
   return (
-    <div>
+    // wide frame (owner, 2026-12-09: "use the space left on both sides"), same 1600 px as the home page and the header
+    <div className="ml-[calc(50%-50vw)] w-screen">
+     <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">{t("live_campaigns")}</h1>
         {all.length > 0 && (
@@ -97,7 +99,7 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
 
       {list.length ? (
         <SwapFade k={`${sort}-${platform ?? "all"}`}>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {list.map((c) => (
               <CampaignCard key={c.id} c={c} t={t} />
             ))}
@@ -117,6 +119,7 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
           )}
         </Empty>
       )}
+     </div>
     </div>
   );
 }

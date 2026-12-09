@@ -103,48 +103,58 @@ export function CoverFallback({ id, brand = "" }: { id: number; brand?: string }
 export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
   const sample = c.id < 0; // launch-preview example (lib/campaign-sample.ts): labelled; its detail page is viewable but not joinable
   const cover = coverSrc(c.cover);
-  const body = (
-    <>
-      <div className="-mx-5 -mt-5 mb-1 aspect-[2/1] overflow-hidden rounded-t-[1.4rem] bg-panel-2">
+  const plats = c.platforms.split(",").filter((p) => ACTIVE_PLATFORMS.includes(p as Platform)) as Platform[];
+  // Bigger cover with the rate on a glass plate over it, so the money reads first (owner: "make it more popping", 2026-12-09)
+  return (
+    <Link
+      href={`/campaigns/${c.id}`}
+      className="reveal card group flex flex-col overflow-hidden transition-[translate,border-color,box-shadow] duration-300 ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-1 hover:border-lime/50 hover:shadow-[0_18px_50px_-18px_rgba(13,22,48,.55)]"
+    >
+      <div className="relative aspect-[4/3] overflow-hidden bg-panel-2">
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+          <img src={cover} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-[scale] duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]" />
         ) : (
           <CoverFallback id={c.id} brand={c.brand_name} />
         )}
-      </div>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
-            {c.brand_name}
-            {sample && !DEMO_MODE && <span className="pill border-warn/40 bg-warn/10 py-0 text-[11px] text-warn">{t("ex_label")}</span>}
-          </div>
-          <h3 className="mt-0.5 font-bold leading-snug group-hover:text-lime">{c.title}</h3>
-        </div>
-        <div className="shrink-0 text-right">
-          <div className="font-mono text-xl font-semibold text-lime">{c.rate_per_1k.toLocaleString()}</div>
-          <div className="text-[11px] text-muted">{t("ks")} {t("per_1k")}</div>
-        </div>
-      </div>
-      <PlatformChips csv={c.platforms} />
-      <div className="mt-auto space-y-2">
-        <Budget c={c} t={t} />
-        <div className="flex gap-3 text-[12px] text-muted">
-          <span>
-            {t("max_per_clip")}: <span className="text-fg">{mmk(c.max_per_clip, t("ks"))}</span>
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgba(5,8,15,.7))]" />
+        {sample && !DEMO_MODE && (
+          <span className="absolute left-3 top-3 rounded-full bg-[#05080F]/60 px-2.5 py-1 text-[11px] font-medium text-[#FDE68A] ring-1 ring-[#FDE68A]/30 backdrop-blur-md">
+            {t("ex_label")}
           </span>
-          {c.min_views > 0 && (
-            <span>
-              {t("min_views")}: <span className="text-fg">{compact(c.min_views)}</span>
+        )}
+        <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
+          <div className="rounded-2xl bg-[#05080F]/60 px-3 py-2 ring-1 ring-white/15 backdrop-blur-md">
+            <span className="font-mono text-[26px] font-semibold leading-none tracking-tight text-[#FF8A3D]">{c.rate_per_1k.toLocaleString()}</span>
+            <span className="ml-1.5 text-[12px] text-white/75">{t("ks")} · {t("per_1k")}</span>
+          </div>
+          {plats.map((p) => (
+            <span key={p} className="flex items-center gap-1.5 rounded-full bg-[#05080F]/60 px-2.5 py-1 text-[11px] text-white/85 ring-1 ring-white/15 backdrop-blur-md">
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: PLATFORM_DOT[p] }} />
+              {PLATFORM_LABEL[p] ?? p}
             </span>
-          )}
+          ))}
         </div>
       </div>
-    </>
-  );
-  return (
-    <Link href={`/campaigns/${c.id}`} className="reveal card group flex flex-col gap-3 p-5 hover:border-lime/50">
-      {body}
+      <div className="flex flex-1 flex-col gap-4 p-5">
+        <div>
+          <div className="text-xs text-muted">{c.brand_name}</div>
+          <h3 className="mt-1 text-[17px] font-bold leading-snug transition-colors duration-150 group-hover:text-lime">{c.title}</h3>
+        </div>
+        <div className="mt-auto space-y-2.5">
+          <Budget c={c} t={t} />
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-muted">
+            <span>
+              {t("max_per_clip")}: <span className="font-mono text-fg">{mmk(c.max_per_clip, t("ks"))}</span>
+            </span>
+            {c.min_views > 0 && (
+              <span>
+                {t("min_views")}: <span className="font-mono text-fg">{compact(c.min_views)}</span>
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
     </Link>
   );
 }
