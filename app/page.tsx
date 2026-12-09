@@ -2,7 +2,7 @@ import Link from "next/link";
 import { expireCampaigns, listActiveCampaigns } from "@/lib/db";
 import { getT } from "@/lib/i18n";
 import { Words } from "./components/ui";
-import { HeroKinds, ScrollWords, ProcessList, type HeroBadge } from "./components/landing";
+import { HeroKinds, ScrollWords, ProcessList } from "./components/landing";
 import { CoverHero } from "./components/client";
 
 export const dynamic = "force-dynamic";
@@ -66,14 +66,14 @@ export default async function Home() {
           <HeroKinds
             heading={t("hero_kinds")}
             labels={lang === "my"
-              ? { views: "views", earned: "ရရှိငွေ", paid: "ပေးပြီး", link: "TikTok link", sent: "Link ပို့ပြီး", note: "ကိန်းဂဏန်းများသည် ဥပမာသာ ဖြစ်ပါတယ်။" }
-              : { views: "views", earned: "Earned", paid: "Paid", link: "TikTok link", sent: "Link sent", note: "Numbers are examples." }}
+              ? { views: "views", note: "ကိန်းဂဏန်းများသည် ဥပမာသာ ဖြစ်ပါတယ်။" }
+              : { views: "views", note: "Numbers are examples." }}
             items={[
-              { label: kinds[0], clips: clipsOf("podcast", lang) },
-              { label: kinds[1], clips: clipsOf("trailer", lang) },
-              { label: kinds[2], clips: clipsOf("reality", lang) },
-              { label: kinds[3], clips: clipsOf("stream", lang) },
-              { label: "Vlog", clips: clipsOf("vlog", lang) },
+              { label: kinds[0], rate: heroRate.podcast, clips: clipsOf("podcast", lang) },
+              { label: kinds[1], rate: heroRate.trailer, clips: clipsOf("trailer", lang) },
+              { label: kinds[2], rate: heroRate.reality, clips: clipsOf("reality", lang) },
+              { label: kinds[3], rate: heroRate.stream, clips: clipsOf("stream", lang) },
+              { label: "Vlog", rate: heroRate.vlog, clips: clipsOf("vlog", lang) },
             ]}
           />
         </div>
@@ -158,16 +158,17 @@ const heroCaps: Record<string, { my: string[][]; en: string[][] }> = {
   },
 };
 
-// One glass card per clip; each tab mixes all four kinds in different corners. Numbers and handles are examples.
-const heroBadges: Record<string, HeroBadge[]> = {
-  podcast: [{ type: "views", pos: "tl", n: 48200 }, { type: "cap", pos: "b" }, { type: "earn", pos: "br", ks: "18,600" }, { type: "link", pos: "bl", url: "tiktok.com/@may.clips/video/7451" }],
-  trailer: [{ type: "cap", pos: "b" }, { type: "views", pos: "tr", n: 1240000 }, { type: "link", pos: "bl", url: "tiktok.com/@zaw.edits/video/7448" }, { type: "earn", pos: "tl", ks: "96,000" }],
-  reality: [{ type: "earn", pos: "tr", ks: "42,500" }, { type: "link", pos: "bl", url: "tiktok.com/@thiri.cuts/video/7460" }, { type: "cap", pos: "b" }, { type: "views", pos: "tl", n: 312000 }],
-  stream: [{ type: "views", pos: "tr", n: 86100 }, { type: "cap", pos: "b" }, { type: "link", pos: "bl", url: "tiktok.com/@clutch.mm/video/7439" }, { type: "earn", pos: "br", ks: "24,800" }],
-  vlog: [{ type: "cap", pos: "b" }, { type: "earn", pos: "br", ks: "31,200" }, { type: "views", pos: "tl", n: 157000 }, { type: "link", pos: "bl", url: "tiktok.com/@yangon.walks/video/7457" }],
+// Example numbers only (labelled on screen): views per clip and the campaign rate (Ks per 1,000 views) per kind.
+const heroViews: Record<string, number[]> = {
+  podcast: [48200, 31500, 62400, 27900],
+  trailer: [124000, 86300, 97100, 71800],
+  reality: [58600, 43200, 77500, 39400],
+  stream: [36100, 52800, 44700, 29300],
+  vlog: [41900, 67200, 33600, 55100],
 };
+const heroRate = { podcast: 300, trailer: 200, reality: 250, stream: 300, vlog: 350 };
 
 function clipsOf(kind: string, lang: string) {
   const caps = heroCaps[kind][lang === "my" ? "my" : "en"];
-  return [1, 2, 3, 4].map((n) => ({ video: `/hero-clips/${kind}-${n}.mp4`, poster: `/hero-clips/${kind}-${n}.jpg`, caps: caps[n - 1], badge: heroBadges[kind][n - 1] }));
+  return [1, 2, 3, 4].map((n) => ({ video: `/hero-clips/${kind}-${n}.mp4`, poster: `/hero-clips/${kind}-${n}.jpg`, caps: caps[n - 1], views: heroViews[kind][n - 1] }));
 }

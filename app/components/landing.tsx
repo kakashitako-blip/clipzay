@@ -8,131 +8,43 @@ const reduced = () => typeof window !== "undefined" && matchMedia("(prefers-redu
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
 /* ---------------------------------------------------------------- hero: what you can clip */
-export type HeroClip = { video: string; poster: string; caps?: string[]; badge?: HeroBadge };
-export type HeroKind = { label: string; clips: HeroClip[] };
+// "Cut → clip → Ks" (owner's pick, 2026-12-09). The four clips of a kind sit edge to edge, dimmed, like one long video on
+// an editor timeline. A 9:16 crop frame glides to one of them, the cropped part lifts out as a phone clip with captions,
+// its views count up, and a quiet "+ Ks" settles under it. Never says "earn money"; the numbers say it. Numbers are examples.
+export type HeroClip = { video: string; poster: string; caps: string[]; views: number };
+export type HeroKind = { label: string; rate: number; clips: HeroClip[] };
+export type HeroLabels = { views: string; note: string };
 
-/** Left: the kinds of video. Right: four clips of the picked kind, edge to edge like one video cut
- *  into four, no captions (owner, 2026-12-08). Only the picked kind's four clips load. */
-// Hero clip overlays: each clip carries ONE small glass card, and the four clips of a tab get four different kinds
-// (caption / live views / earnings / TikTok link) in different corners, so the strip never reads as four copies.
-// Captions follow MOTION.md "calm": one block per phrase, fade-up 300 ms, 150 ms fade out, one key word highlighted.
-export type HeroBadge =
-  | { type: "cap"; pos: BadgePos }
-  | { type: "views"; pos: BadgePos; n: number }
-  | { type: "earn"; pos: BadgePos; ks: string }
-  | { type: "link"; pos: BadgePos; url: string };
-type BadgePos = "tl" | "tr" | "bl" | "br" | "b";
-export type HeroLabels = { views: string; earned: string; paid: string; link: string; sent: string; note: string };
-
-const glassSm = "rounded-[12px] border border-white/15 bg-[#111829]/55 text-white backdrop-blur-xl shadow-[0_18px_50px_-18px_rgba(0,0,0,0.7)]";
-const badgeAt: Record<BadgePos, string> = {
-  tl: "left-2.5 top-2.5 origin-top-left lg:left-4 lg:top-4",
-  tr: "right-2.5 top-2.5 origin-top-right lg:right-4 lg:top-4",
-  bl: "left-2.5 bottom-2.5 origin-bottom-left lg:left-4 lg:bottom-4",
-  br: "right-2.5 bottom-2.5 origin-bottom-right lg:right-4 lg:bottom-4",
-  b: "inset-x-[7%] bottom-[8%] flex justify-center",
-};
 const compact = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${Math.round(n)}`);
+const PER = 4600; // ms per clip
+const MOVE = 600; // crop frame glides (MOTION.md carousel move, 500 ms) then lifts
+const DROP = 4150; // readout fades, phone settles back
+const COUNT = [900, 3300]; // views count up in this window
+const KS_AT = 1700; // "+ Ks" fades up
+const easeOut = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 
-function Check({ size = 20 }: { size?: number }) {
+function Caption({ text }: { text: string }) {
   return (
-    <span className="flex shrink-0 items-center justify-center rounded-full bg-[#34d399]/15 text-[#34d399]" style={{ width: size, height: size }}>
-      <Icon name="check" className="h-[60%] w-[60%]" strokeWidth={2.8} />
-    </span>
-  );
-}
-
-function ClipView({ clip, labels }: { clip: HeroClip; labels: HeroLabels }) {
-  const vid = useRef<HTMLVideoElement>(null);
-  const [st, setSt] = useState({ i: 0, out: false, p: 0 });
-  const caps = clip.caps ?? [];
-  const badge = clip.badge;
-  useEffect(() => {
-    const v = vid.current;
-    if (!v) return;
-    let raf = 0;
-    const tick = () => {
-      const d = v.duration;
-      if (d > 0) {
-        const n = Math.max(1, caps.length);
-        const seg = d / n;
-        const i = Math.min(n - 1, Math.floor(v.currentTime / seg));
-        const out = caps.length > 1 && v.currentTime - i * seg > seg - 0.15; // last 150 ms of a phrase: fade out
-        const p = Math.round((v.currentTime / d) * 50) / 50; // loop progress, in 2% steps, drives the view counter
-        setSt((o) => (o.i === i && o.out === out && o.p === p ? o : { i, out, p }));
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [caps.length]);
-
-  let card: React.ReactNode = null;
-  if (badge?.type === "cap" && caps[st.i]) {
-    card = (
-      <p key={st.i} className={`cap-in max-w-full px-3 py-1.5 text-center text-[12px] font-bold leading-[1.7] transition-opacity duration-150 sm:text-[13px] lg:text-[clamp(13px,1.1vw,17px)] ${glassSm} ${st.out ? "opacity-0" : ""}`}>
-        {caps[st.i].split(/(\[[^\]]+\])/).filter(Boolean).map((part, j) =>
-          part.startsWith("[") ? (
-            <span key={j} className="whitespace-nowrap text-[#ffa463]">{part.slice(1, -1)}</span>
-          ) : (
-            // Chrome splits Burmese inside words; keep each space-separated word whole
-            part.split(/(\s+)/).map((w, k) => (/^\s*$/.test(w) ? w : <span key={`${j}-${k}`} className="whitespace-nowrap">{w}</span>))
-          ),
-        )}
-      </p>
-    );
-  } else if (badge?.type === "views") {
-    card = (
-      <div className={`cap-in px-3 py-2 ${glassSm}`} style={{ animationDelay: "350ms" }}>
-        <div className="flex items-center gap-1.5 text-[11px] text-white/65">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#25f4ee]" />
-          TikTok · {labels.views}
-        </div>
-        <div className="mt-0.5 font-mono text-[18px] font-semibold tabular-nums leading-tight lg:text-[20px]">{compact(badge.n * (0.55 + 0.45 * st.p))}</div>
-      </div>
-    );
-  } else if (badge?.type === "earn") {
-    card = (
-      <div className={`cap-in flex items-center gap-2.5 px-3 py-2 ${glassSm}`} style={{ animationDelay: "350ms" }}>
-        <div>
-          <div className="text-[11px] text-white/65">{labels.earned}</div>
-          <div className="whitespace-nowrap font-mono text-[15px] font-semibold leading-tight text-[#ff8a3d] lg:text-[18px]">{badge.ks} Ks</div>
-        </div>
-        <span className="flex items-center gap-1 rounded-full bg-[#34d399]/15 p-0.5 text-[11px] text-[#6ee7b7] sm:pr-2">
-          <Check size={16} />
-          <span className="whitespace-nowrap max-sm:hidden">{labels.paid}</span>
-        </span>
-      </div>
-    );
-  } else if (badge?.type === "link") {
-    card = (
-      <div className={`cap-in w-[190px] p-2.5 lg:w-[210px] ${glassSm}`} style={{ animationDelay: "350ms" }}>
-        <div className="text-[11px] text-white/60">{labels.link}</div>
-        <div className="mt-1 flex h-[28px] items-center overflow-hidden whitespace-nowrap rounded-[8px] bg-[#192136] px-2 font-mono text-[11px]">{badge.url}</div>
-        <div className="mt-1.5 flex items-center gap-1.5 text-[12px]">
-          <Check size={18} />
-          {labels.sent}
-        </div>
-      </div>
-    );
-  }
-  return (
-    <>
-      <video ref={vid} src={clip.video} poster={clip.poster} autoPlay muted loop playsInline preload="auto" className="h-full w-full object-cover" />
-      {card && (
-        <div aria-hidden className={`pointer-events-none absolute max-sm:scale-[.82] ${badge ? badgeAt[badge.pos] : ""}`}>
-          {card}
-        </div>
+    <p className="cap-in rounded-[10px] bg-[#0b1226]/70 px-2.5 py-1 text-center text-[12px] font-bold leading-[1.7] text-white backdrop-blur-md lg:text-[clamp(11px,0.95vw,14px)]">
+      {text.split(/(\[[^\]]+\])/).filter(Boolean).map((part, j) =>
+        part.startsWith("[") ? (
+          <span key={j} className="whitespace-nowrap text-[#ffa463]">{part.slice(1, -1)}</span>
+        ) : (
+          // Chrome splits Burmese inside words; keep each space-separated word whole
+          part.split(/(\s+)/).map((w, k) => (/^\s*$/.test(w) ? w : <span key={`${j}-${k}`} className="whitespace-nowrap">{w}</span>))
+        ),
       )}
-    </>
+    </p>
   );
 }
 
 export function HeroKinds({ heading, items, labels }: { heading: string; items: HeroKind[]; labels: HeroLabels }) {
   const [on, setOn] = useState(0);
-  const clips = items[on].clips;
-  // one white chip that glides to the picked tab (MOTION.md carousel move: 500 ms ease-move, here 320 ms for a small hop)
-  const list = useRef<HTMLDivElement>(null);
+  const [st, setSt] = useState({ i: 0, t: DROP - 1 }); // server/no-JS: first clip, lifted, final numbers
+  const auto = useRef(true); // move on to the next kind after four clips, until the visitor picks a tab
+  const box = useRef<HTMLDivElement>(null);
+
+  // one white chip that glides to the picked tab
   const btns = useRef<(HTMLButtonElement | null)[]>([]);
   const [pill, setPill] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   useEffect(() => {
@@ -144,35 +56,127 @@ export function HeroKinds({ heading, items, labels }: { heading: string; items: 
     addEventListener("resize", place);
     return () => removeEventListener("resize", place);
   }, [on]);
+
+  // the clock: runs only while the section is on screen and the tab is visible
+  useEffect(() => {
+    if (reduced()) return;
+    let raf = 0;
+    let seen = false;
+    let i = 0;
+    let start = performance.now();
+    let pausedAt = 0;
+    const io = new IntersectionObserver(([e]) => {
+      const was = seen;
+      seen = e.isIntersecting && document.visibilityState === "visible";
+      if (seen && !was) { start += pausedAt ? performance.now() - pausedAt : 0; pausedAt = 0; raf = requestAnimationFrame(tick); }
+      if (!seen && was) { pausedAt = performance.now(); cancelAnimationFrame(raf); }
+    });
+    const tick = (now: number) => {
+      let t = now - start;
+      if (t >= PER) {
+        start = now;
+        t = 0;
+        i += 1;
+        if (i >= 4) {
+          i = 0;
+          if (auto.current) setOn((k) => (k + 1) % items.length);
+        }
+      }
+      const q = Math.floor(t / 33) * 33; // ~30 fps is plenty for a counter
+      setSt((o) => (o.i === i && o.t === q ? o : { i, t: q }));
+      raf = requestAnimationFrame(tick);
+    };
+    setSt({ i: 0, t: 0 });
+    if (box.current) io.observe(box.current);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [on, items.length]);
+
+  const kind = items[on];
+  const clip = kind.clips[st.i];
+  const lifted = st.t >= MOVE && st.t < DROP;
+  const live = st.t >= MOVE; // video mounted
+  const p = easeOut((st.t - COUNT[0]) / (COUNT[1] - COUNT[0]));
+  const views = clip.views * p;
+  const ks = Math.round((views / 1000) * kind.rate);
+  const readout = st.t >= COUNT[0] && st.t < DROP;
+  const capIdx = st.t < MOVE + 300 ? -1 : st.t < MOVE + 1650 ? 0 : 1;
+  const pos = { "--i": st.i } as React.CSSProperties;
+  const glide = "transition-[left,translate,scale,box-shadow,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)]";
+
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 pt-8 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-8">
+    <div ref={box} className="grid grid-cols-[minmax(0,1fr)] gap-6 pt-8 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-8">
       <div>
         <div className="flex items-center gap-2.5 text-[15px] font-semibold text-white"><span className="h-2.5 w-2.5 bg-white/40" />{heading}</div>
-        <div ref={list} role="tablist" className="relative -mx-5 mt-4 flex gap-1.5 overflow-x-auto px-5 pb-1 lg:mx-0 lg:mt-6 lg:flex-col lg:items-start lg:overflow-visible lg:px-0">
+        <div role="tablist" className="relative -mx-5 mt-4 flex gap-1.5 overflow-x-auto px-5 pb-1 lg:mx-0 lg:mt-6 lg:flex-col lg:items-start lg:overflow-visible lg:px-0">
           {pill && (
             <span aria-hidden className="absolute left-0 top-0 bg-white transition-[transform,width,height] duration-300 ease-[cubic-bezier(.2,.8,.2,1)]"
               style={{ transform: `translate(${pill.x}px, ${pill.y}px)`, width: pill.w, height: pill.h }} />
           )}
-          {items.map((x, i) => (
-            <button key={x.label} ref={(el) => { btns.current[i] = el; }} type="button" role="tab" aria-selected={on === i} onClick={() => setOn(i)}
+          {items.map((x, k) => (
+            <button key={x.label} ref={(el) => { btns.current[k] = el; }} type="button" role="tab" aria-selected={on === k}
+              onClick={() => { auto.current = false; setOn(k); }}
               className={`press relative shrink-0 px-3 py-1.5 text-[15px] transition-[color,background-color,translate] duration-200 focus-visible:outline-white/60 ${
-                on === i ? `${pill ? "" : "bg-white "}font-semibold text-[#0d1630]` : "bg-white/[0.07] text-white/70 hover:bg-white/[0.14] hover:text-white lg:hover:translate-x-1"
+                on === k ? `${pill ? "" : "bg-white "}font-semibold text-[#0d1630]` : "bg-white/[0.07] text-white/70 hover:bg-white/[0.14] hover:text-white lg:hover:translate-x-1"
               }`}>{x.label}</button>
           ))}
         </div>
       </div>
-      {/* hover: the clip under the cursor pops forward, the others step back */}
-      <div className="group/strip -mx-5 flex snap-x snap-mandatory overflow-x-auto sm:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible">
-        {clips.map((c, i) => (
-          <div key={`${on}-${i}`} className="clip-pop relative aspect-[4/5] w-[46%] shrink-0 snap-start sm:w-[30%] lg:w-auto">
-            <div className="clip-in h-full w-full overflow-hidden bg-white/5" style={{ animationDelay: `${i * 70}ms` }}>
-              <ClipView clip={c} labels={labels} />
+
+      <div aria-hidden className="pt-[4%]">
+        <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[340px] lg:max-w-none">
+          <div className="relative">
+          {/* the long video: four clips edge to edge, dimmed (phones: only the current one) */}
+          <div className="grid grid-cols-1 overflow-hidden rounded-[6px] lg:grid-cols-4">
+            {kind.clips.map((c, k) => (
+              <div key={`${on}-${k}`} className={`clip-in relative aspect-[3/4] bg-white/5 ${k === st.i ? "" : "max-lg:hidden"}`} style={{ animationDelay: `${k * 70}ms` }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={c.poster} alt="" className="h-full w-full object-cover brightness-[.38] saturate-[.7]" />
+              </div>
+            ))}
+          </div>
+
+          {/* the crop frame, which becomes the phone clip */}
+          <div style={pos}
+            className={`absolute inset-y-0 left-[12.5%] w-[75%] lg:left-[calc(var(--i)*25%+3.125%)] lg:w-[18.75%] ${glide} ${lifted ? "z-10 -translate-y-[3%] scale-[1.12]" : ""}`}>
+            <div className={`relative h-full w-full overflow-hidden rounded-[22px] border-[1.5px] lg:rounded-[26px] ${glide} ${
+              lifted ? "border-white/15 shadow-[0_30px_70px_-20px_rgba(0,0,0,.9)]" : "border-[#ff8a3d]"}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={clip.poster} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              {live && <video key={`${on}-${st.i}`} src={clip.video} autoPlay muted playsInline preload="auto" className="absolute inset-0 h-full w-full object-cover" />}
+              {capIdx >= 0 && clip.caps[capIdx] && (
+                <div key={`${on}-${st.i}-${capIdx}`} className="absolute inset-x-[8%] bottom-[11%] flex justify-center">
+                  <Caption text={clip.caps[capIdx]} />
+                </div>
+              )}
+            </div>
+            {/* corner marks while it is still a crop */}
+            {(["left-0 top-0 border-l-2 border-t-2", "right-0 top-0 border-r-2 border-t-2", "left-0 bottom-0 border-l-2 border-b-2", "right-0 bottom-0 border-r-2 border-b-2"] as const).map((c) => (
+              <span key={c} className={`absolute -m-1 h-3.5 w-3.5 border-[#ff8a3d] transition-opacity duration-300 ${c} ${lifted ? "opacity-0" : ""}`} />
+            ))}
+          </div>
+          </div>
+
+          {/* editor timeline with the cut range */}
+          <div className="relative mt-11 h-[2px] bg-white/10">
+            <span style={pos} className={`absolute inset-y-0 left-[12.5%] w-[75%] bg-[#ff8a3d] lg:left-[calc(var(--i)*25%+3.125%)] lg:w-[18.75%] ${glide}`} />
+          </div>
+
+          {/* the result, under the clip */}
+          <div style={pos}
+            className={`absolute left-1/2 mt-3 -translate-x-1/2 whitespace-nowrap text-center lg:left-[calc(var(--i)*25%+12.5%)] transition-[left,opacity] ease-[cubic-bezier(.2,.8,.2,1)] ${readout ? "opacity-100 duration-500" : "opacity-0 duration-150"}`}>
+            <div className="flex items-center justify-center gap-1.5 font-mono text-[12px] tabular-nums text-white/60">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#25f4ee]" />
+              {compact(views)} {labels.views}
+            </div>
+            <div className={`mt-0.5 font-mono text-[20px] font-semibold tabular-nums text-[#ff8a3d] transition-[opacity,translate] duration-300 ease-[cubic-bezier(.16,1,.3,1)] lg:text-[22px] ${
+              st.t >= KS_AT ? "" : "translate-y-3 opacity-0"}`}>
+              + {fmt(ks)} Ks
             </div>
           </div>
-        ))}
-        <p className="col-span-4 mt-3 hidden text-[12px] text-white/50 lg:block">{labels.note}</p>
+          <div className="h-[68px]" />
+        </div>
+        <p className="text-center text-[12px] text-white/45 lg:text-left">{labels.note}</p>
       </div>
-      <p className="-mt-3 text-[12px] text-white/50 lg:hidden">{labels.note}</p>
     </div>
   );
 }
