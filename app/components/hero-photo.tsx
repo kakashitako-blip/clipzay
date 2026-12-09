@@ -1,6 +1,6 @@
 "use client";
 // Hero block (owner's pick, 2026-12-09): one cinematic photo (AI, a fictional person) and a payout story told by three
-// glass cards: clip approved, views count up, then the payout. Loops through the kinds. Numbers are examples (labelled).
+// glass cards: clip approved, views count up, then the payout. Loops through the kinds.
 import { useEffect, useRef, useState } from "react";
 
 export type PKind = { label: string; views: number; rate: number; poster: string };
@@ -13,7 +13,6 @@ export type PLabels = {
   viewsSub: string;
   payout: string;
   payoutSub: string;
-  example: string;
 };
 
 const PER = 7000;
@@ -158,9 +157,7 @@ export function PayoutScene({ img, pos, mobilePos, flip, items, labels }: { img:
           </Card>
         </div>
 
-        <div className="absolute bottom-3 right-5 hidden text-[11px] text-white/45 sm:block">{labels.example}</div>
       </div>
-      <div className="px-5 pb-4 pt-0 text-[11px] text-white/45 sm:hidden">{labels.example}</div>
     </div>
   );
 }

@@ -84,7 +84,6 @@ export default async function Home() {
                   viewsSub: "TikTok မှ စစ်ပြီး",
                   payout: "ငွေလွှဲပြီး",
                   payoutSub: "သောကြာနေ့ · KBZPay",
-                  example: "ကိန်းဂဏန်းများသည် ဥပမာသာ ဖြစ်ပါတယ်။",
                 }
               : {
                   line1: "Post a clip.",
@@ -95,7 +94,6 @@ export default async function Home() {
                   viewsSub: "Checked on TikTok",
                   payout: "Payout sent",
                   payoutSub: "Friday · KBZPay",
-                  example: "Numbers are examples.",
                 }}
           />
         </div>
@@ -154,7 +152,7 @@ export default async function Home() {
   );
 }
 
-// Hero payout story: example numbers only (labelled on screen). Views on one clip, and the campaign rate (Ks per 1,000 views), per kind.
+// Hero payout story: example numbers. Views on one clip, and the campaign rate (Ks per 1,000 views), per kind.
 // The photo is AI-made (OpenArt Nano Banana Pro, 2026-12-09); the woman in it is fictional.
 const heroViews = { podcast: 48200, trailer: 124000, reality: 58600, stream: 36100, vlog: 41900 };
 const heroRate = { podcast: 300, trailer: 200, reality: 250, stream: 300, vlog: 350 };
