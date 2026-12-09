@@ -6,7 +6,7 @@ HOST=$(grep '^HOST=' deploy/deploy.sh | cut -d= -f2)
 APP=$(grep '^APP=' deploy/deploy.sh | cut -d= -f2)
 printf "Claude API key (hidden): "; stty -echo; read -r KEY; stty echo; echo
 KEY=$(printf '%s' "$KEY" | tr -d '[:space:]"'"'"'')
-case "$KEY" in sk-ant-api*) ;; sk-ant-admin*) echo "That is an Admin key. Create a normal API key (Console -> API keys)."; exit 1;; *) echo "That doesn't look like a Claude API key (it starts with sk-ant-api)"; exit 1;; esac
+case "$KEY" in sk-ant-admin*) echo "That is an Admin key. Create a normal API key (Console -> API keys)."; exit 1;; sk-ant-*) ;; *) echo "That doesn't look like a Claude API key (it starts with sk-ant-)"; exit 1;; esac
 # Check the key with Anthropic before saving it (key is sent via stdin, never on the command line).
 CODE=$(printf 'x-api-key: %s\nanthropic-version: 2023-06-01\n' "$KEY" | curl -s -o /dev/null -w '%{http_code}' -H @- https://api.anthropic.com/v1/models)
 case "$CODE" in
