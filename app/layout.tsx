@@ -11,6 +11,7 @@ import { DEMO_MODE, mmk } from "@/lib/config";
 import { setLangAction, signOutAction } from "./actions";
 import { AccountMenu, HeaderFrame, LangToggle, MobileMenu, ThemeToggle, NavLinks, PageTransition, ScrollReveal, LandingOnly } from "./components/client";
 import { SocialLinks } from "./components/social";
+import { ChatWidget } from "./components/chat-widget";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"], preload: false }); // fallback only: Walone covers Latin
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -245,6 +246,26 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
         </footer>
         </LandingOnly>
+        <ChatWidget
+          lang={lang}
+          labels={
+            lang === "en"
+              ? {
+                  open: "Ask ShalClip", title: "ShalClip help", sub: "AI assistant · answers any time", close: "Close",
+                  hello: "Hi! Ask me anything about ShalClip: how clipping works, getting paid, views, or launching a campaign.",
+                  placeholder: "Type your question…", send: "Send",
+                  note: "Answers are by AI and can be wrong. For your own balance or clips, check your dashboard.",
+                  suggestions: ["How do I start clipping?", "When do I get paid?", "How are views checked?", "How do brands launch a campaign?"],
+                }
+              : {
+                  open: "ShalClip ကို မေးမယ်", title: "ShalClip အကူအညီ", sub: "AI အကူ · အချိန်မရွေး ဖြေပေးတယ်", close: "ပိတ်မယ်",
+                  hello: "မင်္ဂလာပါ။ ShalClip အကြောင်း ဘာမဆို မေးလို့ရပါတယ် — ကလစ်လုပ်ပုံ၊ ငွေရပုံ၊ view စစ်ပုံ၊ campaign တင်ပုံ။",
+                  placeholder: "မေးခွန်း ရေးပါ…", send: "ပို့မယ်",
+                  note: "AI ဖြေတာမို့ မှားနိုင်ပါတယ်။ ကိုယ့်ငွေ၊ ကိုယ့်ကလစ် အခြေအနေကို dashboard မှာ စစ်ပါ။",
+                  suggestions: ["ကလစ် ဘယ်လို စလုပ်ရမလဲ?", "ငွေ ဘယ်တော့ ရမလဲ?", "View တွေကို ဘယ်လို စစ်လဲ?", "Brand က campaign ဘယ်လို တင်ရလဲ?"],
+                }
+          }
+        />
       </body>
     </html>
   );
