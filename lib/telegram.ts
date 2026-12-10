@@ -87,7 +87,7 @@ export function announceCampaign(c: { id: number; title: string; brand_name?: st
   const chats = campaignAlertChats();
   const html =
     `🆕 <b>Campaign အသစ်</b>${c.brand_name ? ` — ${esc(c.brand_name)}` : ""}\n<b>${esc(c.title)}</b>\n` +
-    (c.kind === "ugc" ? `UGC · ဗီဒီယိုတစ်ပုဒ် <b>${mmk(c.rate_per_1k, "ကျပ်")}</b>` : `View ၁,၀၀၀ ကို <b>${mmk(c.rate_per_1k, "ကျပ်")}</b>`) + ` · Budget ${mmk(c.pool, "ကျပ်")}\n${SITE}/campaigns/${c.id}\n\n` +
+    (c.kind === "ugc" ? "UGC (ကိုယ်တိုင် ရိုက်) · " : "") + `View ၁,၀၀၀ ကို <b>${mmk(c.rate_per_1k, "ကျပ်")}</b>` + ` · Budget ${mmk(c.pool, "ကျပ်")}\n${SITE}/campaigns/${c.id}\n\n` +
     `<i>ဒီ alert မလိုရင် /nocampaigns</i>`;
   void (async () => {
     for (const chat of chats) {

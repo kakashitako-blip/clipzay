@@ -1,5 +1,5 @@
 // FAQ content for /help. Numbers come from config so the answers never drift from the real rules.
-import { FEE_PCT, grossFor, HOLD_DAYS, UGC_MIN_PRICE, MIN_DEPOSIT, MIN_RATE, MIN_WITHDRAW, NEW_CLIPPER_CAP, NEW_CLIPPER_CLIPS, PAYOUT_DAY } from "./config";
+import { FEE_PCT, grossFor, HOLD_DAYS, MIN_DEPOSIT, MIN_RATE, MIN_WITHDRAW, NEW_CLIPPER_CAP, NEW_CLIPPER_CLIPS, PAYOUT_DAY } from "./config";
 import type { Lang } from "./i18n";
 
 type QA = { q: string; a: string };
@@ -86,7 +86,7 @@ export function faq(lang: Lang): FaqGroup[] {
           },
           {
             q: "What is a UGC campaign?",
-            a: `UGC (user-generated content) means creators film a video about your product (a review, an unboxing, a try-on) and upload the file to ShalClip. You watch it, approve it, download it, and post it on your own page or run it as an ad. Their followers don't matter. You set a fixed price per video (from ${ks(UGC_MIN_PRICE)}) and pay only for the videos you approve. The same ${FEE_PCT}% fee goes on top of the budget.`,
+            a: `UGC (user-generated content) campaigns have no footage to cut. Creators film their own new video about your product or place (a review, an unboxing, a customer filming the food at your restaurant), post it on their own TikTok and submit the link. You approve each video, and you pay per 1,000 verified views, the same as clipping. Real customers posting about you reads as trust, not as an ad, and you don't have to post anything yourself. The same ${FEE_PCT}% fee goes on top of the budget.`,
           },
           {
             q: "Do I only pay for real views?",
@@ -171,7 +171,7 @@ export function faq(lang: Lang): FaqGroup[] {
         },
         {
           q: "UGC campaign ဆိုတာ ဘာလဲ?",
-          a: `UGC (user-generated content) ဆိုတာ creator တွေက သင့်ပစ္စည်းကို ရိုက်ပြီး (review၊ unboxing၊ သုံးပြတာ) ဗီဒီယို file ကို ShalClip ပေါ် တင်ပေးတာပါ။ သင်က ကြည့်၊ approve လုပ်၊ download လုပ်ပြီး ကိုယ့် page မှာ တင်တာ ဒါမှမဟုတ် ကြော်ငြာ run တာ လုပ်နိုင်ပါတယ်။ Creator ရဲ့ follower နဲ့ မဆိုင်ပါဘူး။ ဗီဒီယိုတစ်ပုဒ် ဈေးကို သင်သတ်မှတ်ပြီး (${ksMy(UGC_MIN_PRICE)} ကစ) approve လုပ်တဲ့ ဗီဒီယိုတွေအတွက်ပဲ ပေးရပါတယ်။ ဝန်ဆောင်ခ ${FEE_PCT}% ကိုလည်း budget အပေါ် ထပ်ပေါင်းပါတယ်။`,
+          a: `UGC (user-generated content) campaign မှာ ဖြတ်စရာ footage မရှိပါဘူး။ Creator တွေက သင့်ပစ္စည်း ဒါမှမဟုတ် ဆိုင်အကြောင်း ဗီဒီယိုအသစ်ကို ကိုယ်တိုင် ရိုက်ပြီး (review၊ unboxing၊ စားသောက်ဆိုင်မှာ အစားအစာကို ရိုက်တာ) ကိုယ့် TikTok မှာ တင်ပြီး link ပို့ပါတယ်။ ဗီဒီယိုတစ်ပုဒ်ချင်းကို သင် approve လုပ်ပြီး clipping လိုပဲ view ၁,၀၀၀ အလိုက် ပေးရပါတယ်။ Customer အစစ်တွေ ကိုယ်တိုင် တင်တာမို့ ကြော်ငြာလို မဖြစ်ဘဲ ယုံကြည်မှု ပိုရပြီး သင်ကိုယ်တိုင် ဘာမှ တင်စရာ မလိုပါ။ ဝန်ဆောင်ခ ${FEE_PCT}% ကိုလည်း budget အပေါ် ထပ်ပေါင်းပါတယ်။`,
         },
         {
           q: "View အစစ်အတွက်ပဲ ပေးရမှာလား?",

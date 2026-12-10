@@ -264,9 +264,9 @@ export async function createCampaignAction(_: FormState, f: FormData): Promise<F
       contentMode: s(f, "content_mode") === "specific" ? "specific" : "any",
       captionTags: s(f, "caption_tags"),
       platforms,
-      ratePer1k: ugc ? n(f, "price") : n(f, "rate"),
-      maxPerClip: ugc ? n(f, "price") : n(f, "cap"),
-      minViews: ugc ? 0 : n(f, "min_views") || 0,
+      ratePer1k: n(f, "rate"),
+      maxPerClip: n(f, "cap"),
+      minViews: n(f, "min_views") || 0,
       // end of the chosen day in Myanmar (23:59:59 UTC+6:30 = 17:29:59 UTC); stored times are UTC
       endsAt: /^\d{4}-\d{2}-\d{2}$/.test(ends) ? `${ends} 17:29:59` : null,
     });
@@ -413,37 +413,6 @@ async function requireAdmin() {
   const u = await currentUser();
   if (!u || u.role !== "admin") redirect("/");
   return u;
-}
-
-// Brand (or admin) decides on an uploaded UGC video: approve pays the creator the fixed price.
-export async function decideUgcAction(_: FormState, f: FormData): Promise<FormState> {
-  const u = await requireUser("brand");
-  const decision = s(f, "decision");
-  if (decision !== "approve" && decision !== "changes" && decision !== "reject") return { error: errText("bad_input", await getLang()) };
-  const approve = decision === "approve";
-  const id = n(f, "id");
-  const res = await guard(() => db.decideUgc(id, u, decision, s(f, "reason")));
-  const v = res.error ? null : db.getUgcVideo(id);
-  if (v && decision === "changes")
-    notify(
-      v.creator_id,
-      `✏️ UGC ဗီဒီယို ပြင်ခိုင်းထားပါတယ် — <b>${esc(v.campaign_title ?? "")}</b>
-ပြင်ရမှာ: ${esc(v.change_note ?? "")}
-ပြင်ပြီး file ကို ပြန်တင်ပေးပါ။
-${SITE}/campaigns/${v.campaign_id}`,
-    );
-  else if (v)
-    notify(
-      v.creator_id,
-      approve
-        ? `✅ UGC ဗီဒီယို approve ဖြစ်ပါပြီ — <b>${esc(v.campaign_title ?? "")}</b>
-<b>${mmk(v.earned, "ကျပ်")}</b> ဝင်ပါပြီ (ငွေထုတ်ရန် ခဏ ထိန်းထားပါမယ်)။
-${SITE}/dashboard`
-        : `❌ UGC ဗီဒီယို ပယ်ချခံရပါတယ် — <b>${esc(v.campaign_title ?? "")}</b>
-အကြောင်းပြချက်: ${esc(v.reject_reason ?? "")}
-${SITE}/campaigns/${v.campaign_id}`,
-    );
-  return res;
 }
 
 export async function decideDepositAction(_: FormState, f: FormData): Promise<FormState> {

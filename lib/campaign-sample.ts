@@ -23,7 +23,7 @@ type Row = {
   mode: "any" | "specific"; // clip anything from the creator, or only the linked episode/videos
   tags: string; // required caption tags
   cover: string; // /public/campaign-samples/<cover>.webp (AI-generated, fictional people), or a full path
-  kind?: "clip" | "ugc"; // UGC: rate = fixed price per approved video
+  kind?: "clip" | "ugc"; // UGC: creators film a new video and post it themselves; paid per 1,000 views like a clip
   description: string;
   rules: string[];
 };
@@ -133,23 +133,42 @@ const ROWS: Row[] = [
     rules: ["ကလစ် ၃၀–၉၀ စက္ကန့်", "မြန်မာ subtitle ထည့်ပါ", "Guest ရဲ့ စကားကို အဓိပ္ပာယ် မပြောင်းအောင် ဖြတ်ပါ"],
   },
   {
-    // UGC example (2026-12-10): creators film a review and upload the file; cover is a frame of the AI sample review video
+    // UGC examples (2026-12-10, per-view model): creators film a new video, post it on their own TikTok and submit the
+    // link; the brand approves it and pays per 1,000 views. Skincare cover = a frame of the AI sample review video.
     kind: "ugc",
     brand: "Shwe Glow · skincare",
     title: "Sunscreen review videos — film it at home",
     platforms: "tiktok",
-    rate: 50_000,
+    rate: 1_000,
     pool: 1_000_000,
     pct: 20,
-    max: 50_000,
+    max: 80_000,
     ends: 14,
-    minViews: 0,
+    minViews: 500,
     mode: "any",
-    tags: "",
+    tags: "#ShweGlow",
     cover: "/ugc-samples/4.jpg",
     description:
-      "ကျွန်မတို့ နေလောင်ကာ cream ကို သုံးပြတဲ့ ဗီဒီယိုတို ရိုက်ပေးပါ။ Review၊ သုံးနည်း ဒါမှမဟုတ် ပြဿနာ→အဖြေ ပုံစံ ကြိုက်တာ ရိုက်လို့ရပါတယ်။\n\nFollower မလိုပါ။ ဗီဒီယို file ကို ShalClip ပေါ် တင်ပေးရုံပါ၊ ကျွန်မတို့ page မှာ ကျွန်မတို့ တင်ပါမယ်။",
-    rules: ["ဒေါင်လိုက် 9:16၊ ၁၅–၆၀ စက္ကန့်", "ပစ္စည်းကို ရှင်းရှင်း ပြပါ", "အလင်းကောင်းတဲ့ နေရာမှာ ရိုက်ပါ", "Logo / watermark မထည့်ပါနဲ့"],
+      "ကျွန်မတို့ နေလောင်ကာ cream ကို ကိုယ်တိုင် သုံးပြီး ဗီဒီယိုတို ရိုက်ပေးပါ။ Review၊ သုံးနည်း ဒါမှမဟုတ် ပြဿနာ→အဖြေ ပုံစံ ကြိုက်တာ ရိုက်လို့ရပါတယ်။\n\nကိုယ့် TikTok မှာ တင်ပြီး link ကို ဒီမှာ ပို့ပါ။ ကျွန်မတို့ approve လုပ်ပြီးတာနဲ့ view ၁,၀၀၀ တိုင်း ငွေရပါမယ်။",
+    rules: ["ဒေါင်လိုက် 9:16၊ ၁၅–၆၀ စက္ကန့်", "ပစ္စည်းကို ရှင်းရှင်း ပြပါ", "တကယ် ထင်တာကို ရိုးရိုးသားသား ပြောပါ", "#ShweGlow tag ထည့်ပါ"],
+  },
+  {
+    kind: "ugc",
+    brand: "Mala Moon · hotpot restaurant",
+    title: "Film your hotpot night — get paid by views",
+    platforms: "tiktok",
+    rate: 800,
+    pool: 800_000,
+    pct: 35,
+    max: 60_000,
+    ends: 21,
+    minViews: 500,
+    mode: "any",
+    tags: "#MalaMoonHotpot",
+    cover: "",
+    description:
+      "ဆိုင်ကို လာစားရင်း ဟင်းအိုး ဆူနေတာ၊ ဟင်းလျာတွေ၊ ဆိုင်ထဲက ပတ်ဝန်းကျင်ကို ရိုက်ပြီး ကိုယ့် TikTok မှာ တင်ပေးပါ။ Follower အများကြီး မလိုပါ။\n\nLink ကို ဒီမှာ ပို့ပါ။ Approve ဖြစ်ရင် view ၁,၀၀၀ တိုင်း ငွေရပါမယ်။",
+    rules: ["ဆိုင်မှာ ကိုယ်တိုင် စားရင်း ရိုက်ပါ", "ဆိုင်နာမည် ဒါမှမဟုတ် ဆိုင်ပုံ ပါပါစေ", "အရသာကို ရိုးရိုးသားသား ပြောပါ", "#MalaMoonHotpot tag ထည့်ပါ"],
   },
 ];
 
@@ -166,7 +185,7 @@ export const SAMPLE_CAMPAIGNS: Campaign[] = ROWS.map((r, i) => {
     content_mode: r.mode,
     extra_sources: "",
     caption_tags: r.tags,
-    cover: r.cover.startsWith("/") ? r.cover : `/campaign-samples/${r.cover}.webp`,
+    cover: !r.cover ? null : r.cover.startsWith("/") ? r.cover : `/campaign-samples/${r.cover}.webp`, // "" = no cover (brand-initial fallback)
     platforms: r.platforms,
     rate_per_1k: r.rate,
     max_per_clip: r.max,

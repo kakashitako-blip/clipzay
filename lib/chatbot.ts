@@ -61,7 +61,7 @@ export function chatSystemPrompt(): string {
 
 ## Key numbers (current settings)
 - Platform: TikTok only for now.
-- Campaign types: Clipping (clippers cut the brand's existing videos, paid per 1,000 verified views) and UGC (creators film a video about the product and UPLOAD THE FILE to ShalClip; they don't post it and followers don't matter. The brand watches, approves, downloads it and posts it on its own page or runs it as an ad. Paid a fixed price per approved video, from 30,000 Ks (most brands pay 50,000–150,000 Ks), up to 3 uploads a day per campaign, MP4/MOV up to 90 MB. The brand can approve, reject with a reason, or ask for changes up to 2 times; the creator then uploads a fixed version. Using a video that was not approved and paid for breaks the terms and can lead to legal action).
+- Campaign types: Clipping (clippers cut the brand's existing videos, paid per 1,000 verified views) and UGC (there is no footage to cut: creators film their OWN new video about the product, e.g. a customer filming the food at a restaurant or a review of a skincare product, post it on their own TikTok and submit the link. Everything else is the same as clipping: the brand approves each video, and it is paid per 1,000 verified views. Brands like it because real customers posting about them reads as trust, not as an ad, and they don't have to post anything themselves).
 - Per campaign, a clipper can add 3 clips a day until their first approved clip, then 5. Views a clip already had when it was submitted don't count, so submit right after posting.
 - Platform fee (brands): ${FEE_PCT}% ON TOP of the campaign budget. A 100,000 Ks budget means the brand pays 110,000 Ks, and the full 100,000 Ks is the clipper pool. Minimum budget: ${MIN_DEPOSIT.toLocaleString("en-US")} Ks (pays ${Math.round(MIN_DEPOSIT * (100 + FEE_PCT) / 100).toLocaleString("en-US")} Ks).
 - Minimum rate a campaign can pay: ${MIN_RATE} Ks per 1,000 views.
@@ -89,7 +89,7 @@ export function chatCampaigns(): string {
       list
         .map(
           (c) =>
-            `- ${c.title}${c.brand_name ? ` (by ${c.brand_name})` : ""}: ${c.kind === "ugc" ? `UGC campaign (upload a video file), ${c.rate_per_1k.toLocaleString("en-US")} Ks per approved video` : `${c.rate_per_1k.toLocaleString("en-US")} Ks per 1,000 views, max ${c.max_per_clip.toLocaleString("en-US")} Ks per clip`}, ${Math.max(0, c.pool - c.spent).toLocaleString("en-US")} Ks left in the pool${c.ends_at ? `, ends ${c.ends_at.slice(0, 10)}` : ""} — ${SITE}/campaigns/${c.id}`,
+            `- ${c.title}${c.brand_name ? ` (by ${c.brand_name})` : ""}: ${c.kind === "ugc" ? "UGC campaign (film your own video about the product), " : ""}${c.rate_per_1k.toLocaleString("en-US")} Ks per 1,000 views, max ${c.max_per_clip.toLocaleString("en-US")} Ks per clip, ${Math.max(0, c.pool - c.spent).toLocaleString("en-US")} Ks left in the pool${c.ends_at ? `, ends ${c.ends_at.slice(0, 10)}` : ""} — ${SITE}/campaigns/${c.id}`,
         )
         .join("\n")
     );

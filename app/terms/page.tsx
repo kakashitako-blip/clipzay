@@ -52,23 +52,19 @@ export default async function Terms() {
 
       <h2>UGC videos</h2>
       <ul>
-        <li>In a UGC campaign, creators upload a video file they made for the brief. You pay the set price only for videos you approve.</li>
         <li>
-          Once you approve a video and it is paid for, you may post it on your own pages and use it in ads, for as long as you like. You may
-          edit it (cut, subtitle, add your logo). You may not resell it or claim someone else made it.
+          In a UGC campaign, creators film a new video for the brief, post it on their own account and submit the link, like a clip.
+          You approve or reject each video, and approved videos are paid per 1,000 verified views at the campaign&apos;s rate, up to its
+          cap.
         </li>
         <li>
-          Creators: upload only your own work. Everyone who appears in the video must agree to it, and music must be free to use. A video
-          that copies someone else&apos;s work is rejected, and if it is found after payment the money is taken back.
+          Creators: post only your own new work, filmed for the brief. Everyone who appears in the video must agree to it, and music must be
+          free to use. Be honest about the product or place. Reposted or copied videos, and fake or bought views, are not paid.
         </li>
         <li>
-          A brand may ask for changes up to 2 times. The creator uploads a fixed version, and the brand then approves or rejects it.
-        </li>
-        <li>Videos that are not approved stay the creator&apos;s; the brand may not use them.</li>
-        <li>
-          Using, posting, editing or sharing a video that was not approved and paid for through ShalClip (including copies, screen
-          recordings or parts of it) is a breach of these terms and of the creator&apos;s copyright. ShalClip will close the brand&apos;s
-          account, and ShalClip and the creator may take legal action to recover at least the full video price plus costs.
+          The video stays the creator&apos;s and stays on their account. Brands may share the post with the platform&apos;s own share,
+          duet or stitch tools. Downloading it, reposting it on the brand&apos;s own pages or running it as an ad needs the creator&apos;s
+          permission.
         </li>
       </ul>
 
@@ -163,21 +159,20 @@ export default async function Terms() {
 
       <h2>UGC ဗီဒီယိုများ</h2>
       <ul>
-        <li>UGC campaign တွင် creator များက brief အတိုင်း ရိုက်ထားသော ဗီဒီယို file ကို တင်ပါသည်။ Brand က approve လုပ်သော ဗီဒီယိုများအတွက်သာ သတ်မှတ်ဈေး ပေးရပါသည်။</li>
         <li>
-          ဗီဒီယိုကို approve လုပ်ပြီး ငွေပေးပြီးသည်နှင့် brand သည် ၎င်းကို မိမိ page များတွင် တင်ခြင်း၊ ကြော်ငြာများတွင် သုံးခြင်းကို အချိန်အကန့်အသတ်မရှိ
-          ပြုလုပ်နိုင်ပါသည်။ ဖြတ်ခြင်း၊ subtitle ထည့်ခြင်း၊ logo ထည့်ခြင်း လုပ်နိုင်ပါသည်။ ပြန်ရောင်းခြင်း၊ အခြားသူ ရိုက်သည်ဟု ပြောခြင်း မပြုရပါ။
+          UGC campaign တွင် creator များက brief အတွက် ဗီဒီယိုအသစ် ရိုက်ပြီး မိမိ account တွင် တင်ကာ clip ကဲ့သို့ link ကို ပို့ပါသည်။
+          Brand က ဗီဒီယိုတစ်ပုဒ်ချင်း approve သို့မဟုတ် ပယ်ချ လုပ်ပြီး approve ဖြစ်သော ဗီဒီယိုများကို campaign ၏ နှုန်းဖြင့် အတည်ပြု view ၁,၀၀၀ တိုင်း
+          အများဆုံး ရနိုင်ငွေ အထိ ပေးပါသည်။
         </li>
         <li>
-          Creator များ — ကိုယ်တိုင် ရိုက်ထားသော ဗီဒီယိုကိုသာ တင်ပါ။ ဗီဒီယိုထဲ ပါဝင်သူအားလုံး သဘောတူရမည်ဖြစ်ပြီး သီချင်းသည် အခမဲ့သုံးခွင့်ရှိရပါမည်။
-          အခြားသူ၏ လက်ရာကို ကူးထားလျှင် ပယ်ချမည်ဖြစ်ပြီး ငွေပေးပြီးမှ တွေ့လျှင် ငွေပြန်ယူပါမည်။
+          Creator များ — brief အတွက် ကိုယ်တိုင် ရိုက်ထားသော ဗီဒီယိုအသစ်ကိုသာ တင်ပါ။ ဗီဒီယိုထဲ ပါဝင်သူအားလုံး သဘောတူရမည်ဖြစ်ပြီး သီချင်းသည်
+          အခမဲ့သုံးခွင့်ရှိရပါမည်။ ပစ္စည်း သို့မဟုတ် နေရာအကြောင်း ရိုးသားစွာ ပြောပါ။ ပြန်တင်ထားသော သို့မဟုတ် ကူးထားသော ဗီဒီယိုနှင့် view အတု၊
+          ဝယ်ထားသော view များကို ငွေမပေးပါ။
         </li>
-        <li>Brand သည် ဗီဒီယိုတစ်ပုဒ်ကို ၂ ကြိမ်အထိ ပြင်ခိုင်းနိုင်ပါသည်။ Creator က ပြင်ပြီးသား ဗီဒီယိုကို ပြန်တင်ပြီး brand က approve သို့မဟုတ် ပယ်ချ လုပ်ပါသည်။</li>
-        <li>Approve မဖြစ်သော ဗီဒီယိုများသည် creator ၏ ပိုင်ဆိုင်မှုသာ ဖြစ်ပြီး brand က အသုံးမပြုရပါ။</li>
         <li>
-          ShalClip မှတစ်ဆင့် approve လုပ်ပြီး ငွေမပေးရသေးသော ဗီဒီယို (copy၊ screen record သို့မဟုတ် အပိုင်းအစ အပါအဝင်) ကို အသုံးပြုခြင်း၊ တင်ခြင်း၊
-          ပြင်ခြင်း၊ မျှဝေခြင်းသည် ဤစည်းကမ်းနှင့် creator ၏ မူပိုင်ခွင့်ကို ချိုးဖောက်ခြင်း ဖြစ်ပါသည်။ ShalClip က brand ၏ account ကို ပိတ်မည်ဖြစ်ပြီး ShalClip နှင့်
-          creator က ဗီဒီယိုဈေး အပြည့်နှင့် ကုန်ကျစရိတ်များ ပြန်ရရန် ဥပဒေကြောင်းအရ အရေးယူနိုင်ပါသည်။
+          ဗီဒီယိုသည် creator ၏ ပိုင်ဆိုင်မှု ဖြစ်ပြီး creator ၏ account ပေါ်တွင်သာ ရှိပါသည်။ Brand များသည် platform ၏ share၊ duet၊ stitch
+          လုပ်ဆောင်ချက်များဖြင့် မျှဝေနိုင်ပါသည်။ ဒေါင်းယူခြင်း၊ brand ၏ page တွင် ပြန်တင်ခြင်း သို့မဟုတ် ကြော်ငြာ run ခြင်းအတွက် creator ၏
+          ခွင့်ပြုချက် လိုပါသည်။
         </li>
       </ul>
 

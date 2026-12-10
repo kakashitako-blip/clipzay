@@ -80,17 +80,17 @@ export default async function NewCampaign() {
           <div className="space-y-2">
             <input name="source_url" type="url" placeholder="https://facebook.com/… · https://drive.google.com/…" className="input" />
             {[1, 2, 3].map((i) => (
-              <input key={i} name={`source_${i}`} type="url" placeholder={t("source_more_ph")} className="input" />
+              <input key={i} name={`source_${i}`} type="url" placeholder={t("source_more_ph")} className="input group-has-[input[name=kind][value=ugc]:checked]:hidden" />
             ))}
           </div>
           <p className="mt-1.5 text-xs text-muted group-has-[input[name=kind][value=ugc]:checked]:hidden">{t("source_links_h")}</p>
         </div>
-        <div className="group-has-[input[name=kind][value=ugc]:checked]:hidden">
+        <div>
           <label className="label">{t("caption_tags")}</label>
           <input name="caption_tags" maxLength={200} placeholder="@yourname #yourhashtag" autoCapitalize="none" spellCheck={false} className="input font-mono" />
           <p className="mt-1.5 text-xs text-muted">{t("caption_tags_h")}</p>
         </div>
-        <fieldset className="group-has-[input[name=kind][value=ugc]:checked]:hidden">
+        <fieldset>
           <legend className="label">{t("platforms")}</legend>
           <div className="flex flex-wrap gap-2">
             {ACTIVE_PLATFORMS.length === 1 ? (
@@ -108,18 +108,16 @@ export default async function NewCampaign() {
             )}
           </div>
         </fieldset>
-        <div className="hidden group-has-[input[name=kind][value=ugc]:checked]:block">
-          <label className="label">{t("price_per_video")}</label>
-          <input name="price" inputMode="numeric" defaultValue="50000" className="input font-mono" />
-          <p className="mt-1.5 text-xs text-muted">{t("ugc_price_h")}</p>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-3 group-has-[input[name=kind][value=ugc]:checked]:hidden">
+        <div className="grid gap-4 sm:grid-cols-3">
           <div>
             <label className="label">{t("rate")}</label>
             <input name="rate" inputMode="numeric" defaultValue="1500" className="input font-mono" />
           </div>
           <div>
-            <label className="label">{t("cap")}</label>
+            <label className="label">
+              <span className="group-has-[input[name=kind][value=ugc]:checked]:hidden">{t("cap")}</span>
+              <span className="hidden group-has-[input[name=kind][value=ugc]:checked]:inline">{t("cap_video")}</span>
+            </label>
             <input name="cap" inputMode="numeric" defaultValue="150000" className="input font-mono" />
           </div>
           <div>
