@@ -10,7 +10,25 @@ export default async function NewCampaign() {
   return (
     <div className="mx-auto max-w-2xl">
       <h1 className="mb-6 text-3xl font-semibold tracking-tight">{t("new_campaign")}</h1>
-      <ActionForm action={createCampaignAction} className="card space-y-4 p-6">
+      <ActionForm action={createCampaignAction} className="group card space-y-4 p-6">
+        {/* campaign type: the fields below switch with it (pure CSS, :has) */}
+        <fieldset>
+          <legend className="label">{t("kind_title")}</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {(["clip", "ugc"] as const).map((k) => (
+              <label
+                key={k}
+                className="flex cursor-pointer gap-3 rounded-2xl border border-line p-4 has-[:checked]:border-lime has-[:checked]:bg-lime/[0.04]"
+              >
+                <input type="radio" name="kind" value={k} defaultChecked={k === "clip"} className="mt-1 accent-lime" />
+                <span>
+                  <span className="block text-sm font-semibold">{t(k === "clip" ? "kind_clip" : "kind_ugc")}</span>
+                  <span className="mt-0.5 block text-xs leading-relaxed text-muted">{t(k === "clip" ? "kind_clip_d" : "kind_ugc_d")}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <div>
           <label className="label">{t("title")}</label>
           <input name="title" required maxLength={90} placeholder="e.g. Best moments from my PUBG stream" className="input" />
@@ -33,7 +51,7 @@ export default async function NewCampaign() {
           <label className="label">{t("rules")}</label>
           <textarea name="rules" rows={3} placeholder={t("rules_ph")} className="input" />
         </div>
-        <fieldset>
+        <fieldset className="group-has-[input[name=kind][value=ugc]:checked]:hidden">
           <legend className="label">{t("content_mode")}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
             {(["any", "specific"] as const).map((m) => (
@@ -51,14 +69,17 @@ export default async function NewCampaign() {
           </div>
         </fieldset>
         <div>
-          <label className="label">{t("source_links")}</label>
+          <label className="label">
+            <span className="group-has-[input[name=kind][value=ugc]:checked]:hidden">{t("source_links")}</span>
+            <span className="hidden group-has-[input[name=kind][value=ugc]:checked]:inline">{t("product_link")}</span>
+          </label>
           <div className="space-y-2">
-            <input name="source_url" type="url" required placeholder="https://facebook.com/… · https://drive.google.com/…" className="input" />
+            <input name="source_url" type="url" placeholder="https://facebook.com/… · https://drive.google.com/…" className="input" />
             {[1, 2, 3].map((i) => (
               <input key={i} name={`source_${i}`} type="url" placeholder={t("source_more_ph")} className="input" />
             ))}
           </div>
-          <p className="mt-1.5 text-xs text-muted">{t("source_links_h")}</p>
+          <p className="mt-1.5 text-xs text-muted group-has-[input[name=kind][value=ugc]:checked]:hidden">{t("source_links_h")}</p>
         </div>
         <div>
           <label className="label">{t("caption_tags")}</label>
@@ -83,14 +104,19 @@ export default async function NewCampaign() {
             )}
           </div>
         </fieldset>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="hidden group-has-[input[name=kind][value=ugc]:checked]:block">
+          <label className="label">{t("price_per_video")}</label>
+          <input name="price" inputMode="numeric" defaultValue="20000" className="input font-mono" />
+          <p className="mt-1.5 text-xs text-muted">{t("ugc_price_h")}</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3 group-has-[input[name=kind][value=ugc]:checked]:hidden">
           <div>
             <label className="label">{t("rate")}</label>
-            <input name="rate" required inputMode="numeric" defaultValue="1500" className="input font-mono" />
+            <input name="rate" inputMode="numeric" defaultValue="1500" className="input font-mono" />
           </div>
           <div>
             <label className="label">{t("cap")}</label>
-            <input name="cap" required inputMode="numeric" defaultValue="150000" className="input font-mono" />
+            <input name="cap" inputMode="numeric" defaultValue="150000" className="input font-mono" />
           </div>
           <div>
             <label className="label">{t("min_views")}</label>

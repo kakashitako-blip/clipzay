@@ -157,6 +157,7 @@ export const SAMPLE_CAMPAIGNS: Campaign[] = ROWS.map((r, i) => {
     spent: Math.round((r.pool * r.pct) / 100),
     refunded: 0,
     house: 0,
+    kind: "clip",
     status: "active",
     ends_at: r.ends === null ? null : ahead(r.ends),
     created_at: ago(i + 1),

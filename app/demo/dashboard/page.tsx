@@ -25,6 +25,7 @@ function clip(p: Partial<Clip> & Pick<Clip, "id" | "campaign_id" | "views" | "ea
   return {
     clipper_id: 0,
     social_account_id: 0,
+    base_views: 0,
     url: `https://www.tiktok.com/@${p.handle ?? "thihaedits_sc"}/video/77${String(1_000_000_000 + p.id * 7_919_123).slice(0, 15)}`,
     platform: "tiktok",
     reject_reason: null,

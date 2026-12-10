@@ -9,7 +9,7 @@ import {
 } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
-import { ACTIVE_PLATFORMS, compact, mmk, PLATFORM_LABEL, type Platform, mmDate } from "@/lib/config";
+import { ACTIVE_PLATFORMS, compact, isLocked, mmk, PLATFORM_LABEL, type Platform, mmDate } from "@/lib/config";
 import { sampleCampaign, sampleCampaignBoard } from "@/lib/campaign-sample";
 import { coverSrc } from "@/lib/caption-tags";
 import { submitClipAction } from "../../actions";
@@ -58,6 +58,8 @@ export default async function CampaignPage({
     earned: number;
     avatar?: string | null;
   }[] = sample ? sampleCampaignBoard(c) : campaignLeaderboard(c.id);
+  const ugc = c.kind === "ugc";
+  const locked = isLocked(c);
 
   return (
     <>
@@ -76,8 +78,22 @@ export default async function CampaignPage({
             </div>
             <div className="flex items-center gap-2 text-xs text-muted">
               {c.brand_name} <Status s={c.status} t={t} />
+              {ugc && <span className="pill border-line px-2 py-0.5 text-[11px] text-fg">UGC</span>}
+              {locked && <span className="pill border-warn/40 px-2 py-0.5 text-[11px] text-warn">{t("locked")}</span>}
             </div>
             <h1 className="mt-1 text-3xl font-semibold tracking-tight">{c.title}</h1>
+            {ugc ? (
+            <div className="mt-4 grid grid-cols-2 gap-2 text-center sm:gap-3">
+              <div className="rounded-xl bg-panel-2 px-2 py-3 sm:p-3">
+                <div className="font-mono text-lg font-semibold sm:text-xl text-lime">{c.rate_per_1k.toLocaleString()}</div>
+                <div className="mt-0.5 text-xs leading-snug text-muted">{t("ks")} · {t("per_video")}</div>
+              </div>
+              <div className="rounded-xl bg-panel-2 px-2 py-3 sm:p-3">
+                <div className="font-mono text-lg font-semibold sm:text-xl">{Math.max(0, Math.floor((c.pool - c.spent) / c.rate_per_1k)).toLocaleString()}</div>
+                <div className="mt-0.5 text-xs leading-snug text-muted">{t("videos_left")}</div>
+              </div>
+            </div>
+            ) : (
             <div className="mt-4 grid grid-cols-3 gap-2 text-center sm:gap-3">
               <div className="rounded-xl bg-panel-2 px-2 py-3 sm:p-3">
                 <div className="font-mono text-lg font-semibold sm:text-xl text-lime">
@@ -100,6 +116,7 @@ export default async function CampaignPage({
                 <div className="mt-0.5 text-xs leading-snug text-muted">{t("min_views")}</div>
               </div>
             </div>
+            )}
             <div className="mt-4">
               <Budget c={c} t={t} />
             </div>
@@ -137,12 +154,15 @@ export default async function CampaignPage({
                 </ul>
               </div>
             )}
+            {ugc && campaignSources(c).length === 0 ? null : (
             <div>
-              <h2 className="mb-2 font-bold">{t("source_footage")}</h2>
+              <h2 className="mb-2 font-bold">{ugc ? t("product_link") : t("source_footage")}</h2>
+              {!ugc && (
               <p className="mb-3 text-sm">
                 <span className="pill border-lime/40 text-lime">{t(c.content_mode === "specific" ? "mode_specific" : "mode_any")}</span>
                 <span className="ml-2 text-xs text-muted">{t(c.content_mode === "specific" ? "mode_specific_d" : "mode_any_d")}</span>
               </p>
+              )}
               {sample ? (
                 <span className="btn btn-ghost cursor-not-allowed opacity-70">
                   <IconLabel name="film">{t("open_footage")} ↗</IconLabel>
@@ -160,6 +180,7 @@ export default async function CampaignPage({
                 </div>
               )}
             </div>
+            )}
             {c.caption_tags && (
               <div>
                 <h2 className="mb-2 font-bold">{t("tags_title")}</h2>
@@ -173,7 +194,7 @@ export default async function CampaignPage({
               </div>
             )}
             <p className="rounded-lg bg-panel-2 p-3 text-xs text-muted">
-              {t("earnings_note")}
+              {ugc ? t("ugc_note").replace("{price}", mmk(c.rate_per_1k, t("ks"))) : `${t("earnings_note")} ${t("submit_early")}`}
             </p>
             <p className="rounded-lg border border-rose/30 bg-rose/5 p-3 text-xs text-rose/90">
               <Icon name="alert" className="mr-1.5 -mt-0.5 h-3.5 w-3.5" />{t("fraud_notice")}
@@ -224,6 +245,8 @@ export default async function CampaignPage({
               <p className="text-sm text-muted">—</p>
             ) : c.status !== "active" ? (
               <Status s={c.status} t={t} />
+            ) : locked && mine.length === 0 ? (
+              <p className="text-sm text-muted">{t("locked_d")}</p>
             ) : accounts.length === 0 ? (
               <div className="space-y-3 text-sm text-muted">
                 <p>{t("need_account_first")}</p>

@@ -82,12 +82,12 @@ export function sendBudgetAlerts() {
  * "New campaign" broadcast to every clipper who opted in — once per campaign, the first time it goes live.
  * Sent in the background ~25 messages/second (Telegram allows ~30/s per bot), so the admin's click returns at once.
  */
-export function announceCampaign(c: { id: number; title: string; brand_name?: string; rate_per_1k: number; pool: number }) {
+export function announceCampaign(c: { id: number; title: string; brand_name?: string; rate_per_1k: number; pool: number; kind?: string }) {
   if (!tgEnabled() || !claimAnnouncement(c.id)) return;
   const chats = campaignAlertChats();
   const html =
     `🆕 <b>Campaign အသစ်</b>${c.brand_name ? ` — ${esc(c.brand_name)}` : ""}\n<b>${esc(c.title)}</b>\n` +
-    `View ၁,၀၀၀ ကို <b>${mmk(c.rate_per_1k, "ကျပ်")}</b> · Budget ${mmk(c.pool, "ကျပ်")}\n${SITE}/campaigns/${c.id}\n\n` +
+    (c.kind === "ugc" ? `UGC · ဗီဒီယိုတစ်ပုဒ် <b>${mmk(c.rate_per_1k, "ကျပ်")}</b>` : `View ၁,၀၀၀ ကို <b>${mmk(c.rate_per_1k, "ကျပ်")}</b>`) + ` · Budget ${mmk(c.pool, "ကျပ်")}\n${SITE}/campaigns/${c.id}\n\n` +
     `<i>ဒီ alert မလိုရင် /nocampaigns</i>`;
   void (async () => {
     for (const chat of chats) {

@@ -1,5 +1,5 @@
 // FAQ content for /help. Numbers come from config so the answers never drift from the real rules.
-import { FEE_PCT, grossFor, HOLD_DAYS, MIN_DEPOSIT, MIN_RATE, MIN_WITHDRAW, NEW_CLIPPER_CAP, NEW_CLIPPER_CLIPS, PAYOUT_DAY } from "./config";
+import { FEE_PCT, grossFor, HOLD_DAYS, UGC_MIN_PRICE, MIN_DEPOSIT, MIN_RATE, MIN_WITHDRAW, NEW_CLIPPER_CAP, NEW_CLIPPER_CLIPS, PAYOUT_DAY } from "./config";
 import type { Lang } from "./i18n";
 
 type QA = { q: string; a: string };
@@ -85,6 +85,10 @@ export function faq(lang: Lang): FaqGroup[] {
             a: `You choose the budget (from ${ks(MIN_DEPOSIT)}) and the rate per 1,000 views. ShalClip adds a ${FEE_PCT}% fee on top, so a ${ks(100_000)} budget means you pay ${ks(grossFor(100_000))}, and the whole budget pays clippers. No monthly fee.`,
           },
           {
+            q: "What is a UGC campaign?",
+            a: `UGC (user-generated content) means creators film their own new video about your product: a review, an unboxing, a try-on. You set a fixed price per video (from ${ks(UGC_MIN_PRICE)}), check each video before it's paid, and pay only for the ones you approve. The same ${FEE_PCT}% fee goes on top of the budget.`,
+          },
+          {
             q: "Do I only pay for real views?",
             a: "Every clip's views are read from TikTok, scored for bought-view patterns, and held before payout. Suspicious clips are frozen until a human checks them; fake ones are clawed back into your pool.",
           },
@@ -164,6 +168,10 @@ export function faq(lang: Lang): FaqGroup[] {
         {
           q: "ဘယ်လောက် ကုန်မလဲ?",
           a: `Budget (${ksMy(MIN_DEPOSIT)} ကစ) နဲ့ view ၁,၀၀၀ ကို ပေးမယ့် rate ကို ကိုယ်တိုင် ရွေးပါ။ ShalClip ဝန်ဆောင်ခ ${FEE_PCT}% ကို budget အပေါ် ထပ်ပေါင်းပါတယ်။ Budget ${ksMy(100_000)} ဆိုရင် ${ksMy(grossFor(100_000))} လွှဲရပြီး budget အပြည့် clipper တွေကို ပေးပါတယ်။ လစဉ်ကြေး မရှိပါဘူး။`,
+        },
+        {
+          q: "UGC campaign ဆိုတာ ဘာလဲ?",
+          a: `UGC (user-generated content) ဆိုတာ creator တွေက သင့်ပစ္စည်းကို ကိုယ်တိုင်ရိုက်ပြီး ဗီဒီယိုအသစ် လုပ်ပေးတာပါ (review၊ unboxing၊ သုံးပြတာ)။ ဗီဒီယိုတစ်ပုဒ် ဈေးကို သင်သတ်မှတ်ပါ (${ksMy(UGC_MIN_PRICE)} ကစ)။ ငွေမပေးခင် ဗီဒီယိုတိုင်းကို စစ်ပြီး approve လုပ်တာတွေအတွက်ပဲ ပေးရပါတယ်။ ဝန်ဆောင်ခ ${FEE_PCT}% ကိုလည်း budget အပေါ် ထပ်ပေါင်းပါတယ်။`,
         },
         {
           q: "View အစစ်အတွက်ပဲ ပေးရမှာလား?",

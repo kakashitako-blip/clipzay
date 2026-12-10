@@ -252,7 +252,9 @@ export async function createCampaignAction(_: FormState, f: FormData): Promise<F
     const platforms = ACTIVE_PLATFORMS.filter((p) => f.get(`p_${p}`) === "on");
     const ends = s(f, "ends_at");
     const cover = await saveCover(f.get("cover"));
+    const ugc = s(f, "kind") === "ugc";
     id = db.createCampaign(u.id, {
+      kind: ugc ? "ugc" : "clip",
       cover,
       title: s(f, "title"),
       description: s(f, "description"),
@@ -262,9 +264,9 @@ export async function createCampaignAction(_: FormState, f: FormData): Promise<F
       contentMode: s(f, "content_mode") === "specific" ? "specific" : "any",
       captionTags: s(f, "caption_tags"),
       platforms,
-      ratePer1k: n(f, "rate"),
-      maxPerClip: n(f, "cap"),
-      minViews: n(f, "min_views") || 0,
+      ratePer1k: ugc ? n(f, "price") : n(f, "rate"),
+      maxPerClip: ugc ? n(f, "price") : n(f, "cap"),
+      minViews: ugc ? 0 : n(f, "min_views") || 0,
       // end of the chosen day in Myanmar (23:59:59 UTC+6:30 = 17:29:59 UTC); stored times are UTC
       endsAt: /^\d{4}-\d{2}-\d{2}$/.test(ends) ? `${ends} 17:29:59` : null,
     });

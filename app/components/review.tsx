@@ -102,6 +102,11 @@ export function FlaggedList({ clips, t, lang, isAdmin }: { clips: Clip[]; t: T; 
   );
 }
 
+const REJECT_REASONS: Record<"my" | "en", string[]> = {
+  en: ["Does not follow the brief", "Caption tags missing", "Low quality / hard to watch", "Not original / reposted", "Wrong product or content"],
+  my: ["Brief အတိုင်း မဟုတ်ပါ", "Caption tag မပါပါ", "Quality နိမ့်လွန်းပါတယ်", "ကိုယ်ပိုင်မဟုတ် / ပြန်တင်ထားတာပါ", "ပစ္စည်း / content မှားနေပါတယ်"],
+};
+
 export function ClipReviewList({
   clips,
   t,
@@ -116,6 +121,12 @@ export function ClipReviewList({
   if (!clips.length) return <Empty>{t("nothing_here")}</Empty>;
   return (
     <ul className="divide-y divide-line">
+      {/* common rejection reasons to pick from; a reason is required to reject (the clipper can appeal it) */}
+      <datalist id={`reasons-${lang}`}>
+        {REJECT_REASONS[lang].map((r) => (
+          <option key={r} value={r} />
+        ))}
+      </datalist>
       {clips.map((k) => (
         <li key={k.id} className="flex flex-wrap items-center gap-3 py-3">
           <div className="min-w-0 flex-1 basis-72">
@@ -132,7 +143,7 @@ export function ClipReviewList({
           </div>
           <ActionForm action={reviewClipAction} compact className="flex flex-wrap items-center gap-2">
             <input type="hidden" name="id" value={k.id} />
-            <input name="reason" placeholder={t("reject_reason_ph")} className="input w-48 py-1.5 text-xs" />
+            <input name="reason" list={`reasons-${lang}`} maxLength={300} placeholder={t("reject_reason_ph")} className="input w-56 py-1.5 text-xs" />
             <Submit name="decision" value="approve" className="py-1.5 text-xs">
               {t("approve")}
             </Submit>

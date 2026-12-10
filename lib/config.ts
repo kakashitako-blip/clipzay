@@ -26,6 +26,18 @@ export const VIEW_DROP_SETTLE = 0.03; // ≥3% lower → earnings follow the vie
 export const VIEW_DROP_FREEZE = 0.1; // ≥10% below the peak → frozen for review
 export const PAYOUT_DAY = process.env.PAYOUT_DAY ?? "Friday"; // admin sends payouts once a week
 export const MIN_RATE = 100; // MMK per 1,000 views — floor so campaigns are worth clipping
+// UGC campaigns (2026-12-10): creators make their OWN video about the product and get a fixed price per approved video.
+// Stored in the same columns as clip campaigns: rate_per_1k = price per video, max_per_clip = the same price, min_views = 0.
+export const UGC_MIN_PRICE = 5_000; // Ks per video
+// Per-campaign daily limit on new clips (Vyro-style): fewer until the clipper's first approved clip.
+export const CAMPAIGN_DAILY_NEW = 3;
+export const CAMPAIGN_DAILY = 5;
+// Near the end of a budget a clip campaign is "locked": clippers already in it keep adding clips, nobody new joins.
+export const LOCK_LEFT_PCT = 10;
+export type CampaignKind = "clip" | "ugc";
+export function isLocked(c: { kind?: string; status: string; pool: number; spent: number }): boolean {
+  return c.kind !== "ugc" && c.status === "active" && c.pool > 0 && (c.pool - c.spent) * 100 < c.pool * LOCK_LEFT_PCT;
+}
 
 // TikTok is the main clip platform; YouTube Shorts is a secondary option (both are checked automatically).
 export const PLATFORMS = ["tiktok", "youtube"] as const;

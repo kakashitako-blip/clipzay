@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Fragment } from "react";
-import { ACTIVE_PLATFORMS, compact, DEMO_MODE, mmk, PLATFORM_LABEL, type Platform } from "@/lib/config";
+import { ACTIVE_PLATFORMS, compact, DEMO_MODE, isLocked, mmk, PLATFORM_LABEL, type Platform } from "@/lib/config";
 import type { Campaign, Clip } from "@/lib/db";
 import { coverSrc, missingCaptionTags } from "@/lib/caption-tags";
 import type { Key } from "@/lib/i18n";
@@ -118,6 +118,11 @@ export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
           <CoverFallback id={c.id} brand={c.brand_name} />
         )}
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgba(5,8,15,.7))]" />
+        {(c.kind === "ugc" || isLocked(c)) && (
+          <span className="absolute right-3 top-3 rounded-full bg-[#05080F]/60 px-2.5 py-1 text-[11px] font-medium text-white ring-1 ring-white/20 backdrop-blur-md">
+            {c.kind === "ugc" ? "UGC" : t("locked")}
+          </span>
+        )}
         {sample && !DEMO_MODE && (
           <span className="absolute left-3 top-3 rounded-full bg-[#05080F]/60 px-2.5 py-1 text-[11px] font-medium text-[#FDE68A] ring-1 ring-[#FDE68A]/30 backdrop-blur-md">
             {t("ex_label")}
@@ -126,7 +131,7 @@ export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
         <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
           <div className="rounded-2xl bg-[#05080F]/60 px-3 py-2 ring-1 ring-white/15 backdrop-blur-md">
             <span className="font-mono text-[26px] font-semibold leading-none tracking-tight text-[#FF8A3D]">{c.rate_per_1k.toLocaleString()}</span>
-            <span className="ml-1.5 text-[12px] text-white/75">{t("ks")} · {t("per_1k")}</span>
+            <span className="ml-1.5 text-[12px] text-white/75">{t("ks")} · {t(c.kind === "ugc" ? "per_video" : "per_1k")}</span>
           </div>
           {plats.map((p) => (
             <span key={p} className="flex items-center gap-1.5 rounded-full bg-[#05080F]/60 px-2.5 py-1 text-[11px] text-white/85 ring-1 ring-white/15 backdrop-blur-md">
@@ -144,10 +149,16 @@ export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
         <div className="mt-auto space-y-2.5">
           <Budget c={c} t={t} />
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-muted">
+            {c.kind === "ugc" ? (
+              <span>
+                <span className="font-mono text-fg">{Math.max(0, Math.floor((c.pool - c.spent) / c.rate_per_1k)).toLocaleString()}</span> {t("videos_left")}
+              </span>
+            ) : (
             <span>
               {t("max_per_clip")}: <span className="font-mono text-fg">{mmk(c.max_per_clip, t("ks"))}</span>
             </span>
-            {c.min_views > 0 && (
+            )}
+            {c.kind !== "ugc" && c.min_views > 0 && (
               <span>
                 {t("min_views")}: <span className="font-mono text-fg">{compact(c.min_views)}</span>
               </span>

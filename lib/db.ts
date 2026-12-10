@@ -9,6 +9,11 @@ import {
   HOLD_DAYS,
   MIN_DEPOSIT,
   MIN_RATE,
+  UGC_MIN_PRICE,
+  CAMPAIGN_DAILY,
+  CAMPAIGN_DAILY_NEW,
+  isLocked,
+  type CampaignKind,
   MIN_WITHDRAW,
   NEW_CLIPPER_CAP,
   NEW_CLIPPER_CLIPS,
@@ -76,7 +81,8 @@ export type Campaign = {
   caption_tags: string; // space-separated @tags / #hashtags required in the caption
   cover: string | null; // uploads/covers file name, or a "/…" public path (examples)
   platforms: string; // csv of Platform
-  rate_per_1k: number;
+  kind: CampaignKind; // clip = pay per 1K views; ugc = fixed price per approved video (stored in rate_per_1k)
+  rate_per_1k: number; // ugc: price per video
   max_per_clip: number;
   min_views: number;
   budget: number; // gross MMK deposited
@@ -118,6 +124,7 @@ export type Clip = {
   platform: Platform;
   status: ClipStatus;
   views: number; // verified views
+  base_views: number; // views it already had when submitted: not paid (-1 = first reading not taken yet)
   earned: number;
   reject_reason: string | null;
   created_at: string;
@@ -378,6 +385,8 @@ function open(): DatabaseSync {
   addCol("clips", "appeal_note", "TEXT"); // admin's answer
   addCol("clips", "appeal_decided_at", "TEXT");
   addCol("deposits", "fee", "INTEGER"); // ShalClip's cut, recorded when approved
+  addCol("campaigns", "kind", "TEXT NOT NULL DEFAULT 'clip'"); // clip | ugc
+  addCol("clips", "base_views", "INTEGER NOT NULL DEFAULT 0"); // views at submission (not paid); old clips count from 0
   addCol("campaigns", "house", "INTEGER NOT NULL DEFAULT 0"); // ShalClip's own money in this campaign (beta), no fee
   // official TikTok login (Login Kit): ownership proven by TikTok itself; tokens are AES-GCM sealed
   addCol("social_accounts", "verified_via", "TEXT"); // 'bio' | 'admin' | 'tiktok_login'
@@ -938,11 +947,18 @@ export function createCampaign(
     maxPerClip: number;
     minViews: number;
     endsAt: string | null;
+    kind?: CampaignKind;
   },
 ): number {
+  const kind: CampaignKind = c.kind === "ugc" ? "ugc" : "clip";
   if (c.title.length < 4 || c.title.length > 90) fail("bad_title");
   if (c.description.length < 10) fail("bad_description");
-  if (!/^https?:\/\/\S+$/.test(c.sourceUrl)) fail("bad_source");
+  // UGC: creators film their own video, so a product/brand link is optional
+  if (!(kind === "ugc" && !c.sourceUrl) && !/^https?:\/\/\S+$/.test(c.sourceUrl)) fail("bad_source");
+  if (kind === "ugc") {
+    if (!Number.isInteger(c.ratePer1k) || c.ratePer1k < UGC_MIN_PRICE) fail("bad_price");
+    c = { ...c, maxPerClip: c.ratePer1k, minViews: 0, contentMode: "any" };
+  }
   const extra = (c.extraSources ?? []).map((x) => x.trim()).filter(Boolean);
   if (extra.length > 3 || extra.some((x) => !/^https?:\/\/\S+$/.test(x) || x.length > 500)) fail("bad_source");
   const mode: ContentMode = c.contentMode === "specific" ? "specific" : "any";
@@ -952,8 +968,8 @@ export function createCampaign(
   if (!Number.isInteger(c.maxPerClip) || c.maxPerClip < c.ratePer1k) fail("bad_cap");
   if (!Number.isInteger(c.minViews) || c.minViews < 0) fail("bad_min_views");
   const r = run(
-    `INSERT INTO campaigns (brand_id, title, description, rules, source_url, extra_sources, content_mode, caption_tags, cover, platforms, rate_per_1k, max_per_clip, min_views, ends_at)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    `INSERT INTO campaigns (brand_id, title, description, rules, source_url, extra_sources, content_mode, caption_tags, cover, platforms, rate_per_1k, max_per_clip, min_views, ends_at, kind)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     brandId,
     c.title,
     c.description,
@@ -968,6 +984,7 @@ export function createCampaign(
     c.maxPerClip,
     c.minViews,
     c.endsAt,
+    kind,
   );
   return Number(r.lastInsertRowid);
 }
@@ -1159,8 +1176,18 @@ export function submitClip(
       clipperId,
     )!.n;
     if (today >= 30) fail("daily_limit");
+    // per campaign: 3 a day until the clipper's first approved clip, then 5
+    const inCampaign = one<{ n: number; today: number }>(
+      "SELECT COUNT(*) AS n, COUNT(CASE WHEN created_at > datetime('now','-1 day') THEN 1 END) AS today FROM clips WHERE clipper_id = ? AND campaign_id = ?",
+      clipperId,
+      campaignId,
+    )!;
+    const proven = !!one("SELECT 1 FROM clips WHERE clipper_id = ? AND status = 'approved' LIMIT 1", clipperId);
+    if (inCampaign.today >= (proven ? CAMPAIGN_DAILY : CAMPAIGN_DAILY_NEW)) fail(proven ? "campaign_daily_limit" : "campaign_daily_limit_new");
+    // budget nearly spent: only clippers already in the campaign can add clips
+    if (isLocked(c) && inCampaign.n === 0) fail("campaign_locked");
     run(
-      "INSERT INTO clips (campaign_id, clipper_id, social_account_id, url, platform, posted_at, followers, caption) VALUES (?,?,?,?,?,?,?,?)",
+      "INSERT INTO clips (campaign_id, clipper_id, social_account_id, url, platform, posted_at, followers, caption, base_views) VALUES (?,?,?,?,?,?,?,?,-1)",
       campaignId,
       clipperId,
       socialAccountId,
@@ -1241,8 +1268,12 @@ function creditClip(clipId: number) {
   if (k.status !== "approved") return;
   const c = one<Campaign>("SELECT * FROM campaigns WHERE id = ?", k.campaign_id)!;
   const trust = clipperTrust(k.clipper_id);
+  // UGC: the fixed price per approved video, whatever the views (the new-clipper cap doesn't apply: the brand approved it)
+  // Clips: only views gained after submission count (base_views)
+  const counted = Math.max(0, k.views - Math.max(0, k.base_views));
   const cap = trust.trusted ? c.max_per_clip : Math.min(c.max_per_clip, trust.cap);
-  const target = k.views >= c.min_views ? Math.min(cap, Math.floor((k.views * c.rate_per_1k) / 1000)) : 0;
+  const target =
+    c.kind === "ugc" ? c.rate_per_1k : counted >= c.min_views ? Math.min(cap, Math.floor((counted * c.rate_per_1k) / 1000)) : 0;
 
   if (target < k.earned) {
     // only claw back for real drops: views fell below what was already paid for
@@ -1288,10 +1319,11 @@ export function reviewClip(clipId: number, reviewer: { id: number; role: Role },
     const c = getCampaign(k.campaign_id)!;
     if (reviewer.role !== "admin" && c.brand_id !== reviewer.id) fail("not_found");
     if (k.status !== "pending") fail("already_decided");
+    if (!approve && reason.trim().length < 3) fail("reason_required"); // every rejection says why (appeals need it)
     run(
       "UPDATE clips SET status = ?, reject_reason = ? WHERE id = ?",
       approve ? "approved" : "rejected",
-      approve ? null : reason || "Does not follow the brief",
+      approve ? null : reason.trim().slice(0, 300),
       clipId,
     );
     if (approve) creditClip(clipId);
@@ -1335,6 +1367,12 @@ export function setVerifiedViews(clipId: number, views: number, eng?: Engagement
     if (newViews === k.views && !eng) return;
     const peak = Math.max(k.peak_views, k.views, newViews);
     run("UPDATE clips SET views = ?, peak_views = ? WHERE id = ?", newViews, peak, clipId);
+    // First reading = the views it had when submitted; those aren't paid. If the first reading only comes much
+    // later (link couldn't be read at submit), count from 0 rather than eat the clipper's real views.
+    if (k.base_views < 0) {
+      const fresh = Date.now() - Date.parse(k.created_at.replace(" ", "T") + "Z") < 2 * 3_600_000;
+      run("UPDATE clips SET base_views = ? WHERE id = ?", fresh ? newViews : 0, clipId);
+    }
     run(
       "INSERT INTO view_snapshots (clip_id, views, likes, comments, followers) VALUES (?,?,?,?,?)",
       clipId,
