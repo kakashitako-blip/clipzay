@@ -200,6 +200,14 @@ export default async function CampaignPage({
             )}
             <p className="rounded-lg bg-panel-2 p-3 text-xs text-muted">
               {ugc ? t("ugc_note").replace("{price}", mmk(c.rate_per_1k, t("ks"))) : `${t("earnings_note")} ${t("submit_early")}`}
+              {ugc && (
+                <>
+                  {" "}
+                  <Link href="/ugc" className="text-lime hover:underline">
+                    {t("ugc_what")}
+                  </Link>
+                </>
+              )}
             </p>
             {!ugc && (
             <p className="rounded-lg border border-rose/30 bg-rose/5 p-3 text-xs text-rose/90">

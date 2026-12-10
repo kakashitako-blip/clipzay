@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
 import { ACTIVE_PLATFORMS, PLATFORM_LABEL } from "@/lib/config";
@@ -28,6 +29,9 @@ export default async function NewCampaign() {
               </label>
             ))}
           </div>
+          <Link href="/ugc" target="_blank" className="mt-2 inline-block text-xs text-lime hover:underline">
+            {t("ugc_what")}
+          </Link>
         </fieldset>
         <div>
           <label className="label">{t("title")}</label>
