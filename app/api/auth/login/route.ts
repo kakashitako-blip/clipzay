@@ -3,6 +3,7 @@ import { limited, limitedKey } from "@/lib/ratelimit";
 import { signIn } from "@/lib/session";
 import { finishPendingTikTok } from "@/lib/tiktok-link";
 import { go, sameOrigin } from "@/lib/auth-post";
+import { takeNextPath } from "@/lib/next-path";
 
 // Plain form POST from /login. Errors go back as ?e=<code> (the page shows the text).
 export async function POST(req: Request) {
@@ -18,5 +19,5 @@ export async function POST(req: Request) {
   // a TikTok connect that came back to this browser while signed out (iPhone: TikTok app → Safari) finishes now
   const me = getAuthByUsername(username);
   const tt = me ? await finishPendingTikTok(me.id) : null;
-  return go(tt ? `/dashboard/accounts?tt=${tt}` : "/dashboard");
+  return go(tt ? `/dashboard/accounts?tt=${tt}` : await takeNextPath("/dashboard"));
 }

@@ -4,6 +4,7 @@ import { googleConfigured, googleProfile } from "@/lib/google-auth";
 import { startSession } from "@/lib/session";
 import { finishPendingTikTok } from "@/lib/tiktok-link";
 import { go } from "@/lib/auth-post";
+import { takeNextPath } from "@/lib/next-path";
 
 // Google redirects here with ?code&state (or ?error). Signs in the Google account's user, creating it on first visit.
 export async function GET(req: Request) {
@@ -23,7 +24,7 @@ export async function GET(req: Request) {
     await startSession(id);
     if (!known) return go(role === "brand" ? "/brand/new" : "/dashboard/accounts");
     const tt = await finishPendingTikTok(id);
-    return go(tt ? `/dashboard/accounts?tt=${tt}` : "/dashboard");
+    return go(tt ? `/dashboard/accounts?tt=${tt}` : await takeNextPath("/dashboard"));
   } catch (e) {
     console.error("google login failed:", (e as Error).message);
     return go("/login?e=google_failed");
