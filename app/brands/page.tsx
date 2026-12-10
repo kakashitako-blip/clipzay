@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getT, type Key, getLang } from "@/lib/i18n";
-import { compact, FEE_PCT, HOLD_DAYS, MIN_DEPOSIT, MIN_RATE, mmk } from "@/lib/config";
+import { compact, FEE_PCT, grossFor, HOLD_DAYS, MIN_DEPOSIT, MIN_RATE, mmk, splitDeposit } from "@/lib/config";
 import { Em, Words } from "../components/ui";
 import { Icon } from "../components/icons";
 import { CampaignLive } from "../components/brand-hero";
@@ -14,10 +14,9 @@ export default async function Brands() {
   const { t } = await getT();
   const d = (s: string) => s.replace("{d}", String(HOLD_DAYS));
 
-  // worked example from the real fee rule
-  const dep = 500_000;
-  const fee = Math.round((dep * FEE_PCT) / 100);
-  const pool = dep - fee;
+  // worked example from the real fee rule: the fee sits on top of the budget
+  const dep = grossFor(500_000);
+  const { pool, fee } = splitDeposit(dep);
   const rate = 1_000;
   const example = t("br_ex_line")
     .replace("{dep}", mmk(dep, t("ks")))
@@ -142,7 +141,7 @@ export default async function Brands() {
               <span className="font-mono font-semibold">{mmk(dep, t("ks"))}</span>
             </div>
             <div className="mt-3 flex h-3 gap-1">
-              <span className="rounded-full bg-muted/50" style={{ width: `${FEE_PCT}%` }} />
+              <span className="rounded-full bg-muted/50" style={{ width: `${(fee / dep) * 100}%` }} />
               <span className="flex-1 rounded-full bg-[linear-gradient(90deg_in_oklch,#FFA21F,#EF4A0D)]" />
             </div>
             <div className="mt-3 grid grid-cols-[auto_1fr_auto] items-start gap-4 text-sm">

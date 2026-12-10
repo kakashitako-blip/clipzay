@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getCampaign, getSetting, listClipsByCampaign, listDeposits, listPendingViewReports } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
-import { compact, FEE_PCT, MIN_DEPOSIT, mmk, PAY_LABEL, PLATFORM_LABEL, receivingAccounts, mmDate, type DepositMethod } from "@/lib/config";
+import { compact, FEE_PCT, grossFor, MIN_DEPOSIT, mmk, refundDue, PAY_LABEL, PLATFORM_LABEL, receivingAccounts, mmDate, type DepositMethod } from "@/lib/config";
 import { campaignStatusAction, changeCoverAction, depositAction } from "../../../actions";
 import { coverSrc } from "@/lib/caption-tags";
 import { ActionForm, Submit } from "../../../components/client";
@@ -222,7 +222,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="label">{t("amount")}</label>
-                    <input name="amount" required inputMode="numeric" placeholder={String(MIN_DEPOSIT)} className="input font-mono" />
+                    <input name="amount" required inputMode="numeric" placeholder={String(grossFor(MIN_DEPOSIT))} className="input font-mono" />
                   </div>
                   <div>
                     <label className="label">{t("payout_method")}</label>
@@ -244,7 +244,10 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
                   <input name="proof" type="file" accept="image/png,image/jpeg,image/webp" className="text-xs text-muted file:mr-2 file:rounded file:border-0 file:bg-panel-2 file:px-2 file:py-1 file:text-fg" />
                 </div>
                 <p className="text-[12px] text-muted">
-                  {t("fee")}: {FEE_PCT}% · {t("pool")} = {100 - FEE_PCT}%
+                  {t("fee_on_top")
+                    .replace("{pct}", String(FEE_PCT))
+                    .replace("{pool}", mmk(100_000, t("ks")))
+                    .replace("{pay}", mmk(grossFor(100_000), t("ks")))}
                 </p>
                 <Submit className="w-full">{t("fund")}</Submit>
               </ActionForm>
@@ -263,11 +266,11 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
                     <div>
                       <div className="font-mono">{mmk(d.amount, t("ks"))}</div>
                       <div className="text-xs text-muted">
-                        {PAY_LABEL[d.method]} · #{d.txn_ref} · {mmDate(d.created_at)}
+                        {d.method === "house" ? t("house_funded") : `${PAY_LABEL[d.method]} · #${d.txn_ref}`} · {mmDate(d.created_at)}
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      {d.status === "approved" && (
+                      {d.status === "approved" && d.method !== "house" && (
                         <Link href={`/brand/receipts/${d.id}`} className="text-xs text-lime hover:underline">
                           {t("receipt")}
                         </Link>
@@ -278,9 +281,9 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
                 ))}
               </ul>
             )}
-            {c.status === "ended" && c.pool - c.spent - c.refunded > 0 && (
+            {c.status === "ended" && refundDue(c) > 0 && (
               <p className="mt-3 text-xs text-warn">
-                {t("refund_due")}: {mmk(c.pool - c.spent - c.refunded, t("ks"))}
+                {t("refund_due")}: {mmk(refundDue(c), t("ks"))}
               </p>
             )}
           </section>

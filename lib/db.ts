@@ -3,7 +3,9 @@ import { mkdirSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
 import {
-  FEE_PCT,
+  grossFor,
+  refundDue,
+  splitDeposit,
   HOLD_DAYS,
   MIN_DEPOSIT,
   MIN_RATE,
@@ -80,6 +82,7 @@ export type Campaign = {
   budget: number; // gross MMK deposited
   fee: number; // platform cut
   pool: number; // budget - fee: what clippers can earn
+  house: number; // part of the budget ShalClip paid from its own money (beta campaigns), no fee
   spent: number; // credited to clippers so far
   refunded: number;
   status: CampaignStatus;
@@ -92,8 +95,9 @@ export type Deposit = {
   user_id: number;
   campaign_id: number;
   amount: number;
-  method: DepositMethod;
+  method: DepositMethod | "house"; // house = ShalClip's own money (admin), no fee
   txn_ref: string;
+  fee: number | null; // ShalClip's cut, set on approval (null on deposits approved before 2026-12-10)
   proof: string | null;
   status: "pending" | "approved" | "rejected";
   admin_note: string | null;
@@ -373,6 +377,8 @@ function open(): DatabaseSync {
   addCol("clips", "appeal_at", "TEXT");
   addCol("clips", "appeal_note", "TEXT"); // admin's answer
   addCol("clips", "appeal_decided_at", "TEXT");
+  addCol("deposits", "fee", "INTEGER"); // ShalClip's cut, recorded when approved
+  addCol("campaigns", "house", "INTEGER NOT NULL DEFAULT 0"); // ShalClip's own money in this campaign (beta), no fee
   // official TikTok login (Login Kit): ownership proven by TikTok itself; tokens are AES-GCM sealed
   addCol("social_accounts", "verified_via", "TEXT"); // 'bio' | 'admin' | 'tiktok_login'
   addCol("social_accounts", "open_id", "TEXT");
@@ -482,10 +488,12 @@ export function setSetting(key: SettingKey, value: string | null) {
  * brand money not spent yet, money owed to clippers (held + available + pending withdrawals), and ShalClip's fee.
  */
 export function moneyOverview() {
-  const c = one<{ budget: number; fee: number; pool: number; spent: number; refunded: number; unspent: number; refund_due: number }>(
+  const c = one<{ budget: number; fee: number; pool: number; spent: number; refunded: number; house: number; unspent: number; refund_due: number; house_left: number }>(
     `SELECT COALESCE(SUM(budget),0) budget, COALESCE(SUM(fee),0) fee, COALESCE(SUM(pool),0) pool, COALESCE(SUM(spent),0) spent,
-            COALESCE(SUM(refunded),0) refunded, COALESCE(SUM(pool - spent - refunded),0) unspent,
-            COALESCE(SUM(CASE WHEN status = 'ended' THEN pool - spent - refunded ELSE 0 END),0) refund_due
+            COALESCE(SUM(refunded),0) refunded, COALESCE(SUM(house),0) house,
+            COALESCE(SUM(CASE WHEN status = 'ended' THEN MAX(0, MIN(pool - house, pool - spent) - refunded) ELSE pool - spent - refunded END),0) unspent,
+            COALESCE(SUM(CASE WHEN status = 'ended' THEN MAX(0, MIN(pool - house, pool - spent) - refunded) ELSE 0 END),0) refund_due,
+            COALESCE(SUM(CASE WHEN status = 'ended' THEN pool - spent - refunded - MAX(0, MIN(pool - house, pool - spent) - refunded) ELSE 0 END),0) house_left
      FROM campaigns`,
   )!;
   const ledger = one<{ b: number; held: number }>(
@@ -501,7 +509,9 @@ export function moneyOverview() {
   )!;
   const clipperOwed = ledger.b + w.pending;
   return {
-    deposited: c.budget,
+    deposited: c.budget - c.house, // what brands paid in
+    house: c.house, // ShalClip's own money put into campaigns (beta), no fee
+    houseLeft: c.house_left, // ShalClip's own money left in ended campaigns: back with ShalClip, not owed to anyone
     fee: c.fee,
     spent: c.spent,
     refunded: c.refunded,
@@ -513,7 +523,7 @@ export function moneyOverview() {
     pendingWithdrawals: w.pending,
     pendingWithdrawalCount: w.pending_n,
     pendingDeposits,
-    shouldHold: c.budget - c.refunded - w.paid, // = fee + brandUnspent + clipperOwed
+    shouldHold: c.budget - c.refunded - w.paid, // = fee + brandUnspent + houseLeft + clipperOwed (house money must sit in the account too)
   };
 }
 /** Pending withdrawals with the clipper's details, oldest first — the Friday payout sheet. */
@@ -525,14 +535,14 @@ export function payoutSheet() {
 }
 /** One approved deposit with everything a receipt needs; only for its brand (or an admin: brandId null). */
 export function receiptFor(depositId: number, brandId: number | null) {
-  const r = one<{ id: number; user_id: number; amount: number; method: string; txn_ref: string; status: string; decided_at: string | null; created_at: string;
+  const r = one<{ id: number; user_id: number; amount: number; fee: number | null; method: string; txn_ref: string; status: string; decided_at: string | null; created_at: string;
                   campaign_id: number; title: string; display_name: string; username: string; phone: string | null }>(
-    `SELECT d.id, d.user_id, d.amount, d.method, d.txn_ref, d.status, d.decided_at, d.created_at, d.campaign_id, c.title,
+    `SELECT d.id, d.user_id, d.amount, d.fee, d.method, d.txn_ref, d.status, d.decided_at, d.created_at, d.campaign_id, c.title,
             u.display_name, u.username, u.phone
      FROM deposits d JOIN campaigns c ON c.id = d.campaign_id JOIN users u ON u.id = d.user_id WHERE d.id = ?`,
     depositId,
   );
-  if (!r || r.status !== "approved" || (brandId !== null && r.user_id !== brandId)) return null;
+  if (!r || r.status !== "approved" || r.method === "house" || (brandId !== null && r.user_id !== brandId)) return null;
   return r;
 }
 
@@ -999,7 +1009,7 @@ export function markRefunded(id: number) {
     const c = getCampaign(id);
     if (!c) fail("not_found");
     if (c.status !== "ended") fail("end_first");
-    const due = c.pool - c.spent - c.refunded;
+    const due = refundDue(c);
     if (due <= 0) fail("nothing_due");
     run("UPDATE campaigns SET refunded = refunded + ? WHERE id = ?", due, id);
   });
@@ -1013,6 +1023,33 @@ export function expireCampaigns() {
 }
 
 // ---------- deposits (brand funds a campaign) ----------
+/** ShalClip puts its own money into a campaign (beta, before brands pay): approved at once, no fee, no transfer slip.
+ *  Recorded as a deposit by the admin (so it never shows in the brand's receipts) and counted in campaigns.house. */
+export function houseFund(adminId: number, campaignId: number, amount: number, note: string): { activated: boolean } {
+  return tx(() => {
+    const c = getCampaign(campaignId);
+    if (!c) fail("not_found");
+    if (c.status === "ended") fail("campaign_ended");
+    if (!Number.isInteger(amount) || amount < c.rate_per_1k || amount > 100_000_000) fail("bad_amount");
+    run(
+      `INSERT INTO deposits (user_id, campaign_id, amount, method, txn_ref, status, admin_note, fee, decided_at)
+       VALUES (?, ?, ?, 'house', 'SHALCLIP', 'approved', ?, 0, datetime('now'))`,
+      adminId,
+      campaignId,
+      amount,
+      note || null,
+    );
+    run(
+      `UPDATE campaigns SET budget = budget + ?, pool = pool + ?, house = house + ?,
+       status = CASE WHEN status = 'draft' THEN 'active' ELSE status END, budget_alert = 0 WHERE id = ?`,
+      amount,
+      amount,
+      amount,
+      campaignId,
+    );
+    return { activated: c.status === "draft" };
+  });
+}
 export function createDeposit(
   userId: number,
   campaignId: number,
@@ -1037,7 +1074,7 @@ export function checkDeposit(userId: number, campaignId: number, amount: number,
   const c = getCampaign(campaignId);
   if (!c || c.brand_id !== userId) fail("not_found");
   if (c.status === "ended") fail("campaign_ended");
-  if (!Number.isInteger(amount) || amount < MIN_DEPOSIT) fail("min_deposit");
+  if (!Number.isInteger(amount) || amount < grossFor(MIN_DEPOSIT)) fail("min_deposit");
   if (txnRef.trim().length < 4) fail("need_txn_ref");
 }
 export function listDeposits(filter: { status?: string; userId?: number; campaignId?: number }): Deposit[] {
@@ -1066,7 +1103,8 @@ export function decideDeposit(id: number, approve: boolean, note: string) {
       id,
     );
     if (!approve) return;
-    const fee = Math.round((d.amount * FEE_PCT) / 100);
+    const { fee } = splitDeposit(d.amount);
+    run("UPDATE deposits SET fee = ? WHERE id = ?", fee, id);
     run(
       `UPDATE campaigns SET budget = budget + ?, fee = fee + ?, pool = pool + ?,
        status = CASE WHEN status = 'draft' THEN 'active' ELSE status END, budget_alert = 0 WHERE id = ?`,

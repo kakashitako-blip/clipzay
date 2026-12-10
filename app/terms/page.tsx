@@ -45,7 +45,7 @@ export default async function Terms() {
       <h2>Campaign makers</h2>
       <ul>
         <li>You must own or have the rights to the footage you provide and allow clippers to use it for your campaign.</li>
-        <li>Campaigns start after your deposit is confirmed. ShalClip keeps a {FEE_PCT}% platform fee; the rest is the clipper pool.</li>
+        <li>Campaigns start after your deposit is confirmed. ShalClip charges a {FEE_PCT}% platform fee on top of your budget (a 100,000 Ks budget costs 110,000 Ks); the full budget is the clipper pool.</li>
         <li>You pay only for verified views of approved clips. Unused budget is refunded when the campaign ends (less the platform fee).</li>
         <li>No illegal, hateful, political-campaign, gambling or adult content.</li>
       </ul>
@@ -80,7 +80,7 @@ export default async function Terms() {
       title="ဝန်ဆောင်မှု စည်းမျဉ်းများ"
       updatedLabel="နောက်ဆုံး ပြင်ဆင်သည့်နေ့ —"
       updated="၂၀၂၆ ဒီဇင်ဘာ ၁"
-      intro={`အကျဉ်းချုပ် — ကိုယ်ပိုင်အကောင့်က ကလစ်တွေပဲ တင်ပါ။ View ဝယ်ခြင်း၊ bot၊ TikTok Promote အပါအဝင် ပိုက်ဆံပေး boost လုံးဝ မလုပ်ရ။ ရငွေကို ${HOLD_DAYS} ရက် ထိန်းထားပြီး စစ်ပါတယ်။ View အတုဆိုရင် ရငွေပြန်ယူ၊ အကောင့် ban ပါမယ်။ Brand တွေက ${FEE_PCT}% platform ကြေး ပေးရပါတယ်။`}
+      intro={`အကျဉ်းချုပ် — ကိုယ်ပိုင်အကောင့်က ကလစ်တွေပဲ တင်ပါ။ View ဝယ်ခြင်း၊ bot၊ TikTok Promote အပါအဝင် ပိုက်ဆံပေး boost လုံးဝ မလုပ်ရ။ ရငွေကို ${HOLD_DAYS} ရက် ထိန်းထားပြီး စစ်ပါတယ်။ View အတုဆိုရင် ရငွေပြန်ယူ၊ အကောင့် ban ပါမယ်။ Brand တွေက budget အပေါ် ${FEE_PCT}% platform ကြေး ထပ်ပေးရပါတယ်။`}
     >
       <p className="text-sm text-muted">ဘာသာပြန်ချက်နှင့် ကွဲလွဲပါက အောက်ဆုံးရှိ အင်္ဂလိပ်ဗားရှင်းကို အတည်ယူပါသည်။</p>
       <p>ShalClip ကို အသုံးပြုခြင်းဖြင့် ဤစည်းမျဉ်းများကို သဘောတူပါသည်။ သဘောမတူပါက ဝန်ဆောင်မှုကို အသုံးမပြုပါနှင့်။</p>
@@ -129,8 +129,8 @@ export default async function Terms() {
           အသုံးပြုခွင့် ပေးရပါမည်။
         </li>
         <li>
-          သင့်ငွေထည့်မှုကို အတည်ပြုပြီးမှ campaign စတင်ပါမည်။ ShalClip က platform ကြေး {FEE_PCT}% ယူပြီး ကျန်ငွေသည် clipper များကို
-          ပေးမည့် pool ဖြစ်ပါသည်။
+          သင့်ငွေထည့်မှုကို အတည်ပြုပြီးမှ campaign စတင်ပါမည်။ ShalClip က platform ကြေး {FEE_PCT}% ကို budget အပေါ် ထပ်ယူပြီး
+          (budget ၁၀၀,၀၀၀ ကျပ်ဆိုလျှင် ၁၁၀,၀၀၀ ကျပ်) budget အပြည့်သည် clipper များကို ပေးမည့် pool ဖြစ်ပါသည်။
         </li>
         <li>
           အတည်ပြုထားသော ကလစ်များ၏ စစ်ဆေးပြီး view များအတွက်သာ ပေးရပါသည်။ Campaign ပြီးဆုံးချိန်တွင် မသုံးရသေးသော budget ကို ပြန်အမ်းပါမည်

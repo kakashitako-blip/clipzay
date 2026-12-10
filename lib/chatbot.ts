@@ -61,7 +61,7 @@ export function chatSystemPrompt(): string {
 
 ## Key numbers (current settings)
 - Platform: TikTok only for now.
-- Platform fee: ${FEE_PCT}% of each campaign deposit (brands). Minimum campaign deposit: ${MIN_DEPOSIT.toLocaleString("en-US")} Ks.
+- Platform fee (brands): ${FEE_PCT}% ON TOP of the campaign budget. A 100,000 Ks budget means the brand pays 110,000 Ks, and the full 100,000 Ks is the clipper pool. Minimum budget: ${MIN_DEPOSIT.toLocaleString("en-US")} Ks (pays ${Math.round(MIN_DEPOSIT * (100 + FEE_PCT) / 100).toLocaleString("en-US")} Ks).
 - Minimum rate a campaign can pay: ${MIN_RATE} Ks per 1,000 views.
 - Earnings are held ${HOLD_DAYS} days so fake views can be caught before payout.
 - New clippers: until ${NEW_CLIPPER_CLIPS} clips have passed the hold period, each clip pays at most ${NEW_CLIPPER_CAP.toLocaleString("en-US")} Ks.

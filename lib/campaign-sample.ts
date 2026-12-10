@@ -1,4 +1,5 @@
 import type { Campaign } from "./db";
+import { grossFor } from "./config";
 import { SAMPLE_LEADERS } from "./leaderboard-sample";
 
 /**
@@ -133,7 +134,7 @@ const ROWS: Row[] = [
 ];
 
 export const SAMPLE_CAMPAIGNS: Campaign[] = ROWS.map((r, i) => {
-  const budget = Math.round(r.pool / 0.9);
+  const budget = grossFor(r.pool); // fee on top of the pool
   return {
     id: -(i + 1),
     brand_id: 0,
@@ -155,6 +156,7 @@ export const SAMPLE_CAMPAIGNS: Campaign[] = ROWS.map((r, i) => {
     pool: r.pool,
     spent: Math.round((r.pool * r.pct) / 100),
     refunded: 0,
+    house: 0,
     status: "active",
     ends_at: r.ends === null ? null : ahead(r.ends),
     created_at: ago(i + 1),

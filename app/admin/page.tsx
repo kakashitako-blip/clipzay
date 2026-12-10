@@ -14,11 +14,12 @@ import {
 } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
-import { compact, mmk, PAY_LABEL, PLATFORM_LABEL } from "@/lib/config";
+import { compact, mmk, PAY_LABEL, PLATFORM_LABEL, refundDue } from "@/lib/config";
 import {
   decideAccountAction,
   decideDepositAction,
   decideWithdrawalAction,
+  houseFundAction,
   refreshViewsAction,
   refundAction,
 } from "../actions";
@@ -91,7 +92,7 @@ export default async function Admin() {
               <li key={d.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
                 <div className="min-w-0 flex-1 basis-72">
                   <div>
-                    <span className="font-mono text-lime">{mmk(d.amount, t("ks"))}</span> · {PAY_LABEL[d.method]} ·{" "}
+                    <span className="font-mono text-lime">{mmk(d.amount, t("ks"))}</span> · {d.method === "house" ? t("house_funded") : PAY_LABEL[d.method]} ·{" "}
                     <span className="font-mono">#{d.txn_ref}</span> <ProofLink file={d.proof} label={t("screenshot")} />
                     {d.dup_ref ? <span className="pill ml-1 border-rose/50 text-rose"><IconLabel name="alert">{t("dup_ref")}</IconLabel></span> : null}
                   </div>
@@ -187,6 +188,37 @@ export default async function Admin() {
         <ClipReviewList clips={clips} t={t} lang={lang} showCampaign />
       </Section>
 
+      <Section title={t("house_title")}>
+        <p className="mb-3 text-xs text-muted">{t("house_help")}</p>
+        {campaigns.some((c) => c.status !== "ended") ? (
+          <ActionForm action={houseFundAction} reset className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)_auto] sm:items-end">
+            <div>
+              <label className="label">Campaign</label>
+              <select name="campaign_id" required className="input">
+                {campaigns
+                  .filter((c) => c.status !== "ended")
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.title} · {c.brand_name} ({t(c.status)})
+                    </option>
+                  ))}
+              </select>
+            </div>
+            <div>
+              <label className="label">{t("amount")}</label>
+              <input name="amount" required inputMode="numeric" placeholder="100000" className="input font-mono" />
+            </div>
+            <div>
+              <label className="label">{t("house_note")}</label>
+              <input name="note" maxLength={200} placeholder="Beta" className="input" />
+            </div>
+            <Submit>{t("house_add")}</Submit>
+          </ActionForm>
+        ) : (
+          <Empty>{t("nothing_here")}</Empty>
+        )}
+      </Section>
+
       <Section title={t("campaigns")}>
         <div className="overflow-x-auto">
           <table className="tbl">
@@ -197,12 +229,13 @@ export default async function Admin() {
                 <th className="text-right">{t("pool")}</th>
                 <th className="text-right">{t("spent")}</th>
                 <th className="text-right">{t("fee")}</th>
+                <th className="text-right">{t("house_col")}</th>
                 <th className="text-right">{t("refund_due")}</th>
               </tr>
             </thead>
             <tbody>
               {campaigns.map((c) => {
-                const due = c.status === "ended" ? c.pool - c.spent - c.refunded : 0;
+                const due = c.status === "ended" ? refundDue(c) : 0;
                 return (
                   <tr key={c.id}>
                     <td>
@@ -217,6 +250,7 @@ export default async function Admin() {
                     <td className="text-right font-mono">{mmk(c.pool, t("ks"))}</td>
                     <td className="text-right font-mono">{mmk(c.spent, t("ks"))}</td>
                     <td className="text-right font-mono">{mmk(c.fee, t("ks"))}</td>
+                    <td className="text-right font-mono">{c.house > 0 ? mmk(c.house, t("ks")) : <span className="text-muted">—</span>}</td>
                     <td className="text-right">
                       {due > 0 ? (
                         <ActionForm action={refundAction} compact className="flex items-center justify-end gap-2">

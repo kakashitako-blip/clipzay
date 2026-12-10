@@ -486,6 +486,21 @@ export async function savePaymentSettingsAction(_: FormState, f: FormData): Prom
   return res;
 }
 
+// ShalClip puts its own money into a campaign (beta): no fee, no transfer slip, live at once.
+export async function houseFundAction(_: FormState, f: FormData): Promise<FormState> {
+  const admin = await requireAdmin();
+  const id = n(f, "campaign_id");
+  let activated = false;
+  const res = await guard(() => {
+    activated = db.houseFund(admin.id, id, n(f, "amount"), s(f, "note").slice(0, 200)).activated;
+  });
+  if (!res.error && activated) {
+    const c = db.getCampaign(id);
+    if (c?.status === "active") announceCampaign(c);
+  }
+  return res;
+}
+
 export async function refundAction(_: FormState, f: FormData): Promise<FormState> {
   await requireAdmin();
   return guard(() => db.markRefunded(n(f, "id")));

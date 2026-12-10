@@ -1,7 +1,19 @@
 // Platform-wide settings. Override with env vars in production.
 
-export const FEE_PCT = Number(process.env.FEE_PCT ?? 10); // platform cut of every campaign deposit
-export const MIN_DEPOSIT = Number(process.env.MIN_DEPOSIT ?? 50_000); // MMK
+export const FEE_PCT = Number(process.env.FEE_PCT ?? 10); // platform fee, added ON TOP of the campaign budget (owner, 2026-12-10)
+export const MIN_DEPOSIT = Number(process.env.MIN_DEPOSIT ?? 50_000); // MMK: smallest budget (clipper pool) per deposit; the brand pays this + fee
+/** What a brand pays splits into the clipper pool and ShalClip's fee, the fee on top: pays 110,000 → pool 100,000 + fee 10,000. */
+export function splitDeposit(amount: number): { pool: number; fee: number } {
+  const pool = Math.round((amount * 100) / (100 + FEE_PCT));
+  return { pool, fee: amount - pool };
+}
+/** What an ended campaign still owes its brand. ShalClip's own money (house) is counted as spent first, so a brand
+ *  always gets its own unspent share back and ShalClip's leftover never shows up as a refund. */
+export function refundDue(c: { pool: number; spent: number; refunded: number; house?: number }): number {
+  return Math.max(0, Math.min(c.pool - (c.house ?? 0), c.pool - c.spent) - c.refunded);
+}
+/** What a brand pays for a given budget (clipper pool): 100,000 → 110,000. */
+export const grossFor = (pool: number) => Math.round((pool * (100 + FEE_PCT)) / 100);
 export const MIN_WITHDRAW = Number(process.env.MIN_WITHDRAW ?? 5_000); // MMK
 // Bio-code account verification (paste a code in your bio). Off since 2026-12-01: TikTok Login is the only way in.
 export const BIO_VERIFY = process.env.BIO_VERIFY === "1";

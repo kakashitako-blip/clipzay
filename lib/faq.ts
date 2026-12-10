@@ -1,5 +1,5 @@
 // FAQ content for /help. Numbers come from config so the answers never drift from the real rules.
-import { FEE_PCT, HOLD_DAYS, MIN_DEPOSIT, MIN_RATE, MIN_WITHDRAW, NEW_CLIPPER_CAP, NEW_CLIPPER_CLIPS, PAYOUT_DAY } from "./config";
+import { FEE_PCT, grossFor, HOLD_DAYS, MIN_DEPOSIT, MIN_RATE, MIN_WITHDRAW, NEW_CLIPPER_CAP, NEW_CLIPPER_CLIPS, PAYOUT_DAY } from "./config";
 import type { Lang } from "./i18n";
 
 type QA = { q: string; a: string };
@@ -82,7 +82,7 @@ export function faq(lang: Lang): FaqGroup[] {
         items: [
           {
             q: "What does it cost?",
-            a: `You choose the budget (from ${ks(MIN_DEPOSIT)}) and the rate per 1,000 views. ShalClip keeps ${FEE_PCT}% of the deposit; the other ${100 - FEE_PCT}% is the pool that pays clippers. No monthly fee.`,
+            a: `You choose the budget (from ${ks(MIN_DEPOSIT)}) and the rate per 1,000 views. ShalClip adds a ${FEE_PCT}% fee on top, so a ${ks(100_000)} budget means you pay ${ks(grossFor(100_000))}, and the whole budget pays clippers. No monthly fee.`,
           },
           {
             q: "Do I only pay for real views?",
@@ -163,7 +163,7 @@ export function faq(lang: Lang): FaqGroup[] {
       items: [
         {
           q: "ဘယ်လောက် ကုန်မလဲ?",
-          a: `Budget (${ksMy(MIN_DEPOSIT)} ကစ) နဲ့ view ၁,၀၀၀ ကို ပေးမယ့် rate ကို ကိုယ်တိုင် ရွေးပါ။ ShalClip က ထည့်ငွေရဲ့ ${FEE_PCT}% ယူပြီး ကျန် ${100 - FEE_PCT}% က clipper တွေကို ပေးမယ့် pool ဖြစ်ပါတယ်။ လစဉ်ကြေး မရှိပါဘူး။`,
+          a: `Budget (${ksMy(MIN_DEPOSIT)} ကစ) နဲ့ view ၁,၀၀၀ ကို ပေးမယ့် rate ကို ကိုယ်တိုင် ရွေးပါ။ ShalClip ဝန်ဆောင်ခ ${FEE_PCT}% ကို budget အပေါ် ထပ်ပေါင်းပါတယ်။ Budget ${ksMy(100_000)} ဆိုရင် ${ksMy(grossFor(100_000))} လွှဲရပြီး budget အပြည့် clipper တွေကို ပေးပါတယ်။ လစဉ်ကြေး မရှိပါဘူး။`,
         },
         {
           q: "View အစစ်အတွက်ပဲ ပေးရမှာလား?",

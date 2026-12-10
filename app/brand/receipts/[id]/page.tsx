@@ -18,7 +18,7 @@ export default async function Receipt({ params }: { params: Promise<{ id: string
   const company = getSetting("company_name") || "ShalClip";
   const address = getSetting("company_address");
   const phone = getSetting("company_phone");
-  const fee = Math.round((r.amount * FEE_PCT) / 100);
+  const fee = r.fee ?? Math.round((r.amount * FEE_PCT) / 100); // no stored fee = approved before 2026-12-10 (fee taken out of the deposit)
   const no = `R-${String(r.id).padStart(5, "0")}`;
 
   return (
