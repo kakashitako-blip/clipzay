@@ -418,11 +418,21 @@ async function requireAdmin() {
 // Brand (or admin) decides on an uploaded UGC video: approve pays the creator the fixed price.
 export async function decideUgcAction(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser("brand");
-  const approve = s(f, "decision") === "approve";
+  const decision = s(f, "decision");
+  if (decision !== "approve" && decision !== "changes" && decision !== "reject") return { error: errText("bad_input", await getLang()) };
+  const approve = decision === "approve";
   const id = n(f, "id");
-  const res = await guard(() => db.decideUgc(id, u, approve, s(f, "reason")));
+  const res = await guard(() => db.decideUgc(id, u, decision, s(f, "reason")));
   const v = res.error ? null : db.getUgcVideo(id);
-  if (v)
+  if (v && decision === "changes")
+    notify(
+      v.creator_id,
+      `✏️ UGC ဗီဒီယို ပြင်ခိုင်းထားပါတယ် — <b>${esc(v.campaign_title ?? "")}</b>
+ပြင်ရမှာ: ${esc(v.change_note ?? "")}
+ပြင်ပြီး file ကို ပြန်တင်ပေးပါ။
+${SITE}/campaigns/${v.campaign_id}`,
+    );
+  else if (v)
     notify(
       v.creator_id,
       approve

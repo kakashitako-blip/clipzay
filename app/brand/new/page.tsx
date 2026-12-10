@@ -106,7 +106,7 @@ export default async function NewCampaign() {
         </fieldset>
         <div className="hidden group-has-[input[name=kind][value=ugc]:checked]:block">
           <label className="label">{t("price_per_video")}</label>
-          <input name="price" inputMode="numeric" defaultValue="20000" className="input font-mono" />
+          <input name="price" inputMode="numeric" defaultValue="50000" className="input font-mono" />
           <p className="mt-1.5 text-xs text-muted">{t("ugc_price_h")}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-3 group-has-[input[name=kind][value=ugc]:checked]:hidden">

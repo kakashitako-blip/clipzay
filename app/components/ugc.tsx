@@ -1,5 +1,5 @@
 import type { UgcVideo } from "@/lib/db";
-import { mmDate, mmk } from "@/lib/config";
+import { mmDate, mmk, UGC_MAX_REVISIONS } from "@/lib/config";
 import type { Key } from "@/lib/i18n";
 import { decideUgcAction } from "../actions";
 import { ActionForm, Submit } from "./client";
@@ -12,7 +12,8 @@ const REJECT_REASONS: Record<"my" | "en", string[]> = {
   my: ["Brief အတိုင်း မဟုတ်ပါ", "ပစ္စည်းကို ရှင်းရှင်း မပြထားပါ", "Quality နိမ့်လွန်းပါတယ်", "ကိုယ်ပိုင်မဟုတ် / ကူးထားတာပါ", "အသံ မကောင်းပါ"],
 };
 
-// UGC videos for the brand (or admin) to watch, approve (pays the creator) or reject with a reason; approved ones download.
+// UGC videos for the brand (or admin) to watch, approve (pays the creator), ask for changes, or reject with a reason;
+// approved ones download.
 export function UgcReviewList({ videos, t, lang, showCampaign }: { videos: UgcVideo[]; t: T; lang: "my" | "en"; showCampaign?: boolean }) {
   if (!videos.length) return <Empty>{t("nothing_here")}</Empty>;
   return (
@@ -38,6 +39,12 @@ export function UgcReviewList({ videos, t, lang, showCampaign }: { videos: UgcVi
             </div>
             {v.note && <p className="whitespace-pre-line text-xs text-fg/80">{v.note}</p>}
             {v.status === "rejected" && v.reject_reason && <p className="text-xs text-rose">{v.reject_reason}</p>}
+            {v.status === "changes" && (
+              <div className="rounded-xl border border-warn/30 bg-warn/5 p-2.5 text-xs">
+                <p className="whitespace-pre-line text-fg/90">{v.change_note}</p>
+                <p className="mt-1 text-muted">{t("ugc_waiting_creator")}</p>
+              </div>
+            )}
             {v.status === "approved" && (
               <div className="mt-auto flex items-center justify-between gap-2 pt-1">
                 <span className="font-mono text-xs text-muted">{mmk(v.earned, t("ks"))}</span>
@@ -49,13 +56,19 @@ export function UgcReviewList({ videos, t, lang, showCampaign }: { videos: UgcVi
             {v.status === "pending" && (
               <ActionForm action={decideUgcAction} compact className="mt-auto flex flex-wrap items-center gap-2 pt-1">
                 <input type="hidden" name="id" value={v.id} />
-                <input name="reason" list={`ugc-reasons-${lang}`} maxLength={300} placeholder={t("reject_reason_ph")} className="input min-w-0 flex-1 basis-full py-1.5 text-xs" />
+                <input name="reason" list={`ugc-reasons-${lang}`} maxLength={500} placeholder={t("ugc_review_ph")} className="input min-w-0 flex-1 basis-full py-1.5 text-xs" />
                 <Submit name="decision" value="approve" className="py-1.5 text-xs">
                   {t("approve")}
                 </Submit>
+                {v.revisions < UGC_MAX_REVISIONS && (
+                  <Submit name="decision" value="changes" variant="ghost" className="py-1.5 text-xs">
+                    {t("ugc_request_changes")}
+                  </Submit>
+                )}
                 <Submit name="decision" value="reject" variant="danger" className="py-1.5 text-xs">
                   {t("reject")}
                 </Submit>
+                {v.revisions > 0 && <span className="basis-full text-[11px] text-muted">{t("ugc_fixes_left").replace("{n}", String(UGC_MAX_REVISIONS - v.revisions))}</span>}
               </ActionForm>
             )}
           </div>

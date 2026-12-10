@@ -28,7 +28,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
   const deposits = listDeposits({ campaignId: c.id });
   const totalViews = approved.reduce((a, k) => a + k.views, 0);
   const ugc = c.kind === "ugc";
-  const order = { pending: 0, approved: 1, rejected: 2 } as const;
+  const order = { pending: 0, changes: 1, approved: 2, rejected: 3 } as const;
   const videos = ugc ? listUgcVideos({ campaignId: c.id }).sort((a, b) => order[a.status] - order[b.status] || b.id - a.id) : [];
   const videosOk = videos.filter((v) => v.status === "approved").length;
   const mmqr = !!getSetting("mmqr_file");

@@ -5,10 +5,12 @@ import { useRef, useState } from "react";
 
 export function UgcUpload({
   campaignId,
+  replaceId,
   maxMb,
   labels,
 }: {
   campaignId: number;
+  replaceId?: number; // re-upload a fixed version of this video (the brand asked for changes)
   maxMb: number;
   labels: { file: string; fileHelp: string; note: string; notePh: string; send: string; sending: string; done: string; tooBig: string };
 }) {
@@ -26,7 +28,7 @@ export function UgcUpload({
     setMsg(null);
     setPct(0);
     const x = new XMLHttpRequest();
-    x.open("POST", `/api/ugc?campaign=${campaignId}`);
+    x.open("POST", replaceId ? `/api/ugc?replace=${replaceId}` : `/api/ugc?campaign=${campaignId}`);
     x.setRequestHeader("content-type", f.type || "video/mp4");
     if (note.trim()) x.setRequestHeader("x-note", encodeURIComponent(note.trim()));
     x.upload.onprogress = (ev) => ev.lengthComputable && setPct(Math.round((ev.loaded / ev.total) * 100));

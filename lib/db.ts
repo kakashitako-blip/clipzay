@@ -11,6 +11,7 @@ import {
   MIN_RATE,
   UGC_MIN_PRICE,
   UGC_DAILY,
+  UGC_MAX_REVISIONS,
   CAMPAIGN_DAILY,
   CAMPAIGN_DAILY_NEW,
   isLocked,
@@ -402,6 +403,8 @@ function open(): DatabaseSync {
   addCol("deposits", "fee", "INTEGER"); // ShalClip's cut, recorded when approved
   addCol("campaigns", "kind", "TEXT NOT NULL DEFAULT 'clip'"); // clip | ugc
   addCol("clips", "base_views", "INTEGER NOT NULL DEFAULT 0"); // views at submission (not paid); old clips count from 0
+  addCol("ugc_videos", "change_note", "TEXT"); // what the brand asked the creator to fix
+  addCol("ugc_videos", "revisions", "INTEGER NOT NULL DEFAULT 0"); // times the creator re-uploaded after a change request
   addCol("campaigns", "house", "INTEGER NOT NULL DEFAULT 0"); // ShalClip's own money in this campaign (beta), no fee
   // official TikTok login (Login Kit): ownership proven by TikTok itself; tokens are AES-GCM sealed
   addCol("social_accounts", "verified_via", "TEXT"); // 'bio' | 'admin' | 'tiktok_login'
@@ -1156,8 +1159,10 @@ export type UgcVideo = {
   file: string;
   size: number;
   note: string | null;
-  status: "pending" | "approved" | "rejected";
+  status: "pending" | "changes" | "approved" | "rejected"; // changes = brand asked for a fix, waiting for the creator
   reject_reason: string | null;
+  change_note: string | null;
+  revisions: number;
   earned: number;
   created_at: string;
   decided_at: string | null;
@@ -1217,14 +1222,51 @@ export function ugcFileOwner(file: string): { creatorId: number; brandId: number
     file,
   );
 }
-/** Brand (or admin) approves → the fixed price is credited to the creator (held like clip earnings); reject needs a reason. */
-export function decideUgc(id: number, reviewer: { id: number; role: Role }, approve: boolean, reason: string) {
+/** The creator may upload a fixed version of this video (the brand asked for changes). */
+export function checkUgcReplace(creatorId: number, videoId: number): UgcVideo {
+  const v = one<UgcVideo>("SELECT * FROM ugc_videos WHERE id = ?", videoId);
+  if (!v || v.creator_id !== creatorId) fail("not_found");
+  if (v.status !== "changes") fail("already_decided");
+  const c = getCampaign(v.campaign_id);
+  if (!c || c.status !== "active") fail("campaign_not_active");
+  if (getUser(creatorId)?.banned) fail("banned");
+  return v;
+}
+/** Swap in the fixed file; the video goes back to the brand for review. Returns the old file name (to delete). */
+export function replaceUgcVideo(creatorId: number, videoId: number, file: string, size: number, note: string): string {
+  return tx(() => {
+    const v = checkUgcReplace(creatorId, videoId);
+    run(
+      "UPDATE ugc_videos SET file = ?, size = ?, note = COALESCE(?, note), status = 'pending', revisions = revisions + 1 WHERE id = ?",
+      file,
+      size,
+      note.slice(0, 500) || null,
+      videoId,
+    );
+    return v.file;
+  });
+}
+
+/**
+ * Brand (or admin) decides on a pending video:
+ *   approve → the fixed price is credited to the creator (held like clip earnings)
+ *   changes → the creator is asked to fix something and re-upload (up to UGC_MAX_REVISIONS times)
+ *   reject  → nothing is paid; needs a reason
+ */
+export function decideUgc(id: number, reviewer: { id: number; role: Role }, decision: "approve" | "changes" | "reject", reason: string) {
+  const approve = decision === "approve";
   tx(() => {
     const v = one<UgcVideo>("SELECT * FROM ugc_videos WHERE id = ?", id);
     if (!v) fail("not_found");
     const c = getCampaign(v.campaign_id)!;
     if (reviewer.role !== "admin" && c.brand_id !== reviewer.id) fail("not_found");
     if (v.status !== "pending") fail("already_decided");
+    if (decision === "changes") {
+      if (reason.trim().length < 3) fail("changes_note_required");
+      if (v.revisions >= UGC_MAX_REVISIONS) fail("too_many_revisions");
+      run("UPDATE ugc_videos SET status = 'changes', change_note = ? WHERE id = ?", reason.trim().slice(0, 500), id);
+      return;
+    }
     if (!approve) {
       if (reason.trim().length < 3) fail("reason_required");
       run("UPDATE ugc_videos SET status = 'rejected', reject_reason = ?, decided_at = datetime('now') WHERE id = ?", reason.trim().slice(0, 300), id);

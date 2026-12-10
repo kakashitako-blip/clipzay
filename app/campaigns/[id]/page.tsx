@@ -311,16 +311,43 @@ export default async function CampaignPage({
               <h2 className="mb-3 font-bold">{t("ugc_your_videos")}</h2>
               <ul className="space-y-3 text-sm">
                 {myVideos.map((v) => (
-                  <li key={v.id} className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <a href={`/api/ugc/${v.file}`} target="_blank" className="text-lime hover:underline">
-                        #{v.id} · {mmDate(v.created_at)}
-                      </a>
-                      <div className="text-xs text-muted">
-                        {v.status === "approved" ? mmk(v.earned, t("ks")) : v.status === "rejected" ? v.reject_reason : `${(v.size / 1048576).toFixed(1)} MB`}
+                  <li key={v.id} className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <a href={`/api/ugc/${v.file}`} target="_blank" className="text-lime hover:underline">
+                          #{v.id} · {mmDate(v.created_at)}
+                        </a>
+                        <div className="text-xs text-muted">
+                          {v.status === "approved" ? mmk(v.earned, t("ks")) : v.status === "rejected" ? v.reject_reason : `${(v.size / 1048576).toFixed(1)} MB`}
+                        </div>
                       </div>
+                      <Status s={v.status} t={t} />
                     </div>
-                    <Status s={v.status} t={t} />
+                    {v.status === "changes" && (
+                      <div className="rounded-xl border border-warn/30 bg-warn/5 p-3">
+                        <div className="text-xs font-medium text-warn">{t("ugc_changes_from_brand")}</div>
+                        <p className="mt-1 whitespace-pre-line text-xs text-fg/90">{v.change_note}</p>
+                        {c.status === "active" && (
+                          <div className="mt-3">
+                            <UgcUpload
+                              campaignId={c.id}
+                              replaceId={v.id}
+                              maxMb={UGC_MAX_MB}
+                              labels={{
+                                file: t("ugc_file"),
+                                fileHelp: t("ugc_file_h"),
+                                note: t("ugc_note_label"),
+                                notePh: t("ugc_note_ph"),
+                                send: t("ugc_fix_upload"),
+                                sending: t("ugc_sending"),
+                                done: t("ugc_done"),
+                                tooBig: t("ugc_too_big"),
+                              }}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>

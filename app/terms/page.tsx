@@ -61,7 +61,15 @@ export default async function Terms() {
           Creators: upload only your own work. Everyone who appears in the video must agree to it, and music must be free to use. A video
           that copies someone else&apos;s work is rejected, and if it is found after payment the money is taken back.
         </li>
+        <li>
+          A brand may ask for changes up to 2 times. The creator uploads a fixed version, and the brand then approves or rejects it.
+        </li>
         <li>Videos that are not approved stay the creator&apos;s; the brand may not use them.</li>
+        <li>
+          Using, posting, editing or sharing a video that was not approved and paid for through ShalClip (including copies, screen
+          recordings or parts of it) is a breach of these terms and of the creator&apos;s copyright. ShalClip will close the brand&apos;s
+          account, and ShalClip and the creator may take legal action to recover at least the full video price plus costs.
+        </li>
       </ul>
 
       <h2>Our role</h2>
@@ -164,7 +172,13 @@ export default async function Terms() {
           Creator များ — ကိုယ်တိုင် ရိုက်ထားသော ဗီဒီယိုကိုသာ တင်ပါ။ ဗီဒီယိုထဲ ပါဝင်သူအားလုံး သဘောတူရမည်ဖြစ်ပြီး သီချင်းသည် အခမဲ့သုံးခွင့်ရှိရပါမည်။
           အခြားသူ၏ လက်ရာကို ကူးထားလျှင် ပယ်ချမည်ဖြစ်ပြီး ငွေပေးပြီးမှ တွေ့လျှင် ငွေပြန်ယူပါမည်။
         </li>
+        <li>Brand သည် ဗီဒီယိုတစ်ပုဒ်ကို ၂ ကြိမ်အထိ ပြင်ခိုင်းနိုင်ပါသည်။ Creator က ပြင်ပြီးသား ဗီဒီယိုကို ပြန်တင်ပြီး brand က approve သို့မဟုတ် ပယ်ချ လုပ်ပါသည်။</li>
         <li>Approve မဖြစ်သော ဗီဒီယိုများသည် creator ၏ ပိုင်ဆိုင်မှုသာ ဖြစ်ပြီး brand က အသုံးမပြုရပါ။</li>
+        <li>
+          ShalClip မှတစ်ဆင့် approve လုပ်ပြီး ငွေမပေးရသေးသော ဗီဒီယို (copy၊ screen record သို့မဟုတ် အပိုင်းအစ အပါအဝင်) ကို အသုံးပြုခြင်း၊ တင်ခြင်း၊
+          ပြင်ခြင်း၊ မျှဝေခြင်းသည် ဤစည်းကမ်းနှင့် creator ၏ မူပိုင်ခွင့်ကို ချိုးဖောက်ခြင်း ဖြစ်ပါသည်။ ShalClip က brand ၏ account ကို ပိတ်မည်ဖြစ်ပြီး ShalClip နှင့်
+          creator က ဗီဒီယိုဈေး အပြည့်နှင့် ကုန်ကျစရိတ်များ ပြန်ရရန် ဥပဒေကြောင်းအရ အရေးယူနိုင်ပါသည်။
+        </li>
       </ul>
 
       <h2>ကျွန်ုပ်တို့၏ အခန်းကဏ္ဍ</h2>

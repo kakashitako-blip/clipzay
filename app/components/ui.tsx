@@ -50,6 +50,7 @@ export function PlatformChips({ csv }: { csv: string }) {
 const STATUS_STYLE: Record<string, string> = {
   // pending = blue, done = green, rejected = rose. Never the brand orange: it would read as "important", not a state.
   pending: "border-wait/40 text-wait",
+  changes: "border-warn/40 text-warn",
   approved: "border-ok/40 text-ok",
   verified: "border-ok/40 text-ok",
   accepted: "border-ok/40 text-ok",
