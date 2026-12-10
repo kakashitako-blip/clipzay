@@ -61,7 +61,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
               {err}
             </p>
           )}
-          <button className="btn btn-accent h-12 w-full text-[15px]">
+          <button className="btn btn-ghost h-12 w-full text-[15px]">
             {t("login")}
           </button>
         </form>
