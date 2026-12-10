@@ -95,7 +95,7 @@ export function PayoutScene({ img, pos, mobilePos, flip, items, labels }: { img:
 
         {/* words */}
         <div className="absolute inset-x-0 top-0 p-6 sm:inset-y-0 sm:right-auto sm:flex sm:max-w-[42%] lg:max-w-[38%] sm:flex-col sm:justify-center sm:p-10 lg:p-14">
-          <p className="text-balance text-[28px] font-bold leading-[1.25] tracking-[-0.02em] text-white sm:text-4xl lg:text-5xl lg:leading-[1.2]">
+          <p className="text-balance text-[28px] font-bold leading-[1.25] tracking-[-0.02em] text-white sm:text-4xl lg:leading-[1.2] xl:text-5xl">
             <NoBreak text={labels.line1} />
             <br />
             <span className="text-white/70"><NoBreak text={labels.line2} /></span>
