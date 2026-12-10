@@ -8,6 +8,7 @@ import {
   listOpenAppeals,
   listPendingClips,
   listPendingViewReports,
+  listUgcVideos,
   listWithdrawals,
   pendingSocialAccounts,
   platformStats,
@@ -27,6 +28,7 @@ import { ActionForm, Submit } from "../components/client";
 import { Empty, ExtLink, ProofLink, Stat, Status } from "../components/ui";
 import { ClipReviewList, FlaggedList, ViewReportList } from "../components/review";
 import { AppealList } from "../components/appeal";
+import { UgcReviewList } from "../components/ugc";
 import { IconLabel } from "../components/icons";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +58,7 @@ export default async function Admin() {
   const reports = listPendingViewReports();
   const clips = listPendingClips();
   const campaigns = listAllCampaigns();
+  const ugcPending = listUgcVideos({ status: "pending" });
 
   return (
     <div className="space-y-6">
@@ -187,6 +190,12 @@ export default async function Admin() {
       <Section title={<IconLabel name="scissors">{t("review_clips")}</IconLabel>} count={clips.length}>
         <ClipReviewList clips={clips} t={t} lang={lang} showCampaign />
       </Section>
+
+      {ugcPending.length > 0 && (
+        <Section title={t("ugc_review_pending")} count={ugcPending.length}>
+          <UgcReviewList videos={ugcPending} t={t} lang={lang} showCampaign />
+        </Section>
+      )}
 
       <Section title={t("house_title")}>
         <p className="mb-3 text-xs text-muted">{t("house_help")}</p>

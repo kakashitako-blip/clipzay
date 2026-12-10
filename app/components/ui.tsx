@@ -133,7 +133,7 @@ export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
             <span className="font-mono text-[26px] font-semibold leading-none tracking-tight text-[#FF8A3D]">{c.rate_per_1k.toLocaleString()}</span>
             <span className="ml-1.5 text-[12px] text-white/75">{t("ks")} · {t(c.kind === "ugc" ? "per_video" : "per_1k")}</span>
           </div>
-          {plats.map((p) => (
+          {c.kind !== "ugc" && plats.map((p) => (
             <span key={p} className="flex items-center gap-1.5 rounded-full bg-[#05080F]/60 px-2.5 py-1 text-[11px] text-white/85 ring-1 ring-white/15 backdrop-blur-md">
               <span className="h-1.5 w-1.5 rounded-full" style={{ background: PLATFORM_DOT[p] }} />
               {PLATFORM_LABEL[p] ?? p}

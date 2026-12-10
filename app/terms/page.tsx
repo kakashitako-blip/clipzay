@@ -50,6 +50,20 @@ export default async function Terms() {
         <li>No illegal, hateful, political-campaign, gambling or adult content.</li>
       </ul>
 
+      <h2>UGC videos</h2>
+      <ul>
+        <li>In a UGC campaign, creators upload a video file they made for the brief. You pay the set price only for videos you approve.</li>
+        <li>
+          Once you approve a video and it is paid for, you may post it on your own pages and use it in ads, for as long as you like. You may
+          edit it (cut, subtitle, add your logo). You may not resell it or claim someone else made it.
+        </li>
+        <li>
+          Creators: upload only your own work. Everyone who appears in the video must agree to it, and music must be free to use. A video
+          that copies someone else&apos;s work is rejected, and if it is found after payment the money is taken back.
+        </li>
+        <li>Videos that are not approved stay the creator&apos;s; the brand may not use them.</li>
+      </ul>
+
       <h2>Our role</h2>
       <p>
         ShalClip matches campaign makers and clippers and verifies views as well as it reasonably can. View counts come from TikTok or
@@ -70,7 +84,7 @@ export default async function Terms() {
 
   if (lang === "en")
     return (
-      <LegalPage title="Terms of Service" updated="1 December 2026">
+      <LegalPage title="Terms of Service" updated="10 December 2026">
         {english}
       </LegalPage>
     );
@@ -79,7 +93,7 @@ export default async function Terms() {
     <LegalPage
       title="ဝန်ဆောင်မှု စည်းမျဉ်းများ"
       updatedLabel="နောက်ဆုံး ပြင်ဆင်သည့်နေ့ —"
-      updated="၂၀၂၆ ဒီဇင်ဘာ ၁"
+      updated="၂၀၂၆ ဒီဇင်ဘာ ၁၀"
       intro={`အကျဉ်းချုပ် — ကိုယ်ပိုင်အကောင့်က ကလစ်တွေပဲ တင်ပါ။ View ဝယ်ခြင်း၊ bot၊ TikTok Promote အပါအဝင် ပိုက်ဆံပေး boost လုံးဝ မလုပ်ရ။ ရငွေကို ${HOLD_DAYS} ရက် ထိန်းထားပြီး စစ်ပါတယ်။ View အတုဆိုရင် ရငွေပြန်ယူ၊ အကောင့် ban ပါမယ်။ Brand တွေက budget အပေါ် ${FEE_PCT}% platform ကြေး ထပ်ပေးရပါတယ်။`}
     >
       <p className="text-sm text-muted">ဘာသာပြန်ချက်နှင့် ကွဲလွဲပါက အောက်ဆုံးရှိ အင်္ဂလိပ်ဗားရှင်းကို အတည်ယူပါသည်။</p>
@@ -137,6 +151,20 @@ export default async function Terms() {
           (platform ကြေး မပါ)။
         </li>
         <li>တရားမဝင်သော၊ အမုန်းစကား၊ နိုင်ငံရေး မဲဆွယ်မှု၊ လောင်းကစား သို့မဟုတ် လူကြီးသာကြည့်ရန် အကြောင်းအရာ မပါရပါ။</li>
+      </ul>
+
+      <h2>UGC ဗီဒီယိုများ</h2>
+      <ul>
+        <li>UGC campaign တွင် creator များက brief အတိုင်း ရိုက်ထားသော ဗီဒီယို file ကို တင်ပါသည်။ Brand က approve လုပ်သော ဗီဒီယိုများအတွက်သာ သတ်မှတ်ဈေး ပေးရပါသည်။</li>
+        <li>
+          ဗီဒီယိုကို approve လုပ်ပြီး ငွေပေးပြီးသည်နှင့် brand သည် ၎င်းကို မိမိ page များတွင် တင်ခြင်း၊ ကြော်ငြာများတွင် သုံးခြင်းကို အချိန်အကန့်အသတ်မရှိ
+          ပြုလုပ်နိုင်ပါသည်။ ဖြတ်ခြင်း၊ subtitle ထည့်ခြင်း၊ logo ထည့်ခြင်း လုပ်နိုင်ပါသည်။ ပြန်ရောင်းခြင်း၊ အခြားသူ ရိုက်သည်ဟု ပြောခြင်း မပြုရပါ။
+        </li>
+        <li>
+          Creator များ — ကိုယ်တိုင် ရိုက်ထားသော ဗီဒီယိုကိုသာ တင်ပါ။ ဗီဒီယိုထဲ ပါဝင်သူအားလုံး သဘောတူရမည်ဖြစ်ပြီး သီချင်းသည် အခမဲ့သုံးခွင့်ရှိရပါမည်။
+          အခြားသူ၏ လက်ရာကို ကူးထားလျှင် ပယ်ချမည်ဖြစ်ပြီး ငွေပေးပြီးမှ တွေ့လျှင် ငွေပြန်ယူပါမည်။
+        </li>
+        <li>Approve မဖြစ်သော ဗီဒီယိုများသည် creator ၏ ပိုင်ဆိုင်မှုသာ ဖြစ်ပြီး brand က အသုံးမပြုရပါ။</li>
       </ul>
 
       <h2>ကျွန်ုပ်တို့၏ အခန်းကဏ္ဍ</h2>

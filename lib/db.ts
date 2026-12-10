@@ -10,6 +10,7 @@ import {
   MIN_DEPOSIT,
   MIN_RATE,
   UGC_MIN_PRICE,
+  UGC_DAILY,
   CAMPAIGN_DAILY,
   CAMPAIGN_DAILY_NEW,
   isLocked,
@@ -301,6 +302,20 @@ function open(): DatabaseSync {
       status TEXT NOT NULL DEFAULT 'pending',
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+    CREATE TABLE IF NOT EXISTS ugc_videos (
+      id INTEGER PRIMARY KEY,
+      campaign_id INTEGER NOT NULL REFERENCES campaigns(id),
+      creator_id INTEGER NOT NULL REFERENCES users(id),
+      file TEXT NOT NULL UNIQUE,
+      size INTEGER NOT NULL,
+      note TEXT,
+      status TEXT NOT NULL DEFAULT 'pending',
+      reject_reason TEXT,
+      earned INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      decided_at TEXT
+    );
+    CREATE INDEX IF NOT EXISTS ugc_campaign ON ugc_videos(campaign_id, status);
     CREATE TABLE IF NOT EXISTS ledger (
       id INTEGER PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id),
@@ -957,7 +972,7 @@ export function createCampaign(
   if (!(kind === "ugc" && !c.sourceUrl) && !/^https?:\/\/\S+$/.test(c.sourceUrl)) fail("bad_source");
   if (kind === "ugc") {
     if (!Number.isInteger(c.ratePer1k) || c.ratePer1k < UGC_MIN_PRICE) fail("bad_price");
-    c = { ...c, maxPerClip: c.ratePer1k, minViews: 0, contentMode: "any" };
+    c = { ...c, maxPerClip: c.ratePer1k, minViews: 0, contentMode: "any", captionTags: "", platforms: c.platforms.length ? c.platforms : ["tiktok"] };
   }
   const extra = (c.extraSources ?? []).map((x) => x.trim()).filter(Boolean);
   if (extra.length > 3 || extra.some((x) => !/^https?:\/\/\S+$/.test(x) || x.length > 500)) fail("bad_source");
@@ -1133,6 +1148,105 @@ export function decideDeposit(id: number, approve: boolean, note: string) {
   });
 }
 
+// ---------- UGC videos (creator uploads a file; the brand approves and pays a fixed price) ----------
+export type UgcVideo = {
+  id: number;
+  campaign_id: number;
+  creator_id: number;
+  file: string;
+  size: number;
+  note: string | null;
+  status: "pending" | "approved" | "rejected";
+  reject_reason: string | null;
+  earned: number;
+  created_at: string;
+  decided_at: string | null;
+  creator_name?: string;
+  username?: string;
+  campaign_title?: string;
+};
+const UGC_SELECT = `SELECT v.*, u.display_name AS creator_name, u.username, c.title AS campaign_title
+  FROM ugc_videos v JOIN users u ON u.id = v.creator_id JOIN campaigns c ON c.id = v.campaign_id`;
+
+/** Can this creator upload a video to this campaign right now? (checked before the upload is accepted) */
+export function checkUgcUpload(creatorId: number, campaignId: number): Campaign {
+  const u = getUser(creatorId);
+  if (!u || u.banned) fail("banned");
+  const c = getCampaign(campaignId);
+  if (!c || c.status !== "active") fail("campaign_not_active");
+  if (c.kind !== "ugc") fail("not_found");
+  if (c.pool - c.spent < c.rate_per_1k) fail("campaign_not_active");
+  const today = one<{ n: number }>(
+    "SELECT COUNT(*) AS n FROM ugc_videos WHERE creator_id = ? AND campaign_id = ? AND created_at > datetime('now','-1 day')",
+    creatorId,
+    campaignId,
+  )!.n;
+  if (today >= UGC_DAILY) fail("ugc_daily_limit");
+  return c;
+}
+export function addUgcVideo(creatorId: number, campaignId: number, file: string, size: number, note: string): number {
+  return tx(() => {
+    checkUgcUpload(creatorId, campaignId);
+    const r = run(
+      "INSERT INTO ugc_videos (campaign_id, creator_id, file, size, note) VALUES (?,?,?,?,?)",
+      campaignId,
+      creatorId,
+      file,
+      size,
+      note.slice(0, 500) || null,
+    );
+    return Number(r.lastInsertRowid);
+  });
+}
+export function getUgcVideo(id: number): UgcVideo | undefined {
+  return one(`${UGC_SELECT} WHERE v.id = ?`, id);
+}
+export function listUgcVideos(filter: { campaignId?: number; creatorId?: number; status?: string; brandId?: number }): UgcVideo[] {
+  const where: string[] = [];
+  const p: SQLInputValue[] = [];
+  if (filter.campaignId) (where.push("v.campaign_id = ?"), p.push(filter.campaignId));
+  if (filter.creatorId) (where.push("v.creator_id = ?"), p.push(filter.creatorId));
+  if (filter.status) (where.push("v.status = ?"), p.push(filter.status));
+  if (filter.brandId) (where.push("c.brand_id = ?"), p.push(filter.brandId));
+  return all(`${UGC_SELECT} ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY v.id DESC LIMIT 200`, ...p);
+}
+/** Who may see a UGC file: the creator who uploaded it, the campaign's brand (and admins). */
+export function ugcFileOwner(file: string): { creatorId: number; brandId: number; status: string; id: number } | undefined {
+  return one(
+    "SELECT v.id, v.creator_id AS creatorId, c.brand_id AS brandId, v.status FROM ugc_videos v JOIN campaigns c ON c.id = v.campaign_id WHERE v.file = ?",
+    file,
+  );
+}
+/** Brand (or admin) approves → the fixed price is credited to the creator (held like clip earnings); reject needs a reason. */
+export function decideUgc(id: number, reviewer: { id: number; role: Role }, approve: boolean, reason: string) {
+  tx(() => {
+    const v = one<UgcVideo>("SELECT * FROM ugc_videos WHERE id = ?", id);
+    if (!v) fail("not_found");
+    const c = getCampaign(v.campaign_id)!;
+    if (reviewer.role !== "admin" && c.brand_id !== reviewer.id) fail("not_found");
+    if (v.status !== "pending") fail("already_decided");
+    if (!approve) {
+      if (reason.trim().length < 3) fail("reason_required");
+      run("UPDATE ugc_videos SET status = 'rejected', reject_reason = ?, decided_at = datetime('now') WHERE id = ?", reason.trim().slice(0, 300), id);
+      return;
+    }
+    const price = c.rate_per_1k;
+    if (c.pool - c.spent < price) fail("needs_funding");
+    run("UPDATE ugc_videos SET status = 'approved', earned = ?, decided_at = datetime('now') WHERE id = ?", price, id);
+    run("UPDATE campaigns SET spent = spent + ? WHERE id = ?", price, c.id);
+    run(
+      `INSERT INTO ledger (user_id, amount, kind, campaign_id, note, available_at)
+       VALUES (?,?,'earning',?,?, datetime('now', ?))`,
+      v.creator_id,
+      price,
+      c.id,
+      `UGC video #${id}`,
+      `+${HOLD_DAYS} days`,
+    );
+    if (c.pool - (c.spent + price) < price) run("UPDATE campaigns SET status = 'ended' WHERE id = ?", c.id);
+  });
+}
+
 // ---------- clips ----------
 export type ClipMeta = {
   author?: string;
@@ -1155,6 +1269,7 @@ export function submitClip(
     if (getUser(clipperId)?.banned) fail("banned");
     const c = getCampaign(campaignId);
     if (!c || c.status !== "active") fail("campaign_not_active");
+    if (c.kind === "ugc") fail("ugc_upload_only"); // UGC = upload the video file, not a posted link
     if (!c.platforms.split(",").includes(platform)) fail("platform_not_allowed");
     const acct = getSocialAccount(socialAccountId);
     if (!acct || acct.user_id !== clipperId) fail("not_found");
@@ -1268,12 +1383,10 @@ function creditClip(clipId: number) {
   if (k.status !== "approved") return;
   const c = one<Campaign>("SELECT * FROM campaigns WHERE id = ?", k.campaign_id)!;
   const trust = clipperTrust(k.clipper_id);
-  // UGC: the fixed price per approved video, whatever the views (the new-clipper cap doesn't apply: the brand approved it)
-  // Clips: only views gained after submission count (base_views)
+  // only views gained after submission count (base_views)
   const counted = Math.max(0, k.views - Math.max(0, k.base_views));
   const cap = trust.trusted ? c.max_per_clip : Math.min(c.max_per_clip, trust.cap);
-  const target =
-    c.kind === "ugc" ? c.rate_per_1k : counted >= c.min_views ? Math.min(cap, Math.floor((counted * c.rate_per_1k) / 1000)) : 0;
+  const target = counted >= c.min_views ? Math.min(cap, Math.floor((counted * c.rate_per_1k) / 1000)) : 0;
 
   if (target < k.earned) {
     // only claw back for real drops: views fell below what was already paid for

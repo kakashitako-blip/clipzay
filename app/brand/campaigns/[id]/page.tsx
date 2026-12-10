@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCampaign, getSetting, listClipsByCampaign, listDeposits, listPendingViewReports } from "@/lib/db";
+import { getCampaign, getSetting, listClipsByCampaign, listDeposits, listPendingViewReports, listUgcVideos } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
 import { compact, FEE_PCT, grossFor, MIN_DEPOSIT, mmk, refundDue, PAY_LABEL, PLATFORM_LABEL, receivingAccounts, mmDate, type DepositMethod } from "@/lib/config";
@@ -9,6 +9,7 @@ import { coverSrc } from "@/lib/caption-tags";
 import { ActionForm, Submit } from "../../../components/client";
 import { Budget, Empty, ExtLink, Stat, Status } from "../../../components/ui";
 import { ClipReviewList, FlaggedList, RiskBadge, ViewReportList } from "../../../components/review";
+import { UgcReviewList } from "../../../components/ugc";
 import { IconLabel } from "../../../components/icons";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +27,10 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
   const reports = listPendingViewReports(c.brand_id).filter((r) => r.campaign_id === c.id);
   const deposits = listDeposits({ campaignId: c.id });
   const totalViews = approved.reduce((a, k) => a + k.views, 0);
+  const ugc = c.kind === "ugc";
+  const order = { pending: 0, approved: 1, rejected: 2 } as const;
+  const videos = ugc ? listUgcVideos({ campaignId: c.id }).sort((a, b) => order[a.status] - order[b.status] || b.id - a.id) : [];
+  const videosOk = videos.filter((v) => v.status === "approved").length;
   const mmqr = !!getSetting("mmqr_file");
   const mmqrName = getSetting("mmqr_name");
   const accounts = receivingAccounts();
@@ -72,8 +77,17 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label={t("pool")} value={mmk(c.pool, t("ks"))} />
         <Stat label={t("spent")} value={mmk(c.spent, t("ks"))} />
-        <Stat label={t("views")} value={compact(totalViews)} />
-        <Stat label={t("clips")} value={`${approved.length} / ${clips.length}`} />
+        {ugc ? (
+          <>
+            <Stat label={t("per_video")} value={mmk(c.rate_per_1k, t("ks"))} />
+            <Stat label={t("ugc_review_title")} value={`${videosOk} / ${videos.length}`} />
+          </>
+        ) : (
+          <>
+            <Stat label={t("views")} value={compact(totalViews)} />
+            <Stat label={t("clips")} value={`${approved.length} / ${clips.length}`} />
+          </>
+        )}
       </div>
       <div className="card p-4">
         <Budget c={c} t={t} />
@@ -86,7 +100,15 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <div className="min-w-0 space-y-6">
-          {flagged.length > 0 && (
+          {ugc && (
+            <section className="card p-5">
+              <h2 className="mb-3 font-bold">
+                {t("ugc_review_title")} <span className="text-muted">({videos.filter((v) => v.status === "pending").length})</span>
+              </h2>
+              <UgcReviewList videos={videos} t={t} lang={lang} />
+            </section>
+          )}
+          {!ugc && flagged.length > 0 && (
             <section className="card border-rose/40 p-5">
               <h2 className="mb-2 font-bold">
                 <IconLabel name="flag">{t("flagged_clips")}</IconLabel> <span className="text-rose">({flagged.length})</span>
@@ -94,6 +116,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
               <FlaggedList clips={flagged} t={t} lang={lang} isAdmin={user.role === "admin"} />
             </section>
           )}
+          {!ugc && (<>
           <section className="card p-5">
             <h2 className="mb-2 font-bold">
               {t("review_clips")} <span className="text-muted">({pending.length})</span>
@@ -141,6 +164,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
               </div>
             )}
           </section>
+          </>)}
         </div>
 
         <aside className="min-w-0 space-y-6">

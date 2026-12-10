@@ -20,6 +20,7 @@ trap 'rm -rf "$TMP"' EXIT
 # and can't leave root-owned -wal/-shm files the app can't write)
 cp "$DIR/backups/clipzay-$DAY.db" "$TMP/clipzay.db"
 cp -r "$DIR/uploads" "$TMP/uploads"
+rm -rf "$TMP/uploads/ugc"   # UGC video files (up to 90 MB each) would blow up every daily archive; brands download theirs
 cp "$DIR"/watch.* "$TMP/" 2>/dev/null || true
 
 tar -C "$TMP" -czf - clipzay.db uploads $(cd "$TMP" && ls watch.* 2>/dev/null) \

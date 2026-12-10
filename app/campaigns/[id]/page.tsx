@@ -6,14 +6,16 @@ import {
   getCampaign,
   listClipsByClipper,
   listSocialAccounts,
+  listUgcVideos,
 } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
-import { ACTIVE_PLATFORMS, compact, isLocked, mmk, PLATFORM_LABEL, type Platform, mmDate } from "@/lib/config";
+import { ACTIVE_PLATFORMS, compact, isLocked, mmk, UGC_MAX_MB, PLATFORM_LABEL, type Platform, mmDate } from "@/lib/config";
 import { sampleCampaign, sampleCampaignBoard } from "@/lib/campaign-sample";
 import { coverSrc } from "@/lib/caption-tags";
 import { submitClipAction } from "../../actions";
 import { ActionForm, Submit } from "../../components/client";
+import { UgcUpload } from "../../components/ugc-upload";
 import {
   Budget,
   CoverFallback,
@@ -60,6 +62,7 @@ export default async function CampaignPage({
   }[] = sample ? sampleCampaignBoard(c) : campaignLeaderboard(c.id);
   const ugc = c.kind === "ugc";
   const locked = isLocked(c);
+  const myVideos = ugc && !sample && user?.role === "clipper" ? listUgcVideos({ campaignId: c.id, creatorId: user.id }) : [];
 
   return (
     <>
@@ -120,10 +123,12 @@ export default async function CampaignPage({
             <div className="mt-4">
               <Budget c={c} t={t} />
             </div>
+            {!ugc && (
             <div className="mt-4">
               <div className="label">{t("platforms")}</div>
               <PlatformChips csv={c.platforms} />
             </div>
+            )}
             {c.ends_at && (
               <div className="mt-3 text-xs text-muted">
                 <IconLabel name="calendar">{mmDate(c.ends_at)}</IconLabel>
@@ -181,7 +186,7 @@ export default async function CampaignPage({
               )}
             </div>
             )}
-            {c.caption_tags && (
+            {!ugc && c.caption_tags && (
               <div>
                 <h2 className="mb-2 font-bold">{t("tags_title")}</h2>
                 <div className="flex flex-wrap gap-2">
@@ -196,16 +201,18 @@ export default async function CampaignPage({
             <p className="rounded-lg bg-panel-2 p-3 text-xs text-muted">
               {ugc ? t("ugc_note").replace("{price}", mmk(c.rate_per_1k, t("ks"))) : `${t("earnings_note")} ${t("submit_early")}`}
             </p>
+            {!ugc && (
             <p className="rounded-lg border border-rose/30 bg-rose/5 p-3 text-xs text-rose/90">
               <Icon name="alert" className="mr-1.5 -mt-0.5 h-3.5 w-3.5" />{t("fraud_notice")}
             </p>
+            )}
           </div>
         </div>
 
         <aside className="min-w-0 space-y-6">
           <div className="card p-5">
             <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="font-bold"><IconLabel name="scissors">{t("submit_clip")}</IconLabel></h2>
+              <h2 className="font-bold"><IconLabel name={ugc ? "film" : "scissors"}>{t(ugc ? "ugc_upload_title" : "submit_clip")}</IconLabel></h2>
               <Link href="/guide" className="shrink-0 text-xs text-lime hover:underline">
                 {t("nav_guide")} →
               </Link>
@@ -247,6 +254,21 @@ export default async function CampaignPage({
               <Status s={c.status} t={t} />
             ) : locked && mine.length === 0 ? (
               <p className="text-sm text-muted">{t("locked_d")}</p>
+            ) : ugc ? (
+              <UgcUpload
+                campaignId={c.id}
+                maxMb={UGC_MAX_MB}
+                labels={{
+                  file: t("ugc_file"),
+                  fileHelp: t("ugc_file_h"),
+                  note: t("ugc_note_label"),
+                  notePh: t("ugc_note_ph"),
+                  send: t("ugc_send"),
+                  sending: t("ugc_sending"),
+                  done: t("ugc_done"),
+                  tooBig: t("ugc_too_big"),
+                }}
+              />
             ) : accounts.length === 0 ? (
               <div className="space-y-3 text-sm text-muted">
                 <p>{t("need_account_first")}</p>
@@ -284,6 +306,27 @@ export default async function CampaignPage({
             )}
           </div>
 
+          {myVideos.length > 0 && (
+            <div className="card p-5">
+              <h2 className="mb-3 font-bold">{t("ugc_your_videos")}</h2>
+              <ul className="space-y-3 text-sm">
+                {myVideos.map((v) => (
+                  <li key={v.id} className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <a href={`/api/ugc/${v.file}`} target="_blank" className="text-lime hover:underline">
+                        #{v.id} · {mmDate(v.created_at)}
+                      </a>
+                      <div className="text-xs text-muted">
+                        {v.status === "approved" ? mmk(v.earned, t("ks")) : v.status === "rejected" ? v.reject_reason : `${(v.size / 1048576).toFixed(1)} MB`}
+                      </div>
+                    </div>
+                    <Status s={v.status} t={t} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {mine.length > 0 && (
             <div className="card p-5">
               <h2 className="mb-3 font-bold">{t("your_clips")}</h2>
@@ -306,6 +349,7 @@ export default async function CampaignPage({
             </div>
           )}
 
+          {!ugc && (
           <div className="card p-5">
             <h2 className="mb-3 font-bold"><IconLabel name="trophy">{t("top_clippers")}</IconLabel></h2>
             {board.length === 0 ? (
@@ -339,6 +383,7 @@ export default async function CampaignPage({
               </ol>
             )}
           </div>
+          )}
         </aside>
       </div>
     </>

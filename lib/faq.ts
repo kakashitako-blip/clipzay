@@ -86,7 +86,7 @@ export function faq(lang: Lang): FaqGroup[] {
           },
           {
             q: "What is a UGC campaign?",
-            a: `UGC (user-generated content) means creators film their own new video about your product: a review, an unboxing, a try-on. You set a fixed price per video (from ${ks(UGC_MIN_PRICE)}), check each video before it's paid, and pay only for the ones you approve. The same ${FEE_PCT}% fee goes on top of the budget.`,
+            a: `UGC (user-generated content) means creators film a video about your product (a review, an unboxing, a try-on) and upload the file to ShalClip. You watch it, approve it, download it, and post it on your own page or run it as an ad. Their followers don't matter. You set a fixed price per video (from ${ks(UGC_MIN_PRICE)}) and pay only for the videos you approve. The same ${FEE_PCT}% fee goes on top of the budget.`,
           },
           {
             q: "Do I only pay for real views?",
@@ -171,7 +171,7 @@ export function faq(lang: Lang): FaqGroup[] {
         },
         {
           q: "UGC campaign ဆိုတာ ဘာလဲ?",
-          a: `UGC (user-generated content) ဆိုတာ creator တွေက သင့်ပစ္စည်းကို ကိုယ်တိုင်ရိုက်ပြီး ဗီဒီယိုအသစ် လုပ်ပေးတာပါ (review၊ unboxing၊ သုံးပြတာ)။ ဗီဒီယိုတစ်ပုဒ် ဈေးကို သင်သတ်မှတ်ပါ (${ksMy(UGC_MIN_PRICE)} ကစ)။ ငွေမပေးခင် ဗီဒီယိုတိုင်းကို စစ်ပြီး approve လုပ်တာတွေအတွက်ပဲ ပေးရပါတယ်။ ဝန်ဆောင်ခ ${FEE_PCT}% ကိုလည်း budget အပေါ် ထပ်ပေါင်းပါတယ်။`,
+          a: `UGC (user-generated content) ဆိုတာ creator တွေက သင့်ပစ္စည်းကို ရိုက်ပြီး (review၊ unboxing၊ သုံးပြတာ) ဗီဒီယို file ကို ShalClip ပေါ် တင်ပေးတာပါ။ သင်က ကြည့်၊ approve လုပ်၊ download လုပ်ပြီး ကိုယ့် page မှာ တင်တာ ဒါမှမဟုတ် ကြော်ငြာ run တာ လုပ်နိုင်ပါတယ်။ Creator ရဲ့ follower နဲ့ မဆိုင်ပါဘူး။ ဗီဒီယိုတစ်ပုဒ် ဈေးကို သင်သတ်မှတ်ပြီး (${ksMy(UGC_MIN_PRICE)} ကစ) approve လုပ်တဲ့ ဗီဒီယိုတွေအတွက်ပဲ ပေးရပါတယ်။ ဝန်ဆောင်ခ ${FEE_PCT}% ကိုလည်း budget အပေါ် ထပ်ပေါင်းပါတယ်။`,
         },
         {
           q: "View အစစ်အတွက်ပဲ ပေးရမှာလား?",

@@ -26,9 +26,12 @@ export const VIEW_DROP_SETTLE = 0.03; // ≥3% lower → earnings follow the vie
 export const VIEW_DROP_FREEZE = 0.1; // ≥10% below the peak → frozen for review
 export const PAYOUT_DAY = process.env.PAYOUT_DAY ?? "Friday"; // admin sends payouts once a week
 export const MIN_RATE = 100; // MMK per 1,000 views — floor so campaigns are worth clipping
-// UGC campaigns (2026-12-10): creators make their OWN video about the product and get a fixed price per approved video.
-// Stored in the same columns as clip campaigns: rate_per_1k = price per video, max_per_clip = the same price, min_views = 0.
+// UGC campaigns (2026-12-10): creators film a video about the product and UPLOAD THE FILE; the brand posts it or runs it
+// as an ad. Followers and views don't matter. Fixed price per approved video, stored in the clip-campaign columns:
+// rate_per_1k = price per video, max_per_clip = the same price, min_views = 0.
 export const UGC_MIN_PRICE = 5_000; // Ks per video
+export const UGC_MAX_MB = 90; // Cloudflare (tunnel) refuses request bodies over 100 MB
+export const UGC_DAILY = 3; // uploads per creator per campaign per day
 // Per-campaign daily limit on new clips (Vyro-style): fewer until the clipper's first approved clip.
 export const CAMPAIGN_DAILY_NEW = 3;
 export const CAMPAIGN_DAILY = 5;

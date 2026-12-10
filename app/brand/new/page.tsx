@@ -81,12 +81,12 @@ export default async function NewCampaign() {
           </div>
           <p className="mt-1.5 text-xs text-muted group-has-[input[name=kind][value=ugc]:checked]:hidden">{t("source_links_h")}</p>
         </div>
-        <div>
+        <div className="group-has-[input[name=kind][value=ugc]:checked]:hidden">
           <label className="label">{t("caption_tags")}</label>
           <input name="caption_tags" maxLength={200} placeholder="@yourname #yourhashtag" autoCapitalize="none" spellCheck={false} className="input font-mono" />
           <p className="mt-1.5 text-xs text-muted">{t("caption_tags_h")}</p>
         </div>
-        <fieldset>
+        <fieldset className="group-has-[input[name=kind][value=ugc]:checked]:hidden">
           <legend className="label">{t("platforms")}</legend>
           <div className="flex flex-wrap gap-2">
             {ACTIVE_PLATFORMS.length === 1 ? (

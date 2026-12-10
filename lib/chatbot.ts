@@ -61,7 +61,7 @@ export function chatSystemPrompt(): string {
 
 ## Key numbers (current settings)
 - Platform: TikTok only for now.
-- Campaign types: Clipping (clippers cut the brand's existing videos, paid per 1,000 verified views) and UGC (creators film their OWN new video about the product; paid a fixed price per video the brand approves, from 5,000 Ks).
+- Campaign types: Clipping (clippers cut the brand's existing videos, paid per 1,000 verified views) and UGC (creators film a video about the product and UPLOAD THE FILE to ShalClip; they don't post it and followers don't matter. The brand watches, approves, downloads it and posts it on its own page or runs it as an ad. Paid a fixed price per approved video, from 5,000 Ks, up to 3 uploads a day per campaign, MP4/MOV up to 90 MB).
 - Per campaign, a clipper can add 3 clips a day until their first approved clip, then 5. Views a clip already had when it was submitted don't count, so submit right after posting.
 - Platform fee (brands): ${FEE_PCT}% ON TOP of the campaign budget. A 100,000 Ks budget means the brand pays 110,000 Ks, and the full 100,000 Ks is the clipper pool. Minimum budget: ${MIN_DEPOSIT.toLocaleString("en-US")} Ks (pays ${Math.round(MIN_DEPOSIT * (100 + FEE_PCT) / 100).toLocaleString("en-US")} Ks).
 - Minimum rate a campaign can pay: ${MIN_RATE} Ks per 1,000 views.
@@ -89,7 +89,7 @@ export function chatCampaigns(): string {
       list
         .map(
           (c) =>
-            `- ${c.title}${c.brand_name ? ` (by ${c.brand_name})` : ""}: ${c.kind === "ugc" ? `UGC campaign, ${c.rate_per_1k.toLocaleString("en-US")} Ks per approved original video` : `${c.rate_per_1k.toLocaleString("en-US")} Ks per 1,000 views, max ${c.max_per_clip.toLocaleString("en-US")} Ks per clip`}, ${Math.max(0, c.pool - c.spent).toLocaleString("en-US")} Ks left in the pool${c.ends_at ? `, ends ${c.ends_at.slice(0, 10)}` : ""} — ${SITE}/campaigns/${c.id}`,
+            `- ${c.title}${c.brand_name ? ` (by ${c.brand_name})` : ""}: ${c.kind === "ugc" ? `UGC campaign (upload a video file), ${c.rate_per_1k.toLocaleString("en-US")} Ks per approved video` : `${c.rate_per_1k.toLocaleString("en-US")} Ks per 1,000 views, max ${c.max_per_clip.toLocaleString("en-US")} Ks per clip`}, ${Math.max(0, c.pool - c.spent).toLocaleString("en-US")} Ks left in the pool${c.ends_at ? `, ends ${c.ends_at.slice(0, 10)}` : ""} — ${SITE}/campaigns/${c.id}`,
         )
         .join("\n")
     );
