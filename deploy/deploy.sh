@@ -4,7 +4,7 @@
 #    serving the old build. (Building inside /srv/clipzay broke pages for 30-60 s on every deploy: "This page couldn't
 #    load", 2026-12-09.)
 # 2. Copy the source into /srv/clipzay, swap the new .next in, restart (a few seconds).
-# 3. If the site does not answer 200 within 20 s, put the old build back and restart again.
+# 3. If /login does not answer 200 within 20 s (not /: since the sign-in wall it redirects), put the old build back and restart again.
 set -e
 HOST=root@161.97.124.27
 APP=/srv/clipzay
@@ -39,11 +39,11 @@ ssh "$HOST" "set -e
   systemctl restart clipzay
   ok=0; for i in 1 2 3 4 5 6 7 8 9 10; do
     sleep 2
-    [ \"\$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3030/)\" = 200 ] && { ok=1; break; }
+    [ \"\$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3030/login)\" = 200 ] && { ok=1; break; }
   done
   if [ \$ok = 1 ]; then systemctl is-active clipzay; echo 'local 200'; exit 0; fi
   echo 'NEW BUILD NOT ANSWERING: rolling back to the previous build'
   rm -rf .next.failed; mv .next .next.failed; mv .next.old .next
   systemctl restart clipzay; sleep 3; systemctl is-active clipzay
-  curl -s -o /dev/null -w 'rollback local %{http_code}\n' http://127.0.0.1:3030/
+  curl -s -o /dev/null -w 'rollback local %{http_code}\n' http://127.0.0.1:3030/login
   exit 1"
