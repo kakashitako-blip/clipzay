@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { expireCampaigns, listActiveCampaigns } from "@/lib/db";
 import { getT } from "@/lib/i18n";
-import { Words } from "./components/ui";
+import { CampaignCard, Words } from "./components/ui";
+import { SAMPLE_CAMPAIGNS } from "@/lib/campaign-sample";
 import { ScrollWords, ProcessList } from "./components/landing";
 import { PayoutScene } from "./components/hero-photo";
 import { CoverHero } from "./components/client";
@@ -12,13 +13,16 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   expireCampaigns();
   const { t, lang } = await getT();
-  const liveCount = listActiveCampaigns().length; // real campaigns only; hidden while there are none
+  const live = listActiveCampaigns();
+  const liveCount = live.length; // real campaigns only; hidden while there are none
+  // a few open campaigns (labelled examples before launch), most budget left first
+  const picks = (live.length ? live : SAMPLE_CAMPAIGNS).slice().sort((a, b) => b.pool - b.spent - (a.pool - a.spent)).slice(0, 4);
   const kinds = t("hero_rot").split("|");
   const word = lang === "my" ? "ဗီဒီယို" : "videos"; // one plain word, not a rotating list (2026-12-08)
   const [l1a, l1b = ""] = t("hero_l1").split("{x}");
 
   return (
-    <div className="cover-scope space-y-24 pb-8">
+    <div className="cover-scope space-y-24">
       {/* ---------- 1 · HERO: income (full bleed under the transparent header) ---------- */}
       <CoverHero className="grain z-0 -mt-8 !mb-0 ml-[calc(50%-50vw)] w-screen overflow-hidden bg-night text-white">
         <div
@@ -145,6 +149,23 @@ export default async function Home() {
           <Link href="/campaigns" className="text-sm font-medium text-white/65 transition-colors duration-150 hover:text-white">
             {t("live_campaigns")} →
           </Link>
+        </div>
+      </section>
+
+      {/* ---------- 3 · OPEN CAMPAIGNS: a few to pick from right now ---------- */}
+      <section className="relative z-10 left-1/2 !mt-0 -mb-8 w-screen -translate-x-1/2 border-t border-line bg-page pb-20 pt-16 sm:pb-24 sm:pt-20">
+        <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <h2 className="reveal text-3xl font-semibold tracking-tight sm:text-4xl">{t("live_campaigns")}</h2>
+          <Link href="/campaigns" className="text-sm font-medium text-muted transition-colors duration-150 hover:text-fg">
+            {t("view_all")} →
+          </Link>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 [&>*:nth-child(4)]:hidden sm:[&>*:nth-child(4)]:block lg:[&>*:nth-child(4)]:hidden 2xl:[&>*:nth-child(4)]:block">
+          {picks.map((c) => (
+            <CampaignCard key={c.id} c={c} t={t} />
+          ))}
+        </div>
         </div>
       </section>
     </div>
