@@ -6,7 +6,6 @@ import { SAMPLE_CAMPAIGNS } from "@/lib/campaign-sample";
 import { ScrollWords, ProcessList } from "./components/landing";
 import { PayoutScene } from "./components/hero-photo";
 import { CoverHero } from "./components/client";
-import { InViewVideo } from "./components/inview-video";
 
 export const dynamic = "force-dynamic";
 
@@ -154,7 +153,7 @@ export default async function Home() {
       </section>
 
       {/* ---------- 3 · OPEN CAMPAIGNS: a few to pick from right now ---------- */}
-      <section className="relative z-10 left-1/2 !mt-0 !mb-0 w-screen -translate-x-1/2 border-t border-line bg-page pb-20 pt-16 sm:pb-24 sm:pt-20">
+      <section className="relative z-10 left-1/2 !mt-0 -mb-8 w-screen -translate-x-1/2 border-t border-line bg-page pb-20 pt-16 sm:pb-24 sm:pt-20">
         <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <h2 className="reveal text-3xl font-semibold tracking-tight sm:text-4xl">{t("live_campaigns")}</h2>
@@ -167,58 +166,6 @@ export default async function Home() {
             <CampaignCard key={c.id} c={c} t={t} />
           ))}
         </div>
-        </div>
-      </section>
-
-      {/* ---------- 4 · UGC: film product videos for brands (new to most people here, so it gets its own section) ---------- */}
-      <section className="relative z-10 left-1/2 !mt-0 -mb-8 w-screen -translate-x-1/2 border-t border-line bg-page pb-20 pt-16 sm:pb-24 sm:pt-20">
-        <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
-            <div className="max-w-2xl">
-              <h2 className="reveal text-3xl font-semibold tracking-tight sm:text-4xl">{t("hu_title")}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base">{t("hu_sub")}</p>
-            </div>
-            <Link href="/ugc" className="text-sm font-medium text-muted transition-colors duration-150 hover:text-fg">
-              {t("ugc_what")}
-            </Link>
-          </div>
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
-            <div className="flex flex-col">
-              <ol className="space-y-6">
-                {([1, 2, 3] as const).map((i) => (
-                  <li key={i} className="flex gap-4">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-panel-2 font-mono text-sm font-semibold text-fg">{i}</span>
-                    <div>
-                      <div className="font-semibold">{t(`hu_s${i}`)}</div>
-                      <p className="mt-1 text-sm leading-relaxed text-muted">{t(`hu_s${i}d`)}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <Link href="/campaigns?k=ugc" className="btn btn-accent px-6 py-3">
-                  {t("hu_find")}
-                </Link>
-                <Link href="/brand/new" className="text-sm font-medium text-muted transition-colors duration-150 hover:text-fg">
-                  {t("hu_brand")} →
-                </Link>
-              </div>
-            </div>
-            {/* the 5 kinds of UGC video, AI-made samples (OpenArt Veo 3.1, 2026-12-10; fictional people, no real brands) */}
-            <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0">
-              {([1, 2, 3, 4, 5] as const).map((i) => (
-                <figure key={i} className="w-[44%] shrink-0 snap-start sm:w-[30%] lg:w-auto">
-                  <div className="relative overflow-hidden rounded-2xl ring-1 ring-line">
-                    <InViewVideo src={`/ugc-samples/${i}.mp4`} poster={`/ugc-samples/${i}.jpg`} label={t("ugc_sound")} className="aspect-[9/16]" />
-                    <span className="pointer-events-none absolute left-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] text-white ring-1 ring-white/20">
-                      {t("ugc_sample")}
-                    </span>
-                  </div>
-                  <figcaption className="mt-2 text-sm font-medium">{t(`hu_t${i}`)}</figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
         </div>
       </section>
     </div>

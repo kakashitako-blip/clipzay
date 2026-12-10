@@ -119,15 +119,14 @@ export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
           <CoverFallback id={c.id} brand={c.brand_name} />
         )}
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgba(5,8,15,.7))]" />
-        {(c.kind === "ugc" || isLocked(c)) && (
-          <div className="absolute right-3 top-3 flex gap-1.5">
-            {[c.kind === "ugc" && "UGC", isLocked(c) && t("locked")].filter(Boolean).map((l) => (
-              <span key={l as string} className="rounded-full bg-[#05080F]/60 px-2.5 py-1 text-[11px] font-medium text-white ring-1 ring-white/20 backdrop-blur-md">
-                {l}
-              </span>
-            ))}
-          </div>
-        )}
+        {/* every card names its type (owner, 2026-12-10: the type tag is enough, no separate UGC section on home) */}
+        <div className="absolute right-3 top-3 flex gap-1.5">
+          {[c.kind === "ugc" ? "UGC" : "Clip", isLocked(c) && t("locked")].filter(Boolean).map((l) => (
+            <span key={l as string} className="rounded-full bg-[#05080F]/60 px-2.5 py-1 text-[11px] font-medium text-white ring-1 ring-white/20 backdrop-blur-md">
+              {l}
+            </span>
+          ))}
+        </div>
         {sample && !DEMO_MODE && (
           <span className="absolute left-3 top-3 rounded-full bg-[#05080F]/60 px-2.5 py-1 text-[11px] font-medium text-[#FDE68A] ring-1 ring-[#FDE68A]/30 backdrop-blur-md">
             {t("ex_label")}
