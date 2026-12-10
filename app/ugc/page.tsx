@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { mmk, UGC_MAX_REVISIONS, UGC_MIN_PRICE } from "@/lib/config";
 import { getLang, getT } from "@/lib/i18n";
+import { InViewVideo } from "../components/inview-video";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getLang()) === "en" ? "What is UGC? — ShalClip" : "UGC ဆိုတာ ဘာလဲ — ShalClip" };
@@ -32,7 +33,9 @@ const copy = (min: string) => ({
       ["Approved = paid", "The creator is paid the set price, and the brand downloads the video and may use it on its pages and in ads."],
     ],
     typesTitle: "5 kinds of UGC video",
-    typesSub: "One product can get all five.",
+    typesSub: "One product can get all five. The samples below are AI-made to show the idea; real ones come from creators.",
+    sample: "Sample · AI",
+    sound: "Sound on or off",
     types: [
       ["Product only", "Close shots of the product being used, with music or text. No face needed."],
       ["Unboxing", "Opening the package and a first look."],
@@ -82,7 +85,9 @@ const copy = (min: string) => ({
       ["Approve = ငွေရ", "Creator က သတ်မှတ်ဈေး ရပြီး brand က ဗီဒီယိုကို ဒေါင်းပြီး ကိုယ့် page နဲ့ ကြော်ငြာမှာ သုံးနိုင်ပါတယ်။"],
     ],
     typesTitle: "UGC ဗီဒီယို အမျိုးအစား ၅ မျိုး",
-    typesSub: "ပစ္စည်းတစ်ခုကို ငါးမျိုးလုံး ရိုက်လို့ရတယ်။",
+    typesSub: "ပစ္စည်းတစ်ခုကို ငါးမျိုးလုံး ရိုက်လို့ရတယ်။ အောက်က နမူနာတွေကို AI နဲ့ လုပ်ထားတာပါ၊ တကယ့်ဗီဒီယိုတွေကို creator တွေက ရိုက်ပါတယ်။",
+    sample: "နမူနာ · AI",
+    sound: "အသံ ဖွင့်/ပိတ်",
     types: [
       ["ပစ္စည်းသက်သက်", "ပစ္စည်းသုံးနေတာကို အနီးကပ် ရိုက်ပြီး သီချင်း ဒါမှမဟုတ် စာ ထည့်။ မျက်နှာ မပါလည်းရ။"],
       ["Unboxing", "ပါဆယ် ဖွင့်ပြီး ပထမဆုံး ကြည့်ပြတာ။"],
@@ -186,10 +191,19 @@ export default async function UgcExplainer() {
         <p className="mb-4 mt-1 text-sm text-muted">{c.typesSub}</p>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {c.types.map(([h, p], i) => (
-            <div key={h} className="card p-5">
-              <span className="font-mono text-xs text-muted">{String(i + 1).padStart(2, "0")}</span>
-              <div className="mt-2 font-semibold">{h}</div>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{p}</p>
+            <div key={h} className="card overflow-hidden">
+              {/* AI-made sample clips (OpenArt Veo 3.1, 2026-12-10); everyone in them is fictional, no real brands */}
+              <div className="relative">
+                <InViewVideo src={`/ugc-samples/${i + 1}.mp4`} poster={`/ugc-samples/${i + 1}.jpg`} label={c.sound} className="aspect-[9/16]" />
+                <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-black/55 px-2 py-0.5 text-[11px] text-white ring-1 ring-white/20">
+                  {c.sample}
+                </span>
+              </div>
+              <div className="p-5">
+                <span className="font-mono text-xs text-muted">{String(i + 1).padStart(2, "0")}</span>
+                <div className="mt-2 font-semibold">{h}</div>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{p}</p>
+              </div>
             </div>
           ))}
         </div>
