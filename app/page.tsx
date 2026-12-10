@@ -166,6 +166,17 @@ export default async function Home() {
             <CampaignCard key={c.id} c={c} t={t} />
           ))}
         </div>
+        {/* UGC is new to most people here: one quiet card pointing to the explainer */}
+        <Link
+          href="/ugc"
+          className="reveal group mt-8 flex flex-col gap-3 rounded-2xl border border-line bg-panel p-6 transition-colors duration-150 hover:border-lime/40 sm:flex-row sm:items-center sm:justify-between sm:p-7"
+        >
+          <div className="min-w-0">
+            <div className="text-lg font-semibold tracking-tight">{t("home_ugc_t")}</div>
+            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{t("home_ugc_d")}</p>
+          </div>
+          <span className="shrink-0 text-sm font-medium text-lime group-hover:underline">{t("ugc_what")}</span>
+        </Link>
         </div>
       </section>
     </div>
