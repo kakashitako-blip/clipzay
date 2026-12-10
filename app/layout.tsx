@@ -83,7 +83,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // dark by default (owner's call 2026-12-03); light only when the visitor picked it with the sun/moon switch
   const theme = (await cookies()).get("theme")?.value === "light" ? "light" : "dark";
   // Wallet / admin / profile live in the account menu; the top nav stays the public site map.
-  const nav: [string, string][] = [
+  // Signed out, every page but sign-up/legal is behind the sign-in wall (proxy.ts), so the site links are hidden.
+  const nav: [string, string][] = !user ? [] : [
     ["/", t("home")],
     ["/campaigns", t("campaigns")],
     ["/leaderboard", t("lb_title")],
