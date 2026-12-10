@@ -20,13 +20,14 @@ const SORTERS: Record<Sort, (a: Campaign, b: Campaign) => number> = {
   ending: (a, b) => (a.ends_at ?? "9999").localeCompare(b.ends_at ?? "9999") || left(b) - left(a),
 };
 
-type SP = { sort?: string; p?: string };
+type SP = { sort?: string; p?: string; k?: string };
 
 export default async function Campaigns({ searchParams }: { searchParams: Promise<SP> }) {
   expireCampaigns();
   const sp = await searchParams;
   const sort: Sort = SORTS.includes(sp.sort as Sort) ? (sp.sort as Sort) : "budget";
   const platform = ACTIVE_PLATFORMS.length > 1 && ACTIVE_PLATFORMS.includes(sp.p as Platform) ? (sp.p as Platform) : null;
+  const kind = sp.k === "ugc" || sp.k === "clip" ? sp.k : null; // campaign type filter (clipping / UGC)
   const { t } = await getT();
 
   const live = listActiveCampaigns();
@@ -35,14 +36,17 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
   const all = sample ? SAMPLE_CAMPAIGNS : live;
   const list = all
     .filter((c) => !platform || c.platforms.split(",").includes(platform))
+    .filter((c) => !kind || c.kind === kind)
     .sort(SORTERS[sort]);
 
   const href = (next: SP) => {
     const q = new URLSearchParams();
     const s = next.sort ?? sort;
     const p = "p" in next ? next.p : platform ?? undefined;
+    const k = "k" in next ? next.k : kind ?? undefined;
     if (s !== "budget") q.set("sort", s);
     if (p) q.set("p", p);
+    if (k) q.set("k", k);
     const qs = q.toString();
     return `/campaigns${qs ? `?${qs}` : ""}`;
   };
@@ -85,6 +89,12 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
             <span className="shrink-0 text-xs text-muted">{t("sort_by")}</span>
             {SORTS.map((s) => chip(href({ sort: s }), s === sort, "sort-pill", sortLabel[s]))}
           </div>
+          <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4">
+            <span className="shrink-0 text-xs text-muted">{t("kind_title")}</span>
+            {chip(href({ k: undefined }), !kind, "kind-pill", t("all_kinds"))}
+            {chip(href({ k: "clip" }), kind === "clip", "kind-pill", t("kind_clip"))}
+            {chip(href({ k: "ugc" }), kind === "ugc", "kind-pill", "UGC")}
+          </div>
           {ACTIVE_PLATFORMS.length > 1 && (
             <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4">
               <span className="shrink-0 text-xs text-muted">{t("platform")}</span>
@@ -96,7 +106,7 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
       )}
 
       {list.length ? (
-        <SwapFade k={`${sort}-${platform ?? "all"}`}>
+        <SwapFade k={`${sort}-${platform ?? "all"}-${kind ?? "all"}`}>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {list.map((c) => (
               <CampaignCard key={c.id} c={c} t={t} />

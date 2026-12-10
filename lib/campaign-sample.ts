@@ -22,7 +22,8 @@ type Row = {
   minViews: number;
   mode: "any" | "specific"; // clip anything from the creator, or only the linked episode/videos
   tags: string; // required caption tags
-  cover: string; // /public/campaign-samples/<cover>.webp (AI-generated, fictional people)
+  cover: string; // /public/campaign-samples/<cover>.webp (AI-generated, fictional people), or a full path
+  kind?: "clip" | "ugc"; // UGC: rate = fixed price per approved video
   description: string;
   rules: string[];
 };
@@ -131,6 +132,25 @@ const ROWS: Row[] = [
       "Episode 18 မှာ guest က ပြောပြတဲ့ ရယ်စရာ ဇာတ်လမ်းတွေ၊ host တွေ ရယ်မဆုံး ဖြစ်တဲ့ အပိုင်းတွေကို ကလစ်လုပ်ပါ။\n\nမြန်မာ subtitle ထည့်ပေးရင် view ပိုရပါတယ်။",
     rules: ["ကလစ် ၃၀–၉၀ စက္ကန့်", "မြန်မာ subtitle ထည့်ပါ", "Guest ရဲ့ စကားကို အဓိပ္ပာယ် မပြောင်းအောင် ဖြတ်ပါ"],
   },
+  {
+    // UGC example (2026-12-10): creators film a review and upload the file; cover is a frame of the AI sample review video
+    kind: "ugc",
+    brand: "Shwe Glow · skincare",
+    title: "Sunscreen review videos — film it at home",
+    platforms: "tiktok",
+    rate: 50_000,
+    pool: 1_000_000,
+    pct: 20,
+    max: 50_000,
+    ends: 14,
+    minViews: 0,
+    mode: "any",
+    tags: "",
+    cover: "/ugc-samples/4.jpg",
+    description:
+      "ကျွန်မတို့ နေလောင်ကာ cream ကို သုံးပြတဲ့ ဗီဒီယိုတို ရိုက်ပေးပါ။ Review၊ သုံးနည်း ဒါမှမဟုတ် ပြဿနာ→အဖြေ ပုံစံ ကြိုက်တာ ရိုက်လို့ရပါတယ်။\n\nFollower မလိုပါ။ ဗီဒီယို file ကို ShalClip ပေါ် တင်ပေးရုံပါ၊ ကျွန်မတို့ page မှာ ကျွန်မတို့ တင်ပါမယ်။",
+    rules: ["ဒေါင်လိုက် 9:16၊ ၁၅–၆၀ စက္ကန့်", "ပစ္စည်းကို ရှင်းရှင်း ပြပါ", "အလင်းကောင်းတဲ့ နေရာမှာ ရိုက်ပါ", "Logo / watermark မထည့်ပါနဲ့"],
+  },
 ];
 
 export const SAMPLE_CAMPAIGNS: Campaign[] = ROWS.map((r, i) => {
@@ -146,7 +166,7 @@ export const SAMPLE_CAMPAIGNS: Campaign[] = ROWS.map((r, i) => {
     content_mode: r.mode,
     extra_sources: "",
     caption_tags: r.tags,
-    cover: `/campaign-samples/${r.cover}.webp`,
+    cover: r.cover.startsWith("/") ? r.cover : `/campaign-samples/${r.cover}.webp`,
     platforms: r.platforms,
     rate_per_1k: r.rate,
     max_per_clip: r.max,
@@ -157,7 +177,7 @@ export const SAMPLE_CAMPAIGNS: Campaign[] = ROWS.map((r, i) => {
     spent: Math.round((r.pool * r.pct) / 100),
     refunded: 0,
     house: 0,
-    kind: "clip",
+    kind: r.kind ?? "clip",
     status: "active",
     ends_at: r.ends === null ? null : ahead(r.ends),
     created_at: ago(i + 1),
