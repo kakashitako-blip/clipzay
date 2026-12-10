@@ -80,8 +80,8 @@ export default async function Home() {
             }))}
             labels={lang === "my"
               ? {
-                  line1: "ကလစ်တင်ပါ။",
-                  line2: "View ရရင် ငွေရပါတယ်။",
+                  line1: "Stop scrolling. Start clipping.",
+                  line2: "ကြည့်သူကနေ ငွေရှာသူ ဖြစ်လိုက်ပါ။",
                   approved: "ကလစ် အတည်ပြုပြီး",
                   clipOf: "{k} ကလစ် · TikTok",
                   views: "views",
@@ -90,8 +90,8 @@ export default async function Home() {
                   payoutSub: "သောကြာနေ့ · KBZPay",
                 }
               : {
-                  line1: "Post a clip.",
-                  line2: "Get paid for the views.",
+                  line1: "Stop scrolling. Start clipping.",
+                  line2: "Go from viewer to earner.",
                   approved: "Clip approved",
                   clipOf: "{k} clip · TikTok",
                   views: "views",

@@ -1,7 +1,7 @@
 "use client";
 // Hero block (owner's pick, 2026-12-09): one cinematic photo (AI, a fictional person) and a payout story told by three
 // glass cards: clip approved, views count up, then the payout. Loops through the kinds.
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 export type PKind = { label: string; views: number; rate: number; poster: string };
 export type PLabels = {
@@ -51,7 +51,7 @@ function useClock() {
 
 // Chrome breaks Burmese inside words; keep each space-separated word whole.
 const NoBreak = ({ text }: { text: string }) => (
-  <>{text.split(" ").map((w, j) => <span key={j} className="whitespace-nowrap">{j ? " " : ""}{w}</span>)}</>
+  <>{text.split(" ").map((w, j) => <Fragment key={j}>{j ? " " : ""}<span className="whitespace-nowrap">{w}</span></Fragment>)}</>
 );
 
 const glass =
