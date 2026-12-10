@@ -165,7 +165,7 @@ const ROWS: Row[] = [
     minViews: 500,
     mode: "any",
     tags: "#MalaMoonHotpot",
-    cover: "",
+    cover: "/campaign-samples/hotpot-restaurant.jpg", // AI-made (OpenArt Nano Banana 3), fictional people
     description:
       "ဆိုင်ကို လာစားရင်း ဟင်းအိုး ဆူနေတာ၊ ဟင်းလျာတွေ၊ ဆိုင်ထဲက ပတ်ဝန်းကျင်ကို ရိုက်ပြီး ကိုယ့် TikTok မှာ တင်ပေးပါ။ Follower အများကြီး မလိုပါ။\n\nLink ကို ဒီမှာ ပို့ပါ။ Approve ဖြစ်ရင် view ၁,၀၀၀ တိုင်း ငွေရပါမယ်။",
     rules: ["ဆိုင်မှာ ကိုယ်တိုင် စားရင်း ရိုက်ပါ", "ဆိုင်နာမည် ဒါမှမဟုတ် ဆိုင်ပုံ ပါပါစေ", "အရသာကို ရိုးရိုးသားသား ပြောပါ", "#MalaMoonHotpot tag ထည့်ပါ"],

@@ -211,7 +211,7 @@ export default async function CampaignPage({
                 href="/signup?role=clipper"
                 className="btn btn-accent w-full"
               >
-                {t("start_clipping")}
+                {t(ugc ? "start_ugc" : "start_clipping")}
               </Link>
             ) : sample && user.role === "clipper" ? (
               // example campaign: same form, inert
