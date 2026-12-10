@@ -108,7 +108,7 @@ export function ProcessList({ labels }: { labels: StoryLabels }) {
             </div>
             <div className="mt-2 sm:mt-0">
               <h3 className="text-2xl font-bold leading-snug sm:text-3xl lg:text-4xl xl:text-5xl xl:leading-[1.2]">{labels.steps[i].title}</h3>
-              <p className="mt-3 max-w-xl text-base leading-[1.75] text-white/60 lg:mt-5 lg:text-lg xl:text-xl">{labels.steps[i].desc}</p>
+              <p className="mt-3 max-w-2xl text-[17px] leading-[1.75] text-white/65 sm:text-lg lg:mt-5 lg:text-xl xl:text-2xl xl:leading-[1.7]">{labels.steps[i].desc}</p>
             </div>
           </div>
           <div className="px-5 pb-7 sm:px-8 lg:p-0">
