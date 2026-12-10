@@ -102,13 +102,13 @@ export function ProcessList({ labels }: { labels: StoryLabels }) {
     <ol className="mx-auto mt-12 max-w-[1600px] border-b border-white/10 sm:mt-16 lg:px-12">
       {SCREENS.map((s, i) => (
         <li key={s} className="reveal grid border-t border-white/10 lg:grid-cols-2">
-          <div className="px-5 pb-5 pt-6 sm:grid sm:grid-cols-[120px_1fr] sm:content-start sm:px-8 sm:pt-9 lg:pb-9 lg:pl-0 lg:pr-12">
-            <div className="flex items-center gap-1.5 pt-1.5 font-mono text-[12px] tracking-[0.08em] text-white/50">
+          <div className="px-5 pb-5 pt-6 sm:grid sm:grid-cols-[120px_1fr] sm:content-start sm:px-8 sm:pt-9 lg:grid-cols-[150px_1fr] lg:content-center lg:py-12 lg:pl-0 lg:pr-12">
+            <div className="flex items-center gap-1.5 pt-1.5 font-mono text-[12px] tracking-[0.08em] text-white/50 lg:pt-4 lg:text-[14px]">
               STEP <span className="h-[3px] w-[3px] rounded-full bg-white/70" /> {String(i + 1).padStart(2, "0")}
             </div>
             <div className="mt-2 sm:mt-0">
-              <h3 className="text-xl font-bold leading-snug sm:text-2xl">{labels.steps[i].title}</h3>
-              <p className="mt-2.5 max-w-md text-[15px] leading-[1.75] text-white/60">{labels.steps[i].desc}</p>
+              <h3 className="text-2xl font-bold leading-snug sm:text-3xl lg:text-4xl xl:text-5xl xl:leading-[1.2]">{labels.steps[i].title}</h3>
+              <p className="mt-3 max-w-xl text-base leading-[1.75] text-white/60 lg:mt-5 lg:text-lg xl:text-xl">{labels.steps[i].desc}</p>
             </div>
           </div>
           <div className="px-5 pb-7 sm:px-8 lg:p-0">
