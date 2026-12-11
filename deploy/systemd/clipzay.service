@@ -1,5 +1,5 @@
 [Unit]
-Description=ShalClip (Next.js) on 127.0.0.1:3030
+Description=ShalClip (Next.js, 3 workers) on 127.0.0.1:3030
 After=network-online.target
 Wants=network-online.target
 # never give up restarting (default stops after 5 quick crashes)
@@ -12,14 +12,16 @@ WorkingDirectory=/srv/clipzay
 # root:clipzay 640 — Next also reads it itself at startup (the values are in process.env either way)
 EnvironmentFile=/srv/clipzay/.env.production.local
 Environment=HOME=/srv/clipzay/data
-ExecStart=/srv/clipzay/node_modules/.bin/next start -p 3030 -H 127.0.0.1
+# 3 Next worker processes sharing port 3030 (one Next process only uses one CPU core)
+Environment=WEB_WORKERS=3 PORT=3030 HOST_BIND=127.0.0.1
+ExecStart=/usr/bin/node /srv/clipzay/server-cluster.mjs
 Restart=always
 RestartSec=5
 # the VPS is shared with other bots: ShalClip gets CPU/IO first and is the last thing the kernel kills
 Nice=-5
 CPUWeight=400
 IOWeight=400
-MemoryLow=400M
+MemoryLow=1G
 OOMScoreAdjust=-500
 UMask=0077
 # sandbox: the app can only write its data and Next's cache

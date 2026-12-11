@@ -4,7 +4,7 @@
 //   to a screenshot of TikTok analytics (view_reports) that the brand/admin confirms.
 // YouTube Shorts: official Data API (free key, YT_API_KEY).
 
-import { listAutoCheckableClips, markUnavailable, setVerifiedViews, type Clip } from "./db";
+import { tryLock, unlock, listAutoCheckableClips, markUnavailable, setVerifiedViews, type Clip } from "./db";
 import { youtubeId } from "./config";
 import { fetchProfile, fetchVideo, isTikTokHost, parseVideoUrl } from "./tiktok";
 import { queryVideos, userInfo } from "./tiktok-auth";
@@ -109,17 +109,17 @@ export async function fetchViews(clip: Pick<Clip, "url" | "platform">): Promise<
  *    A video missing from the answer is deleted, private, or not theirs → frozen for review.
  * 2. Everyone else → public page reading (fetchViews).
  */
-// One refresh at a time per process: a slow run (many accounts) must not overlap the next timer tick.
-const g = globalThis as unknown as { __czRefreshing?: boolean };
+// One refresh at a time across all worker processes: a slow run must not overlap the next timer tick.
+// The lock expires by itself after 2 h in case a process dies mid-run.
+const REFRESH_LOCK = "views-refresh";
 const ACCOUNT_CONCURRENCY = 5; // TikTok API calls in flight at once (each account has its own token/quota)
 
 export async function refreshAutoViews(): Promise<{ checked: number; updated: number; viaApi: number; skipped?: true }> {
-  if (g.__czRefreshing) return { checked: 0, updated: 0, viaApi: 0, skipped: true };
-  g.__czRefreshing = true;
+  if (!tryLock(REFRESH_LOCK, 2 * 60 * 60_000)) return { checked: 0, updated: 0, viaApi: 0, skipped: true };
   try {
     return await runRefresh();
   } finally {
-    g.__czRefreshing = false;
+    unlock(REFRESH_LOCK);
   }
 }
 

@@ -215,6 +215,9 @@ function open(): DatabaseSync {
   mkdirSync(UPLOAD_DIR, { recursive: true });
   const db = new DatabaseSync(path.join(DATA_DIR, "clipzay.db"));
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
+  // Several worker processes open the DB at once: run schema setup and migrations one process at a time
+  // (else two can both see a column missing and both ALTER). A failure crashes the worker, which restarts.
+  db.exec("BEGIN IMMEDIATE");
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY,
@@ -359,6 +362,10 @@ function open(): DatabaseSync {
     );
     -- admin-editable settings (payment QR, company details for receipts)
     CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    -- shared between the app's worker processes (they don't share memory)
+    CREATE TABLE IF NOT EXISTS rate_hits (k TEXT NOT NULL, t INTEGER NOT NULL);
+    CREATE INDEX IF NOT EXISTS idx_rate_hits ON rate_hits(k, t);
+    CREATE TABLE IF NOT EXISTS locks (name TEXT PRIMARY KEY, until INTEGER NOT NULL);
     CREATE INDEX IF NOT EXISTS idx_clips_campaign ON clips(campaign_id);
     CREATE INDEX IF NOT EXISTS idx_clips_clipper ON clips(clipper_id);
     CREATE INDEX IF NOT EXISTS idx_ledger_user ON ledger(user_id);
@@ -434,6 +441,7 @@ function open(): DatabaseSync {
   addCol("social_accounts", "follower_count", "INTEGER"); // from TikTok Login (user.info.stats)
   addCol("social_accounts", "video_count", "INTEGER");
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_social_open_id ON social_accounts(open_id) WHERE open_id IS NOT NULL");
+  db.exec("COMMIT");
   return db;
 }
 
@@ -470,6 +478,28 @@ export function tx<T>(fn: () => T): T {
   } finally {
     txDepth--;
   }
+}
+
+// ---------- cross-process helpers (the app runs as several worker processes) ----------
+/** Record a hit for `k` and say whether it is over `max` hits within the last `ms`. */
+export function rateHit(k: string, max: number, ms: number): boolean {
+  const t = Date.now();
+  run("INSERT INTO rate_hits (k, t) VALUES (?, ?)", k, t);
+  if (Math.random() < 0.02) run("DELETE FROM rate_hits WHERE t < ?", t - 25 * 60 * 60_000); // longest window is 24 h
+  const { n } = db().prepare("SELECT COUNT(*) AS n FROM rate_hits WHERE k = ? AND t > ?").get(k, t - ms) as { n: number };
+  return n > max;
+}
+/** Take a named lock for up to `ttlMs` (expires on its own if the holder dies). false = someone else holds it. */
+export function tryLock(name: string, ttlMs: number): boolean {
+  const t = Date.now();
+  const r = run(
+    "INSERT INTO locks (name, until) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET until = excluded.until WHERE locks.until < ?",
+    name, t + ttlMs, t,
+  );
+  return Number(r.changes) > 0;
+}
+export function unlock(name: string) {
+  run("DELETE FROM locks WHERE name = ?", name);
 }
 
 class UserError extends Error {}

@@ -36,6 +36,8 @@ ssh "$HOST" "set -e
   mv $BUILD/.next .next
   mkdir -p .next/cache && chown -R clipzay:clipzay .next/cache data
   chmod 700 data; chown root:clipzay .env.production.local; chmod 640 .env.production.local
+  # ship changes to the app's own unit (e.g. worker count) with the code
+  cmp -s deploy/systemd/clipzay.service /etc/systemd/system/clipzay.service || { cp deploy/systemd/clipzay.service /etc/systemd/system/; systemctl daemon-reload; echo 'clipzay.service updated'; }
   systemctl restart clipzay
   ok=0; for i in 1 2 3 4 5 6 7 8 9 10; do
     sleep 2
