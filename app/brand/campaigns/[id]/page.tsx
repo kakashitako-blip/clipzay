@@ -10,10 +10,12 @@ import { ActionForm, Submit } from "../../../components/client";
 import { Budget, Empty, ExtLink, Stat, Status } from "../../../components/ui";
 import { ClipReviewList, FlaggedList, RiskBadge, ViewReportList } from "../../../components/review";
 import { IconLabel } from "../../../components/icons";
+import { ShowMore, shownFor, type SearchParams } from "../../../components/paging";
 
 export const dynamic = "force-dynamic";
 
-export default async function BrandCampaign({ params }: { params: Promise<{ id: string }> }) {
+export default async function BrandCampaign({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
+  const sp = await searchParams;
   const user = await requireUser("brand");
   const { id } = await params;
   const c = getCampaign(Number(id));
@@ -91,20 +93,23 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
               <h2 className="mb-2 font-bold">
                 <IconLabel name="flag">{t("flagged_clips")}</IconLabel> <span className="text-rose">({flagged.length})</span>
               </h2>
-              <FlaggedList clips={flagged} t={t} lang={lang} isAdmin={user.role === "admin"} />
+              <FlaggedList clips={flagged.slice(0, shownFor(sp, "flagged"))} t={t} lang={lang} isAdmin={user.role === "admin"} />
+              <ShowMore sp={sp} param="flagged" shown={shownFor(sp, "flagged")} total={flagged.length} t={t} />
             </section>
           )}
           <section className="card p-5">
             <h2 className="mb-2 font-bold">
               {t("review_clips")} <span className="text-muted">({pending.length})</span>
             </h2>
-            <ClipReviewList clips={pending} t={t} lang={lang} />
+            <ClipReviewList clips={pending.slice(0, shownFor(sp, "pending"))} t={t} lang={lang} />
+            <ShowMore sp={sp} param="pending" shown={shownFor(sp, "pending")} total={pending.length} t={t} />
           </section>
           <section className="card p-5">
             <h2 className="mb-2 font-bold">
               {t("view_reports")} <span className="text-muted">({reports.length})</span>
             </h2>
-            <ViewReportList reports={reports} t={t} />
+            <ViewReportList reports={reports.slice(0, shownFor(sp, "reports"))} t={t} />
+            <ShowMore sp={sp} param="reports" shown={shownFor(sp, "reports")} total={reports.length} t={t} />
           </section>
           <section className="card p-5">
             <h2 className="mb-2 font-bold">
@@ -113,6 +118,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
             {approved.length === 0 ? (
               <Empty>{t("nothing_here")}</Empty>
             ) : (
+              <>
               <div className="overflow-x-auto">
                 <table className="tbl">
                   <thead>
@@ -123,7 +129,7 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
                     </tr>
                   </thead>
                   <tbody>
-                    {approved.map((k) => (
+                    {approved.slice(0, shownFor(sp, "approved")).map((k) => (
                       <tr key={k.id}>
                         <td>
                           <ExtLink href={k.url} />
@@ -139,6 +145,8 @@ export default async function BrandCampaign({ params }: { params: Promise<{ id: 
                   </tbody>
                 </table>
               </div>
+                <ShowMore sp={sp} param="approved" shown={shownFor(sp, "approved")} total={approved.length} t={t} />
+              </>
             )}
           </section>
         </div>

@@ -24,10 +24,12 @@ import { ClipReviewList, FlaggedList, ViewReportList } from "../components/revie
 import { AppealBox } from "../components/appeal";
 import { Icon, IconLabel } from "../components/icons";
 import { TelegramCard } from "../components/telegram";
+import { ShowMore, shownFor, type SearchParams } from "../components/paging";
 
 export const dynamic = "force-dynamic";
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const sp = await searchParams;
   const user = await requireUser();
   if (user.role === "admin") redirect("/admin");
   expireCampaigns();
@@ -71,20 +73,23 @@ export default async function Dashboard() {
             <h2 className="mb-2 font-bold">
               <IconLabel name="flag">{t("flagged_clips")}</IconLabel> <span className="text-rose">({flagged.length})</span>
             </h2>
-            <FlaggedList clips={flagged} t={t} lang={lang} isAdmin={false} />
+            <FlaggedList clips={flagged.slice(0, shownFor(sp, "flagged"))} t={t} lang={lang} isAdmin={false} />
+            <ShowMore sp={sp} param="flagged" shown={shownFor(sp, "flagged")} total={flagged.length} t={t} />
           </section>
         )}
         <section className="card p-5">
           <h2 className="mb-2 font-bold">
             {t("review_clips")} <span className="text-muted">({pending.length})</span>
           </h2>
-          <ClipReviewList clips={pending} t={t} lang={lang} showCampaign />
+          <ClipReviewList clips={pending.slice(0, shownFor(sp, "pending"))} t={t} lang={lang} showCampaign />
+          <ShowMore sp={sp} param="pending" shown={shownFor(sp, "pending")} total={pending.length} t={t} />
         </section>
         <section className="card p-5">
           <h2 className="mb-2 font-bold">
             {t("view_reports")} <span className="text-muted">({reports.length})</span>
           </h2>
-          <ViewReportList reports={reports} t={t} />
+          <ViewReportList reports={reports.slice(0, shownFor(sp, "reports"))} t={t} />
+          <ShowMore sp={sp} param="reports" shown={shownFor(sp, "reports")} total={reports.length} t={t} />
         </section>
       </div>
     );
@@ -98,6 +103,7 @@ export default async function Dashboard() {
   const held = heldEarnings(user.id);
   const trust = clipperTrust(user.id);
   const underReview = listClipsUnderReview(user.id);
+  const shownClips = clips.slice(0, shownFor(sp, "clips"));
 
   return (
     <div className="space-y-8">
@@ -186,7 +192,7 @@ export default async function Dashboard() {
           <div>
           {/* phones: one card per clip (the 5-column table only fits from sm up) */}
           <ul className="-mx-1 divide-y divide-line sm:hidden">
-            {clips.map((k) => (
+            {shownClips.map((k) => (
               <li key={k.id} className="space-y-2 px-1 py-4 first:pt-1">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -233,7 +239,7 @@ export default async function Dashboard() {
                 </tr>
               </thead>
               <tbody>
-                {clips.map((k) => (
+                {shownClips.map((k) => (
                   <tr key={k.id}>
                     <td className="max-w-64">
                       <ExtLink href={k.url} />
@@ -259,6 +265,7 @@ export default async function Dashboard() {
               </tbody>
             </table>
           </div>
+            <ShowMore sp={sp} param="clips" shown={shownFor(sp, "clips")} total={clips.length} t={t} />
             <p className="mt-3 text-xs text-muted">
               {t("report_views_help")} {t("insights_help")}
             </p>

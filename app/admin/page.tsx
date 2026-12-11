@@ -26,6 +26,7 @@ import {
 import { ActionForm, Submit } from "../components/client";
 import { Empty, ExtLink, ProofLink, Stat, Status } from "../components/ui";
 import { ClipReviewList, FlaggedList, ViewReportList } from "../components/review";
+import { ShowMore, shownFor, type SearchParams } from "../components/paging";
 import { AppealList } from "../components/appeal";
 import { IconLabel } from "../components/icons";
 
@@ -42,7 +43,8 @@ function Section({ title, count, children }: { title: React.ReactNode; count?: n
   );
 }
 
-export default async function Admin() {
+export default async function Admin({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const sp = await searchParams;
   const user = await currentUser();
   if (!user || user.role !== "admin") redirect("/");
   expireCampaigns();
@@ -76,7 +78,8 @@ export default async function Admin() {
       </div>
 
       <Section title={<IconLabel name="flag">{t("flagged_clips")}</IconLabel>} count={flagged.length}>
-        <FlaggedList clips={flagged} t={t} lang={lang} isAdmin />
+        <FlaggedList clips={flagged.slice(0, shownFor(sp, "flagged"))} t={t} lang={lang} isAdmin />
+        <ShowMore sp={sp} param="flagged" shown={shownFor(sp, "flagged")} total={flagged.length} t={t} />
       </Section>
 
       <Section title={<IconLabel name="scale">{t("appeals")}</IconLabel>} count={appeals.length}>
@@ -180,12 +183,14 @@ export default async function Admin() {
           )}
         </Section>
         <Section title={<IconLabel name="camera">{t("view_reports")}</IconLabel>} count={reports.length}>
-          <ViewReportList reports={reports} t={t} />
+          <ViewReportList reports={reports.slice(0, shownFor(sp, "reports"))} t={t} />
+          <ShowMore sp={sp} param="reports" shown={shownFor(sp, "reports")} total={reports.length} t={t} />
         </Section>
       </div>
 
       <Section title={<IconLabel name="scissors">{t("review_clips")}</IconLabel>} count={clips.length}>
-        <ClipReviewList clips={clips} t={t} lang={lang} showCampaign />
+        <ClipReviewList clips={clips.slice(0, shownFor(sp, "pending"))} t={t} lang={lang} showCampaign />
+        <ShowMore sp={sp} param="pending" shown={shownFor(sp, "pending")} total={clips.length} t={t} />
       </Section>
 
       <Section title={t("house_title")}>
