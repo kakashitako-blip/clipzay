@@ -370,6 +370,9 @@ function open(): DatabaseSync {
     CREATE INDEX IF NOT EXISTS idx_clips_clipper ON clips(clipper_id);
     CREATE INDEX IF NOT EXISTS idx_ledger_user ON ledger(user_id);
     CREATE INDEX IF NOT EXISTS idx_snap_clip ON view_snapshots(clip_id);
+    -- clipperTrust joins ledger on clip_id; leaderboard/accounts look up a user's social accounts
+    CREATE INDEX IF NOT EXISTS idx_ledger_clip ON ledger(clip_id);
+    CREATE INDEX IF NOT EXISTS idx_social_user ON social_accounts(user_id);
   `);
   // additive migrations (safe to re-run)
   const addCol = (table: string, col: string, def: string) => {
@@ -1838,14 +1841,25 @@ export type Leader = {
  * Clippers ranked by money earned (then views) on clips submitted in the period.
  * Only counts approved clips that are not frozen for review, from clippers who are not banned.
  */
+// The board is the same for everyone and costs a grouped scan of all approved clips, so each worker keeps
+// it for a minute (a leaderboard a minute old is fine; recomputing it per visitor is not).
+const LEADER_TTL_MS = 60_000;
+const leaderCache = new Map<string, { at: number; rows: Leader[] }>();
+
 export function leaderboard(period: LeaderPeriod, limit = 50): Leader[] {
+  const key = `${period}:${limit}`;
+  const hit = leaderCache.get(key);
+  if (hit && Date.now() - hit.at < LEADER_TTL_MS) return hit.rows;
   const since = period === "week" ? "-7 days" : period === "month" ? "-30 days" : "-100 years";
-  return all<Omit<Leader, "trusted">>(
+  const rows = all<Omit<Leader, "trusted"> & { passed: number }>(
     `SELECT u.id AS user_id, u.display_name, u.username,
             COUNT(c.id) AS clips, COALESCE(SUM(c.views), 0) AS views, COALESCE(SUM(c.earned), 0) AS earned,
             (SELECT s.handle FROM social_accounts s WHERE s.user_id = u.id AND s.status = 'verified' AND s.platform = 'tiktok'
                ORDER BY s.avatar_url IS NULL, s.id LIMIT 1) AS handle,
-            (SELECT s.avatar_url FROM social_accounts s WHERE s.user_id = u.id AND s.avatar_url IS NOT NULL LIMIT 1) AS avatar_url
+            (SELECT s.avatar_url FROM social_accounts s WHERE s.user_id = u.id AND s.avatar_url IS NOT NULL LIMIT 1) AS avatar_url,
+            -- same rule as clipperTrust(), in the query instead of one extra query per row
+            (SELECT COUNT(DISTINCT k.id) FROM clips k JOIN ledger l ON l.clip_id = k.id AND l.kind = 'earning'
+              WHERE k.clipper_id = u.id AND k.status = 'approved' AND k.earned > 0 AND l.available_at <= datetime('now')) AS passed
        FROM clips c JOIN users u ON u.id = c.clipper_id
       WHERE c.status = 'approved' AND c.frozen = 0 AND u.banned = 0 AND u.role = 'clipper'
         AND c.created_at >= datetime('now', ?)
@@ -1855,5 +1869,7 @@ export function leaderboard(period: LeaderPeriod, limit = 50): Leader[] {
       LIMIT ?`,
     since,
     limit,
-  ).map((r) => ({ ...r, trusted: clipperTrust(r.user_id).trusted }));
+  ).map(({ passed, ...r }) => ({ ...r, trusted: passed >= NEW_CLIPPER_CLIPS }));
+  leaderCache.set(key, { at: Date.now(), rows });
+  return rows;
 }
