@@ -2,6 +2,8 @@
 Description=ShalClip (Next.js) on 127.0.0.1:3030
 After=network-online.target
 Wants=network-online.target
+# never give up restarting (default stops after 5 quick crashes)
+StartLimitIntervalSec=0
 
 [Service]
 User=clipzay
@@ -13,6 +15,12 @@ Environment=HOME=/srv/clipzay/data
 ExecStart=/srv/clipzay/node_modules/.bin/next start -p 3030 -H 127.0.0.1
 Restart=always
 RestartSec=5
+# the VPS is shared with other bots: ShalClip gets CPU/IO first and is the last thing the kernel kills
+Nice=-5
+CPUWeight=400
+IOWeight=400
+MemoryLow=400M
+OOMScoreAdjust=-500
 UMask=0077
 # sandbox: the app can only write its data and Next's cache
 NoNewPrivileges=yes

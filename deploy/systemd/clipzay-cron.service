@@ -6,4 +6,4 @@ OnFailure=clipzay-alert@%n.service
 Type=oneshot
 DynamicUser=yes
 EnvironmentFile=/srv/clipzay/.env.production.local
-ExecStart=/bin/sh -c "curl -fsS -m 600 -H \"authorization: Bearer $CRON_SECRET\" http://127.0.0.1:3030/api/cron/refresh"
+ExecStart=/bin/sh -c "curl -fsS -m 1800 -H \"authorization: Bearer $CRON_SECRET\" http://127.0.0.1:3030/api/cron/refresh"

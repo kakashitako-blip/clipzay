@@ -1,0 +1,7 @@
+[Unit]
+Description=Check shalclip.com every 2 min, Telegram if down
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=2min
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,6 @@
+[Unit]
+Description=ShalClip down-alert check (public URL + app)
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /srv/clipzay/deploy/uptime.sh

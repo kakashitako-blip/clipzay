@@ -109,7 +109,21 @@ export async function fetchViews(clip: Pick<Clip, "url" | "platform">): Promise<
  *    A video missing from the answer is deleted, private, or not theirs → frozen for review.
  * 2. Everyone else → public page reading (fetchViews).
  */
-export async function refreshAutoViews(): Promise<{ checked: number; updated: number; viaApi: number }> {
+// One refresh at a time per process: a slow run (many accounts) must not overlap the next timer tick.
+const g = globalThis as unknown as { __czRefreshing?: boolean };
+const ACCOUNT_CONCURRENCY = 5; // TikTok API calls in flight at once (each account has its own token/quota)
+
+export async function refreshAutoViews(): Promise<{ checked: number; updated: number; viaApi: number; skipped?: true }> {
+  if (g.__czRefreshing) return { checked: 0, updated: 0, viaApi: 0, skipped: true };
+  g.__czRefreshing = true;
+  try {
+    return await runRefresh();
+  } finally {
+    g.__czRefreshing = false;
+  }
+}
+
+async function runRefresh(): Promise<{ checked: number; updated: number; viaApi: number }> {
   const clips = listAutoCheckableClips();
   let updated = 0;
   let viaApi = 0;
@@ -120,11 +134,12 @@ export async function refreshAutoViews(): Promise<{ checked: number; updated: nu
     if (k.platform !== "tiktok") leftover.push(k);
     else byAccount.set(k.social_account_id, [...(byAccount.get(k.social_account_id) ?? []), k]);
   }
-  for (const [accountId, list] of byAccount) {
+
+  async function refreshAccount(accountId: number, list: Clip[]) {
     const token = await accessTokenFor(accountId).catch(() => null);
     if (!token) {
       leftover.push(...list);
-      continue;
+      return;
     }
     // follower count once per account per run — used by the follower-growth check
     const followers = await userInfo(token)
@@ -158,6 +173,16 @@ export async function refreshAutoViews(): Promise<{ checked: number; updated: nu
       }
     }
   }
+
+  // small worker pool over accounts (DB writes are synchronous, so no interleaving inside one write)
+  const queue = [...byAccount];
+  await Promise.all(
+    Array.from({ length: Math.min(ACCOUNT_CONCURRENCY, queue.length) }, async () => {
+      for (let job = queue.shift(); job; job = queue.shift()) {
+        await refreshAccount(job[0], job[1]).catch(() => leftover.push(...job![1]));
+      }
+    }),
+  );
 
   for (const k of leftover) {
     const v = await fetchViews(k);
