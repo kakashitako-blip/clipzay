@@ -22,7 +22,7 @@ export async function GET() {
   ];
 
   const camp = (brand: db.User, c: Parameters<typeof db.createCampaign>[1], fund: number) => {
-    const id = db.createCampaign(brand.id, c);
+    const id = db.createCampaign(brand.id, { brandLabel: brand.display_name, ...c });
     db.createDeposit(brand.id, id, fund, "kbzpay", `KBZ${id}${Date.now() % 100000}`, null);
     const dep = db.listDeposits({ campaignId: id })[0];
     db.decideDeposit(dep.id, true, "seed");

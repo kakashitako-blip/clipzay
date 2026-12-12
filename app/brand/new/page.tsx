@@ -64,13 +64,11 @@ export default async function NewCampaign({ searchParams }: { searchParams: Prom
           <input type="hidden" name="kind" value={kind} />
 
           <Section n={1} title={t(ugc ? "sec_product" : "sec_content")} />
-          {ugc && (
-            <div>
-              <label className="label">{t("brand_label")}</label>
-              <input name="brand_label" required minLength={2} maxLength={60} defaultValue={me.display_name} className="input" />
-              <p className="mt-1.5 text-xs text-muted">{t("brand_label_h")}</p>
-            </div>
-          )}
+          <div>
+            <label className="label">{t(ugc ? "brand_label" : "brand_label_clip")}</label>
+            <input name="brand_label" required minLength={2} maxLength={60} defaultValue={me.display_name} className="input" />
+            <p className="mt-1.5 text-xs text-muted">{t(ugc ? "brand_label_h" : "brand_label_clip_h")}</p>
+          </div>
           <fieldset>
             <legend className="label">{t("cat_title")}</legend>
             <div className="flex flex-wrap gap-2">

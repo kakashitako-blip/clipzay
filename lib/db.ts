@@ -1010,9 +1010,9 @@ export function createCampaign(
 ): number {
   const kind: CampaignKind = c.kind === "ugc" ? "ugc" : "clip";
   if (!isCategory(kind, c.category)) fail("pick_category");
-  // the brand or shop the campaign is for (UGC: required; it can differ from the account name)
+  // the channel, brand or shop the campaign is for (required; it can differ from the account name)
   const label = (c.brandLabel ?? "").trim().replace(/\s+/g, " ");
-  if (label.length > 60 || (kind === "ugc" && label.length < 2)) fail("need_brand_name");
+  if (label.length < 2 || label.length > 60) fail("need_brand_name");
   if (c.title.length < 4 || c.title.length > 90) fail("bad_title");
   if (c.description.length < 10) fail("bad_description");
   // UGC: creators film their own video (no footage to cut), so a product/brand link is optional

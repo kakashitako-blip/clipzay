@@ -257,7 +257,7 @@ export async function createCampaignAction(_: FormState, f: FormData): Promise<F
       kind: ugc ? "ugc" : "clip",
       // each type has its own category radios (only the visible group is filled in)
       category: s(f, ugc ? "category_ugc" : "category_clip"),
-      brandLabel: ugc ? s(f, "brand_label") : "",
+      brandLabel: s(f, "brand_label"),
       cover,
       title: s(f, "title"),
       description: s(f, "description"),
