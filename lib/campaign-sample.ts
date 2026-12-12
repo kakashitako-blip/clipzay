@@ -207,6 +207,7 @@ export const SAMPLE_CAMPAIGNS: Campaign[] = ROWS.map((r, i) => {
     house: 0,
     kind: r.kind ?? "clip",
     category: r.category,
+    brand_label: null,
     status: "active",
     ends_at: r.ends === null ? null : ahead(r.ends),
     created_at: ago(i + 1),

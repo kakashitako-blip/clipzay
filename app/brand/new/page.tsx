@@ -10,7 +10,7 @@ type SP = { k?: string };
 
 // Two separate forms: the brand picks Clipping or UGC first (a link, ?k=ugc), and only that type's fields are shown.
 export default async function NewCampaign({ searchParams }: { searchParams: Promise<SP> }) {
-  await requireUser("brand");
+  const me = await requireUser("brand");
   const { t } = await getT();
   const kind: CampaignKind = (await searchParams).k === "ugc" ? "ugc" : "clip";
   const ugc = kind === "ugc";
@@ -64,6 +64,13 @@ export default async function NewCampaign({ searchParams }: { searchParams: Prom
           <input type="hidden" name="kind" value={kind} />
 
           <Section n={1} title={t(ugc ? "sec_product" : "sec_content")} />
+          {ugc && (
+            <div>
+              <label className="label">{t("brand_label")}</label>
+              <input name="brand_label" required minLength={2} maxLength={60} defaultValue={me.display_name} className="input" />
+              <p className="mt-1.5 text-xs text-muted">{t("brand_label_h")}</p>
+            </div>
+          )}
           <fieldset>
             <legend className="label">{t("cat_title")}</legend>
             <div className="flex flex-wrap gap-2">
