@@ -604,3 +604,60 @@ export function OrDivider({ label }: { label: string }) {
     </div>
   );
 }
+
+/**
+ * A small pop-over menu on a native <details>: closes on a click outside, on Escape and once an option (a link)
+ * is picked, so soft navigation doesn't leave it hanging open.
+ */
+export function Dropdown({
+  summary,
+  children,
+  align = "left",
+  className = "",
+  width = "w-[min(calc(100vw-2rem),24rem)]",
+}: {
+  summary: React.ReactNode;
+  children: React.ReactNode;
+  align?: "left" | "right";
+  className?: string;
+  width?: string;
+}) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    const down = (e: PointerEvent) => {
+      if (d.open && !d.contains(e.target as Node)) d.open = false;
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && d.open) {
+        d.open = false;
+        d.querySelector("summary")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", down);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", down);
+      document.removeEventListener("keydown", key);
+    };
+  }, []);
+  return (
+    <details
+      ref={ref}
+      className={`relative ${className}`}
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest("a") && ref.current) ref.current.open = false;
+      }}
+    >
+      <summary className="list-none [&::-webkit-details-marker]:hidden">{summary}</summary>
+      <div
+        className={`absolute top-full z-30 mt-2 ${width} rounded-[22px] border border-line bg-panel p-4 shadow-[0_18px_50px_-18px_rgba(13,22,48,.55)] ${
+          align === "right" ? "right-0" : "left-0"
+        }`}
+      >
+        {children}
+      </div>
+    </details>
+  );
+}
