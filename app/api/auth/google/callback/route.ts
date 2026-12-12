@@ -4,6 +4,7 @@ import { googleConfigured, googleProfile } from "@/lib/google-auth";
 import { startSession } from "@/lib/session";
 import { finishPendingTikTok } from "@/lib/tiktok-link";
 import { go } from "@/lib/auth-post";
+import { PRIVATE_MODE } from "@/lib/config";
 import { takeNextPath } from "@/lib/next-path";
 
 // Google redirects here with ?code&state (or ?error). Signs in the Google account's user, creating it on first visit.
@@ -20,6 +21,7 @@ export async function GET(req: Request) {
     const p = await googleProfile(code, verifier);
     if (!p) return go("/login?e=google_failed");
     const known = userIdByGoogle(p.sub);
+    if (!known && PRIVATE_MODE) return go("/login?e=closed"); // opening soon: existing accounts only
     const id = known ?? createGoogleUser({ ...p, role: role === "brand" ? "brand" : "clipper" });
     await startSession(id);
     if (!known) return go(role === "brand" ? "/brand/new" : "/dashboard/accounts");

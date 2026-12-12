@@ -7,7 +7,7 @@ import "./globals.css";
 import { currentUser } from "@/lib/session";
 import { getLang, getT, type Key } from "@/lib/i18n";
 import { balance, listSocialAccounts } from "@/lib/db";
-import { DEMO_MODE, mmk } from "@/lib/config";
+import { DEMO_MODE, mmk, PRIVATE_MODE } from "@/lib/config";
 import { setLangAction, signOutAction } from "./actions";
 import { AccountMenu, HeaderFrame, LangToggle, MobileMenu, ThemeToggle, NavLinks, PageTransition, ScrollReveal, LandingOnly } from "./components/client";
 import { SocialLinks } from "./components/social";
@@ -149,17 +149,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 </>
               ) : (
                 <>
+                  {/* opening soon (PRIVATE_MODE): no sign-up CTA, the pill is Log in */}
+                  {!PRIVATE_MODE && (
                   <Link
                     href="/login"
                     className="hidden h-9 items-center rounded-full px-3.5 text-[14px] font-medium transition-colors duration-150 hover:bg-[var(--hdr-hover)] sm:inline-flex"
                   >
                     {t("login")}
                   </Link>
+                  )}
                   <Link
-                    href="/signup?role=clipper"
+                    href={PRIVATE_MODE ? "/login" : "/signup?role=clipper"}
                     className="inline-flex h-9 items-center whitespace-nowrap rounded-full [background:var(--hdr-cta-bg)] px-4 text-[14px] font-semibold text-[var(--hdr-cta-fg)] transition-[filter,transform] duration-150 hover:brightness-110 active:scale-[0.97]"
                   >
-                    {t("start_clipping")}
+                    {t(PRIVATE_MODE ? "login" : "start_clipping")}
                   </Link>
                 </>
               )}
@@ -172,7 +175,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 closeLabel={t("nav_close")}
                 themeLabel={t("theme_toggle")}
                 footer={
-                  user ? null : (
+                  user ? null : PRIVATE_MODE ? (
+                    <Link href="/login" className="btn btn-accent h-12 w-full">
+                      {t("login")}
+                    </Link>
+                  ) : (
                     <div className="grid grid-cols-2 gap-2">
                       <Link href="/login" className="btn btn-ghost h-12">
                         {t("login")}

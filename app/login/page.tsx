@@ -14,7 +14,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   if ((await currentUser()) && !(await headers()).get("next-action")) redirect("/dashboard");
   const { tt, e, u } = await searchParams;
   const { t, lang } = await getT();
-  const err = e && ["wrong_login", "too_many", "google_failed"].includes(e) ? errText(e, lang) : null;
+  const err = e && ["wrong_login", "too_many", "google_failed", "closed"].includes(e) ? errText(e, lang) : null;
   return (
     <AuthShell
       panel={

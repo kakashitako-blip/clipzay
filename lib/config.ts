@@ -159,3 +159,10 @@ export function normalizeUrl(raw: string): string | null {
  * WITHOUT "Example" labels and the whole site is noindex. Must be OFF at launch (see docs/LAUNCH.md).
  */
 export const DEMO_MODE = process.env.DEMO_MODE === "1";
+
+/**
+ * PRIVATE_MODE=1 (VPS env) = "opening soon" (owner, 2026-12-12): no new accounts (sign-up form and first-time
+ * Google sign-in are refused); every existing account can still sign in. Home, terms and privacy stay public
+ * because TikTok's and Google's app reviewers need them. Remove the line from the env and restart to open.
+ */
+export const PRIVATE_MODE = process.env.PRIVATE_MODE === "1";
