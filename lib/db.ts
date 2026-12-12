@@ -13,6 +13,7 @@ import {
   CAMPAIGN_DAILY_NEW,
   isLocked,
   type CampaignKind,
+  isCategory,
   MIN_WITHDRAW,
   NEW_CLIPPER_CAP,
   NEW_CLIPPER_CLIPS,
@@ -82,6 +83,7 @@ export type Campaign = {
   platforms: string; // csv of Platform
   kind: CampaignKind; // clip = cut the brand's footage; ugc = film a new video about the product. Both: posted by the
   // creator on their own account, brand approves, paid per 1K views
+  category: string | null; // one of CATEGORIES[kind] (lib/config.ts); null on campaigns made before 2026-12-12
   rate_per_1k: number;
   max_per_clip: number;
   min_views: number;
@@ -412,6 +414,7 @@ function open(): DatabaseSync {
   addCol("clips", "appeal_decided_at", "TEXT");
   addCol("deposits", "fee", "INTEGER"); // ShalClip's cut, recorded when approved
   addCol("campaigns", "kind", "TEXT NOT NULL DEFAULT 'clip'"); // clip | ugc
+  addCol("campaigns", "category", "TEXT"); // CATEGORIES[kind] in lib/config.ts (null = made before categories)
   addCol("clips", "base_views", "INTEGER NOT NULL DEFAULT 0"); // views at submission (not paid); old clips count from 0
   addCol("ugc_videos", "change_note", "TEXT"); // what the brand asked the creator to fix
   addCol("ugc_videos", "revisions", "INTEGER NOT NULL DEFAULT 0"); // times the creator re-uploaded after a change request
@@ -999,9 +1002,11 @@ export function createCampaign(
     minViews: number;
     endsAt: string | null;
     kind?: CampaignKind;
+    category: string;
   },
 ): number {
   const kind: CampaignKind = c.kind === "ugc" ? "ugc" : "clip";
+  if (!isCategory(kind, c.category)) fail("pick_category");
   if (c.title.length < 4 || c.title.length > 90) fail("bad_title");
   if (c.description.length < 10) fail("bad_description");
   // UGC: creators film their own video (no footage to cut), so a product/brand link is optional
@@ -1016,8 +1021,8 @@ export function createCampaign(
   if (!Number.isInteger(c.maxPerClip) || c.maxPerClip < c.ratePer1k) fail("bad_cap");
   if (!Number.isInteger(c.minViews) || c.minViews < 0) fail("bad_min_views");
   const r = run(
-    `INSERT INTO campaigns (brand_id, title, description, rules, source_url, extra_sources, content_mode, caption_tags, cover, platforms, rate_per_1k, max_per_clip, min_views, ends_at, kind)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    `INSERT INTO campaigns (brand_id, title, description, rules, source_url, extra_sources, content_mode, caption_tags, cover, platforms, rate_per_1k, max_per_clip, min_views, ends_at, kind, category)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     brandId,
     c.title,
     c.description,
@@ -1033,6 +1038,7 @@ export function createCampaign(
     c.minViews,
     c.endsAt,
     kind,
+    c.category,
   );
   return Number(r.lastInsertRowid);
 }
@@ -1068,6 +1074,13 @@ export function setCampaignCover(id: number, brandId: number | null, cover: stri
   if (!c || (brandId !== null && c.brand_id !== brandId)) fail("not_found");
   run("UPDATE campaigns SET cover = ? WHERE id = ?", cover, id);
   return c.cover;
+}
+/** Brand (or admin, brandId null) picks or changes the campaign's category. */
+export function setCampaignCategory(id: number, brandId: number | null, category: string) {
+  const c = getCampaign(id);
+  if (!c || (brandId !== null && c.brand_id !== brandId)) fail("not_found");
+  if (!isCategory(c.kind, category)) fail("pick_category");
+  run("UPDATE campaigns SET category = ? WHERE id = ?", category, id);
 }
 export function markRefunded(id: number) {
   tx(() => {

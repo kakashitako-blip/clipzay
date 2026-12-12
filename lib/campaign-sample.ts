@@ -23,6 +23,7 @@ type Row = {
   mode: "any" | "specific"; // clip anything from the creator, or only the linked episode/videos
   tags: string; // required caption tags
   cover: string; // /public/campaign-samples/<cover>.webp (AI-generated, fictional people), or a full path
+  category: string; // CATEGORIES[kind] in lib/config.ts
   kind?: "clip" | "ugc"; // UGC: creators film a new video and post it themselves; paid per 1,000 views like a clip
   description: string;
   rules: string[];
@@ -32,6 +33,7 @@ type Row = {
 const ROWS: Row[] = [
   {
     brand: "Ko Thura Live · MLBB streamer",
+    category: "stream",
     title: "Best clutch plays from this week's streams",
     platforms: "tiktok",
     rate: 1_000,
@@ -49,6 +51,7 @@ const ROWS: Row[] = [
   },
   {
     brand: "Hein Gaming · PUBG Mobile streamer",
+    category: "stream",
     title: "Chicken dinner & squad-wipe moments",
     platforms: "tiktok",
     rate: 900,
@@ -66,6 +69,7 @@ const ROWS: Row[] = [
   },
   {
     brand: "Wander with Moe · travel vlogger",
+    category: "other",
     title: "Bagan & Inle trip — best vlog moments",
     platforms: "tiktok",
     rate: 700,
@@ -83,6 +87,7 @@ const ROWS: Row[] = [
   },
   {
     brand: "Yangon Night Live · IRL streamer",
+    category: "stream",
     title: "Night-market live: funniest food moments",
     platforms: "tiktok",
     rate: 800,
@@ -100,6 +105,7 @@ const ROWS: Row[] = [
   },
   {
     brand: "Football Talk MM · podcast",
+    category: "podcast",
     title: "Hot takes from episode 42",
     platforms: "tiktok",
     rate: 400,
@@ -117,6 +123,7 @@ const ROWS: Row[] = [
   },
   {
     brand: "Late Night Chat MM · podcast",
+    category: "podcast",
     title: "Funniest guest stories — episode 18",
     platforms: "tiktok",
     rate: 500,
@@ -137,6 +144,7 @@ const ROWS: Row[] = [
     // link; the brand approves it and pays per 1,000 views. Skincare cover = a frame of the AI sample review video.
     kind: "ugc",
     brand: "Shwe Glow · skincare",
+    category: "beauty",
     title: "Sunscreen review videos — film it at home",
     platforms: "tiktok",
     rate: 1_000,
@@ -155,6 +163,7 @@ const ROWS: Row[] = [
   {
     kind: "ugc",
     brand: "Mala Moon · hotpot restaurant",
+    category: "food",
     title: "Film your hotpot night — get paid by views",
     platforms: "tiktok",
     rate: 800,
@@ -197,6 +206,7 @@ export const SAMPLE_CAMPAIGNS: Campaign[] = ROWS.map((r, i) => {
     refunded: 0,
     house: 0,
     kind: r.kind ?? "clip",
+    category: r.category,
     status: "active",
     ends_at: r.ends === null ? null : ahead(r.ends),
     created_at: ago(i + 1),

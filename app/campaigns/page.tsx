@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { expireCampaigns, listActiveCampaigns, type Campaign } from "@/lib/db";
-import { getT } from "@/lib/i18n";
-import { ACTIVE_PLATFORMS, PLATFORM_LABEL, type Platform } from "@/lib/config";
+import { getT, type Key } from "@/lib/i18n";
+import { ACTIVE_PLATFORMS, CATEGORIES, categoryOf, PLATFORM_LABEL, type Category, type Platform } from "@/lib/config";
 import { CampaignCard, Empty, SampleNote } from "../components/ui";
 import { SAMPLE_CAMPAIGNS } from "@/lib/campaign-sample";
 import { SwapFade } from "../components/client";
@@ -20,7 +20,7 @@ const SORTERS: Record<Sort, (a: Campaign, b: Campaign) => number> = {
   ending: (a, b) => (a.ends_at ?? "9999").localeCompare(b.ends_at ?? "9999") || left(b) - left(a),
 };
 
-type SP = { sort?: string; p?: string; k?: string };
+type SP = { sort?: string; p?: string; k?: string; c?: string };
 
 export default async function Campaigns({ searchParams }: { searchParams: Promise<SP> }) {
   expireCampaigns();
@@ -34,9 +34,16 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
   // before launch: labelled, non-joinable examples so people see what campaigns will look like
   const sample = live.length === 0;
   const all = sample ? SAMPLE_CAMPAIGNS : live;
-  const list = all
+  // category chips: only categories that have a campaign under the chosen type (no empty shelves), "other" last
+  const ofKind = all.filter((c) => !kind || c.kind === kind);
+  const cats = [...new Set([...(kind ? CATEGORIES[kind] : [...CATEGORIES.clip, ...CATEGORIES.ugc])])].filter(
+    (x) => x !== "other" && ofKind.some((c) => categoryOf(c) === x),
+  ) as Category[];
+  if (ofKind.some((c) => categoryOf(c) === "other") && cats.length) cats.push("other");
+  const cat = cats.includes(sp.c as Category) ? (sp.c as Category) : null;
+  const list = ofKind
     .filter((c) => !platform || c.platforms.split(",").includes(platform))
-    .filter((c) => !kind || c.kind === kind)
+    .filter((c) => !cat || categoryOf(c) === cat)
     .sort(SORTERS[sort]);
 
   const href = (next: SP) => {
@@ -44,9 +51,12 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
     const s = next.sort ?? sort;
     const p = "p" in next ? next.p : platform ?? undefined;
     const k = "k" in next ? next.k : kind ?? undefined;
+    // a new type resets the category (its list differs)
+    const c = "c" in next ? next.c : "k" in next ? undefined : cat ?? undefined;
     if (s !== "budget") q.set("sort", s);
     if (p) q.set("p", p);
     if (k) q.set("k", k);
+    if (c) q.set("c", c);
     const qs = q.toString();
     return `/campaigns${qs ? `?${qs}` : ""}`;
   };
@@ -95,6 +105,13 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
             {chip(href({ k: "clip" }), kind === "clip", "kind-pill", t("kind_clip"))}
             {chip(href({ k: "ugc" }), kind === "ugc", "kind-pill", "UGC")}
           </div>
+          {cats.length > 1 && (
+            <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4">
+              <span className="shrink-0 text-xs text-muted">{t("cat_title")}</span>
+              {chip(href({ c: undefined }), !cat, "cat-pill", t("cat_all"))}
+              {cats.map((x) => chip(href({ c: x }), x === cat, "cat-pill", t(`cat_${x}` as Key)))}
+            </div>
+          )}
           {ACTIVE_PLATFORMS.length > 1 && (
             <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4">
               <span className="shrink-0 text-xs text-muted">{t("platform")}</span>
@@ -106,7 +123,7 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
       )}
 
       {list.length ? (
-        <SwapFade k={`${sort}-${platform ?? "all"}-${kind ?? "all"}`}>
+        <SwapFade k={`${sort}-${platform ?? "all"}-${kind ?? "all"}-${cat ?? "all"}`}>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {list.map((c) => (
               <CampaignCard key={c.id} c={c} t={t} />

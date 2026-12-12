@@ -33,6 +33,7 @@ export async function GET() {
     kyaw,
     {
       title: "Kyaw Gaming — MLBB rank push highlights",
+      category: "game",
       description:
         "Clip the funniest, most hype moments from my Mobile Legends rank push streams. Vertical 9:16, 20–60s, Burmese subtitles help a lot.",
       rules: "Tag @kyawgaming in caption\nNo reuploading full VOD sections\nNo misleading titles",
@@ -49,6 +50,7 @@ export async function GET() {
     shwe,
     {
       title: "Shwe Cola Thingyan challenge",
+      category: "comedy",
       description: "Use our Thingyan ad footage and make a funny reaction / remix. Keep the bottle on screen for 3+ seconds.",
       rules: "Product visible for 3+ seconds\nNo alcohol, no politics\nAdd #ShweColaThingyan",
       sourceUrl: "https://drive.google.com/drive/folders/demo",
@@ -64,6 +66,7 @@ export async function GET() {
     music,
     {
       title: "New single 'Inya Lake' — lyric edits",
+      category: "music",
       description: "Make lyric edits or dance clips using the chorus of our new single.",
       rules: "Use the official audio\nCredit the artist",
       sourceUrl: "https://www.youtube.com/@yangonbeats",

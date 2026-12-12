@@ -35,6 +35,20 @@ export const CAMPAIGN_DAILY = 5;
 // Near the end of a budget a clip campaign is "locked": clippers already in it keep adding clips, nobody new joins.
 export const LOCK_LEFT_PCT = 10;
 export type CampaignKind = "clip" | "ugc";
+/**
+ * What a campaign is about (owner, 2026-12-12). Clipping = cut the brand's own long videos; UGC = film something new.
+ * Coaches and artists come first: they own their content (no copyright trouble) and pay for reach.
+ * Movies/music: only the rights owner may run the campaign (the form says so). Old campaigns have none = "other".
+ */
+export const CATEGORIES = {
+  clip: ["coach", "music", "stream", "podcast", "comedy", "game", "movie", "other"],
+  ugc: ["brand", "food", "beauty", "fashion", "gadget", "app", "place", "other"],
+} as const;
+export type Category = (typeof CATEGORIES)[CampaignKind][number];
+export const isCategory = (kind: CampaignKind, c: string): c is Category => (CATEGORIES[kind] as readonly string[]).includes(c);
+/** Category for display and filters: a missing or unknown one counts as "other". */
+export const categoryOf = (c: { kind: CampaignKind; category?: string | null }): Category =>
+  c.category && isCategory(c.kind, c.category) ? c.category : "other";
 export function isLocked(c: { kind?: string; status: string; pool: number; spent: number }): boolean {
   return c.status === "active" && c.pool > 0 && (c.pool - c.spent) * 100 < c.pool * LOCK_LEFT_PCT;
 }

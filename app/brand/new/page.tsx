@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/session";
 import { getT } from "@/lib/i18n";
-import { ACTIVE_PLATFORMS, PLATFORM_LABEL } from "@/lib/config";
+import { ACTIVE_PLATFORMS, CATEGORIES, PLATFORM_LABEL, type CampaignKind } from "@/lib/config";
+import type { Key } from "@/lib/i18n";
 import { createCampaignAction } from "../../actions";
 import { ActionForm, Submit } from "../../components/client";
 
@@ -33,6 +34,27 @@ export default async function NewCampaign() {
             {t("ugc_what")}
           </Link>
         </fieldset>
+        {/* category: one radio group per type, swapped with the type above (pure CSS, :has) */}
+        {(["clip", "ugc"] as CampaignKind[]).map((k) => (
+          <fieldset
+            key={k}
+            className={k === "clip" ? "group-has-[input[name=kind][value=ugc]:checked]:hidden" : "hidden group-has-[input[name=kind][value=ugc]:checked]:block"}
+          >
+            <legend className="label">{t("cat_title")}</legend>
+            <div className="flex flex-wrap gap-2">
+              {CATEGORIES[k].map((c) => (
+                <label
+                  key={c}
+                  className="cursor-pointer rounded-full border border-line px-3.5 py-1.5 text-sm text-muted transition-colors duration-150 hover:border-muted/50 hover:text-fg has-[:checked]:border-lime has-[:checked]:bg-lime/[0.06] has-[:checked]:text-lime has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-lime"
+                >
+                  <input type="radio" name={`category_${k}`} value={c} className="sr-only" />
+                  {t(`cat_${c}` as Key)}
+                </label>
+              ))}
+            </div>
+            {k === "clip" && <p className="mt-1.5 text-xs text-muted">{t("cat_rights")}</p>}
+          </fieldset>
+        ))}
         <div>
           <label className="label">{t("title")}</label>
           <input name="title" required maxLength={90} placeholder="e.g. Best moments from my PUBG stream" className="input" />

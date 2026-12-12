@@ -255,6 +255,8 @@ export async function createCampaignAction(_: FormState, f: FormData): Promise<F
     const ugc = s(f, "kind") === "ugc";
     id = db.createCampaign(u.id, {
       kind: ugc ? "ugc" : "clip",
+      // each type has its own category radios (only the visible group is filled in)
+      category: s(f, ugc ? "category_ugc" : "category_clip"),
       cover,
       title: s(f, "title"),
       description: s(f, "description"),
@@ -311,6 +313,17 @@ export async function changeCoverAction(_: FormState, f: FormData): Promise<Form
   if (!res.error) {
     revalidatePath(`/brand/campaigns/${id}`);
     revalidatePath(`/campaigns/${id}`);
+    revalidatePath("/campaigns");
+  }
+  return res;
+}
+
+export async function campaignCategoryAction(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("brand");
+  const id = n(f, "id");
+  const res = await guard(() => db.setCampaignCategory(id, u.role === "admin" ? null : u.id, s(f, "category")));
+  if (!res.error) {
+    revalidatePath(`/brand/campaigns/${id}`);
     revalidatePath("/campaigns");
   }
   return res;

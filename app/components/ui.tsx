@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Fragment } from "react";
-import { ACTIVE_PLATFORMS, compact, DEMO_MODE, isLocked, mmk, PLATFORM_LABEL, type Platform } from "@/lib/config";
+import { ACTIVE_PLATFORMS, categoryOf, compact, DEMO_MODE, isLocked, mmk, PLATFORM_LABEL, type Platform } from "@/lib/config";
 import type { Campaign, Clip } from "@/lib/db";
 import { coverSrc, missingCaptionTags } from "@/lib/caption-tags";
 import type { Key } from "@/lib/i18n";
@@ -121,7 +121,10 @@ export function CampaignCard({ c, t }: { c: Campaign; t: T }) {
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgba(5,8,15,.7))]" />
         {/* every card names its type (owner, 2026-12-10: the type tag is enough, no separate UGC section on home) */}
         <div className="absolute right-3 top-3 flex gap-1.5">
-          {[c.kind === "ugc" ? "UGC" : "Clip", isLocked(c) && t("locked")].filter(Boolean).map((l) => (
+          {[
+            (c.kind === "ugc" ? "UGC" : "Clip") + (categoryOf(c) === "other" ? "" : ` · ${t(`cat_${categoryOf(c)}` as Key)}`),
+            isLocked(c) && t("locked"),
+          ].filter(Boolean).map((l) => (
             <span key={l as string} className="rounded-full bg-[#05080F]/60 px-2.5 py-1 text-[11px] font-medium text-white ring-1 ring-white/20 backdrop-blur-md">
               {l}
             </span>

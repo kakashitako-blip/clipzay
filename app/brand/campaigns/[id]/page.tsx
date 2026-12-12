@@ -2,9 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCampaign, getSetting, listClipsByCampaign, listDeposits, listPendingViewReports } from "@/lib/db";
 import { requireUser } from "@/lib/session";
-import { getT } from "@/lib/i18n";
-import { compact, FEE_PCT, grossFor, MIN_DEPOSIT, mmk, refundDue, PAY_LABEL, PLATFORM_LABEL, receivingAccounts, mmDate, type DepositMethod } from "@/lib/config";
-import { campaignStatusAction, changeCoverAction, depositAction } from "../../../actions";
+import { getT, type Key } from "@/lib/i18n";
+import { CATEGORIES, categoryOf, compact, FEE_PCT, grossFor, MIN_DEPOSIT, mmk, refundDue, PAY_LABEL, PLATFORM_LABEL, receivingAccounts, mmDate, type DepositMethod } from "@/lib/config";
+import { campaignCategoryAction, campaignStatusAction, changeCoverAction, depositAction } from "../../../actions";
 import { coverSrc } from "@/lib/caption-tags";
 import { ActionForm, Submit } from "../../../components/client";
 import { Budget, Empty, ExtLink, Stat, Status } from "../../../components/ui";
@@ -152,6 +152,21 @@ export default async function BrandCampaign({ params, searchParams }: { params: 
         </div>
 
         <aside className="min-w-0 space-y-6">
+          <section className="card p-5">
+            <h2 className="font-bold">{t("cat_title")}</h2>
+            {/* keyed on the saved value: React resets the form after the action, so remount it showing the new one */}
+            <ActionForm key={categoryOf(c)} action={campaignCategoryAction} compact className="mt-3 flex gap-2">
+              <input type="hidden" name="id" value={c.id} />
+              <select name="category" defaultValue={categoryOf(c)} aria-label={t("cat_title")} className="input min-w-0 flex-1">
+                {CATEGORIES[c.kind].map((k) => (
+                  <option key={k} value={k}>
+                    {t(`cat_${k}` as Key)}
+                  </option>
+                ))}
+              </select>
+              <Submit variant="ghost" className="shrink-0">{t("cat_save")}</Submit>
+            </ActionForm>
+          </section>
           <section className="card overflow-hidden">
             {coverSrc(c.cover) ? (
               <div className="aspect-[2/1] bg-panel-2">
