@@ -69,9 +69,9 @@ export default async function Home() {
           </div>
           <div className="mt-12 border-t border-white/10" />
           <PayoutScene
-            img="/hero-photo/tea-shop.webp"
+            img="/hero-photo/clipper-night.webp"
             pos="50% 50%"
-            mobilePos="80% 50%"
+            mobilePos="76% 50%"
             items={(["podcast", "trailer", "reality", "stream", "vlog"] as const).map((k, j) => ({
               label: j < 4 ? kinds[j] : "Vlog",
               views: heroViews[k],
